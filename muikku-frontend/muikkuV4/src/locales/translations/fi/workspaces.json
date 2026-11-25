@@ -2,9 +2,11 @@
   "label": "Kurssit",
   "label_suggestions": "Ehdotetut kurssit",
   "labels": {
-    "empty": "Ei kursseja"
+    "empty": "Ei kursseja",
+    "empty_suggestions": "Ei ehdotuksia"
   },
   "content": {
-    "empty": "Kursseja ei löytynyt"
+    "empty": "Kursseja ei löytynyt",
+    "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt"
   }
 }

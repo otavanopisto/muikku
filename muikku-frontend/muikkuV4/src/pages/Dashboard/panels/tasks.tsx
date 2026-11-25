@@ -38,13 +38,21 @@ export default function Tasks() {
   const [editingTask, setEditingTask] = useState<Note | null>(null);
   const { t } = useTranslation("tasks");
 
+  // TODO: Implement create task
+  const createTask = () => {
+    void createTask(user.id);
+  };
+
   if (tasks === undefined || tasks.length === 0) {
-    return <Empty title={t("labels.empty")} description={t("content.empty")} />;
-  }
-  const userId = user?.id;
-  const isCreator = (creatorId: number) => creatorId === userId;
-  if (!userId) {
-    return null;
+    return (
+      <Empty
+        title={t("labels.empty")}
+        description={t("content.empty")}
+        actions={
+          <Button onClick={() => createTask()}>{t("actions.create")}</Button>
+        }
+      />
+    );
   }
 
   const generateTaskDates = (task: Note) => (

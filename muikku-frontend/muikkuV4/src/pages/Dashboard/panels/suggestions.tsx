@@ -22,17 +22,23 @@ export default function Suggestions() {
 
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
   const { nextCourseSuggestions, signUpForCourse } = useNextCourseSuggestions();
-  if (
-    nextCourseSuggestions === undefined ||
-    nextCourseSuggestions.length === 0
-  ) {
-    return <Empty title={t("labels.empty")} description={t("content.empty")} />;
-  }
 
   const handleSignUpForCourse = (courseId: number) => {
     void signUpForCourse(courseId, "");
     setSelectedCourseId(null);
   };
+
+  if (
+    nextCourseSuggestions === undefined ||
+    nextCourseSuggestions.length === 0
+  ) {
+    return (
+      <Empty
+        title={t("labels.empty_suggestions")}
+        description={t("content.empty_suggestions")}
+      />
+    );
+  }
 
   return (
     <Panel title={t("label")}>

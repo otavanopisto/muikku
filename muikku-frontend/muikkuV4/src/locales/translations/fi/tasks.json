@@ -2,10 +2,11 @@
   "label": "Opintotehtävät",
   "actions": {
     "approve": "Hyväksy",
+    "create": "Luo uusi opintotehtävä",
     "send": "Lähetä"
   },
   "content": {
-    "empty": "Opintotehtäviä ei löytynyt"
+    "empty": "Kaikki suoritettu! Yhtään sinulle osoitettua opintotehtävää ei löytynyt. Voit keskittyä uusiin aiheisiin tai luoda itse uuden."
   },
   "labels": {
     "empty": "Ei opintotehtäviä"
