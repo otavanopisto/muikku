@@ -2,11 +2,27 @@
   "label": "Kurssit",
   "label_suggestions": "Ehdotetut kurssit",
   "labels": {
+    "assignments": "Tehtävät",
+    "doneCount": "Tehtäviä tehty",
     "empty": "Ei kursseja",
-    "empty_suggestions": "Ei ehdotuksia"
+    "empty_suggestions": "Ei ehdotuksia",
+    "exercises": "Harjoitustehtävät",
+    "lastWorkspaces": "Viimeisimmät kurssit",
+    "undoneCount": "Tehtäviä tekemättä ",
+    "yourWorkspaces": "Kaikki kurssisi"
   },
   "content": {
     "empty": "Kursseja ei löytynyt",
     "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt"
+  },
+  "states": {
+    "ONGOING": "Kesken",
+    "GRADED": "Suoritettu",
+    "PENDING": "Odottaa arviointia",
+    "SUPPLEMENTATIONREQUEST": "Täydennettävä",
+    "TRANSFERRED": "Hyväksiluettu",
+    "SUGGESTED_NEXT": "Ehdotettu seuraavaksi",
+    "INTERIM_EVALUATION_REQUEST": "Välipalautepyyntö",
+    "INTERIM_EVALUATION": "Välipalaute annettu"
   }
 }

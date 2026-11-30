@@ -84,7 +84,7 @@ export const studentStudyActivityQueryAtom = atomWithQuery((get) => {
       try {
         if (!studentIdentifier) {
           throw new Error(
-            "Student identifier missing in studentActivityQueryAtom"
+            t("errors.studentIdentifierRequired", { ns: "common" })
           );
         }
         return hopsApi.getStudyActivity({ studentIdentifier });

@@ -2,6 +2,10 @@
   background-color: var(--muikku-surface);
 }
 
+.root[data-variant="panel-item-active"] {
+  background-color: var(--muikku-surface);
+}
+
 .root[data-variant="high"] {
   border-color: var(--mantine-color-high-4);
   background-color: var(--muikku-color-priority-high-bg);

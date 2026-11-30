@@ -5,6 +5,7 @@ import { DisconnectModal } from "src/components";
 import { queryClientAtom } from "jotai-tanstack-query";
 import { useHydrateAtoms } from "jotai/utils";
 import { queryClient } from "./queryClient";
+import "@mantine/charts/styles.css";
 
 /**
  * Hydrate the query client
