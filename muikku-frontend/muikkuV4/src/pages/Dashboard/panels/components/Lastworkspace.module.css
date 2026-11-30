@@ -1,3 +1,9 @@
 .lastWorkspace {
   padding: var(--mantine-spacing-md);
 }
+
+.chart {
+  width: 260px;
+  min-width: 160px;
+  flex: 0 0 1060px;
+}

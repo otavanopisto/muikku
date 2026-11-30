@@ -1,56 +1,14 @@
 import { colorsTuple, createTheme, Paper, virtualColor } from "@mantine/core";
-import {
-  aborted,
-  assignment,
-  brand,
-  exercise,
-  error,
-  failed,
-  graded,
-  high,
-  info,
-  interimEvaluation,
-  interimEvaluationRequest,
-  low,
-  medium,
-  ongoing,
-  passed,
-  pending,
-  success,
-  suggestedNext,
-  supplementationRequest,
-  transferred,
-  warning,
-} from "./colors";
+import * as colors from "./colors";
 import { muikkuTokens } from "./tokens";
-import classes from "./theme.module.css";
+import paper from "./extensions/paper.module.css";
 
 export const muikkuDefaultTheme = createTheme({
   primaryColor: "brand",
   //primaryShade: { light: 6, dark: 5 },
 
   colors: {
-    brand,
-    assignment,
-    exercise,
-    warning,
-    error,
-    info,
-    success,
-    aborted,
-    pending,
-    ongoing,
-    graded,
-    interimEvaluationRequest,
-    interimEvaluation,
-    supplementationRequest,
-    transferred,
-    suggestedNext,
-    passed,
-    failed,
-    high,
-    medium,
-    low,
+    ...colors,
     darkPanel: colorsTuple("oklch(27.6% 0.0233 248.68)"),
     lightPanel: colorsTuple("oklch(1 0 0)"),
     // Panel title text colors
@@ -97,7 +55,7 @@ export const muikkuDefaultTheme = createTheme({
   },
   components: {
     Paper: Paper.extend({
-      classNames: classes,
+      classNames: paper,
     }),
   },
 });

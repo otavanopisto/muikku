@@ -1,7 +1,7 @@
 import { useWorkspaceStudyDetails } from "../../hooks/use-workspace-study-details";
 import { Paper, Title, Badge, Group, Stack } from "@mantine/core";
 import { Link } from "react-router";
-import { SunburstChart } from "@mantine/charts";
+import { SunburstChart, Treemap } from "@mantine/charts";
 import { useTranslation } from "react-i18next";
 import type { WorkspaceMaterialReferenceType } from "~/src/atoms/user";
 import { evaluationStateColor } from "~/src/theme/helpers/workspaceStatesColor";
@@ -29,7 +29,7 @@ export default function LastWorkspace({ workspace }: LastWorkspaceProps) {
     return null;
   }
 
-  const data4 = [
+  const data = [
     {
       name: t("labels.assignments"),
       color: "assignment.6",
@@ -95,7 +95,7 @@ export default function LastWorkspace({ workspace }: LastWorkspaceProps) {
             <Badge size="xl" color="green" variant="light">
               {workspaceStudyDetails.grade}
             </Badge>
-            <SunburstChart data={data4} innerRadius={20} size={100} />
+            <SunburstChart data={data} innerRadius={20} size={100} />
           </Group>
         )}
       </Group>

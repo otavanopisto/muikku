@@ -15,11 +15,14 @@ export const muikkuDefaultCssVariablesResolver: CSSVariablesResolver = (
     "--muikku-color-priority-medium-bg": alpha(_theme.colors.medium[6], 0.1),
     "--muikku-color-priority-low-bg": alpha(_theme.colors.low[6], 0.1),
   },
-  light: {},
+  light: {
+    "--mantine-color-anchor": _theme.colors.linkPrimary[8],
+  },
   dark: {
     "--mantine-color-body": muikkuTokens.dark.body,
-    "--mantine-color-text": muikkuTokens.dark.text,
-    "--mantine-color-dimmed": muikkuTokens.dark.dimmed,
+    "--mantine-color-text": _theme.colors.textPrimary[6],
+    "--mantine-color-dimmed": _theme.colors.textSecondary[6],
+    "--mantine-color-anchor": _theme.colors.linkPrimary[6],
     "--mantine-color-default": muikkuTokens.dark.default,
     "--mantine-color-default-hover": muikkuTokens.dark.defaultHover,
     "--mantine-color-default-border": muikkuTokens.dark.defaultBorder,
