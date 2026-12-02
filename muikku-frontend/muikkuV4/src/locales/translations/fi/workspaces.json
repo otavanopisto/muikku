@@ -7,6 +7,10 @@
     "empty": "Ei kursseja",
     "empty_suggestions": "Ei ehdotuksia",
     "exercises": "Harjoitustehtävät",
+    "hideStudyDetails": "Piilota opintotiedot",
+    "progressCount": "{{done}} / {{total}}",
+    "showStudyDetails": "Näytä opintotiedot",
+    "studyDetails": "Opintotiedot",
     "lastWorkspaces": "Viimeisimmät kurssit",
     "undoneCount": "Tehtäviä tekemättä ",
     "yourWorkspaces": "Kaikki kurssisi"

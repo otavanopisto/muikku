@@ -8,6 +8,7 @@ import { useTranslation } from "react-i18next";
 import styles from "./panels.module.css";
 
 import LastWorkspace from "./components/LastWorkspace";
+import Workspace from "~/src/components/Workspace";
 
 /**
  * Workspaces
@@ -39,14 +40,23 @@ export default function Workspaces() {
           {t("labels.yourWorkspaces")}
         </Title>
         {userWorkspaces.map((workspace) => (
-          <Anchor
+          /*           <Anchor
             key={workspace.id}
             component={Link}
             to={`/workspace/${workspace.urlName}`}
             className={styles.studiesTitle}
           >
             {workspace.name}
-          </Anchor>
+          </Anchor> */
+          <Workspace
+            key={workspace.id}
+            id={workspace.id}
+            name={workspace.name}
+            url={workspace.urlName}
+            urlLabel={t("labels.continueStudies", {
+              location: workspace.name,
+            })}
+          />
         ))}
       </Stack>
     </Panel>

@@ -2,7 +2,13 @@
   "label": "Courses",
   "label_suggestions": "Suggested courses",
   "labels": {
-    "empty": "No courses"
+    "assignments": "Assignments",
+    "empty": "No courses",
+    "exercises": "Exercises",
+    "hideStudyDetails": "Hide study details",
+    "progressCount": "{{done}} of {{total}}",
+    "showStudyDetails": "Show study details",
+    "studyDetails": "Study details"
   },
   "content": {
     "empty": "No courses were found"
