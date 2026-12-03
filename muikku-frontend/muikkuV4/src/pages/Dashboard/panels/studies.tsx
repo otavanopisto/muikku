@@ -52,9 +52,6 @@ export default function Workspaces() {
     <Panel title={t("labels.studies")}>
       {lastWorkspaces.length > 0 && (
         <Stack>
-          <Title order={3} className={styles.studiesTitle}>
-            {t("labels.lastWorkspaces")}
-          </Title>
           {allWorkspaces.map((workspace) => (
             <Workspace key={workspace.id} workspace={workspace} />
           ))}
