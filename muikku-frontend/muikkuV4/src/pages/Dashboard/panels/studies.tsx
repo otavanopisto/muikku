@@ -37,7 +37,7 @@ export default function Workspaces() {
     .map((workspace) => ({
       id: workspace.id,
       name: workspace.name,
-      url: workspace.urlName,
+      url: `/workspace/${workspace.urlName}`,
       urlLabel: t("labels.goToWorkspace", {
         location: workspace.name,
       }),

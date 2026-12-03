@@ -124,17 +124,19 @@ export default function Workspace({ workspace }: WorkspaceProps) {
               {t("labels.studyDetails")}
             </VisuallyHidden>
             <Stack>
-              <Title order={5}>{t("labels.assignments")}</Title>
+              <Title order={5}>
+                {t("labels.assignments") +
+                  ": " +
+                  workspaceStudyDetails.evaluablesDone}{" "}
+                / {workspaceStudyDetails.evaluablesTotal}
+              </Title>
               <Progress.Root
                 size="md"
                 autoContrast
                 role="progressbar"
                 aria-label={t("labels.assignments")}
                 aria-valuenow={workspaceStudyDetails.evaluablesDone}
-                aria-valuetext={t("labels.progressCount", {
-                  done: workspaceStudyDetails.evaluablesDone,
-                  total: workspaceStudyDetails.evaluablesTotal,
-                })}
+                aria-valuetext={t("labels.progressCount")}
               >
                 <Progress.Section
                   value={percent(
@@ -152,16 +154,21 @@ export default function Workspace({ workspace }: WorkspaceProps) {
                   )}
                 />
               </Progress.Root>
-              <Title order={5}>{t("labels.exercises")}</Title>
+              <Title order={5}>
+                {t("labels.exercises") +
+                  ": " +
+                  workspaceStudyDetails.exercisesDone}{" "}
+                / {workspaceStudyDetails.exercisesTotal}
+              </Title>
               <Progress.Root
                 size="md"
                 role="progressbar"
-                aria-label={t("labels.exercises")}
-                aria-valuenow={workspaceStudyDetails.exercisesDone}
-                aria-valuetext={t("labels.progressCount", {
+                aria-label={t("labels.exercises", {
                   done: workspaceStudyDetails.exercisesDone,
                   total: workspaceStudyDetails.exercisesTotal,
                 })}
+                aria-valuenow={workspaceStudyDetails.exercisesDone}
+                aria-valuetext={t("labels.progressCount")}
               >
                 <Progress.Section
                   value={percent(
