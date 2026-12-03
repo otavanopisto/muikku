@@ -7,7 +7,7 @@ export type WorkspaceState =
  * Study activity state to the evaluation color registered on the theme.
  * Shade 6 of that color is the status swatch.
  */
-export const evaluationStateColor = {
+export const workspaceStateColor = {
   ONGOING: "ongoing",
   GRADED: "graded",
   PENDING: "pending",
