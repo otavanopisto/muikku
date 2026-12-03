@@ -50,16 +50,17 @@ export const brand: MantineColorsTuple = [
   "oklch(41.58% 0.0891 237.07)",
 ];
 
-// Optional: custom dark greys if default Mantine dark feels wrong
+// Shade 0 is the lightest and shade 9 is the darkest, matching Mantine.
+// Menus use dark-6 for the surface and dark-4 for the hover and border.
 export const dark: MantineColorsTuple = [
-  "oklch(18.02% 0.0325 266.62)", // #0b1120
-  "oklch(27.95% 0.0368 260.03)", // #1e293b
-  "oklch(37.17% 0.0392 257.29)", // #334155
-  "oklch(44.55% 0.0374 257.28)", // #475569
-  "oklch(55.44% 0.0407 257.42)", // #64748b
-  "oklch(71.07% 0.0351 256.79)", // #94a3b8
-  "oklch(86.90% 0.0198 252.89)", // #cbd5e1
-  "oklch(92.88% 0.0126 255.51)", // #e2e8f0
-  "oklch(96.83% 0.0069 247.90)", // #f1f5f9
-  "oklch(98.42% 0.0034 247.86)", // #f8fafc
+  "oklch(98.42% 0.0034 247.86)", // 0 — #f8fafc
+  "oklch(96.83% 0.0069 247.90)", // 1 — #f1f5f9
+  "oklch(92.88% 0.0126 255.51)", // 2 — #e2e8f0
+  "oklch(86.90% 0.0198 252.89)", // 3 — #cbd5e1
+  "oklch(71.07% 0.0351 256.79)", // 4 — #94a3b8
+  "oklch(55.44% 0.0407 257.42)", // 5 — #64748b
+  "oklch(44.55% 0.0374 257.28)", // 6 — #475569
+  "oklch(37.17% 0.0392 257.29)", // 7 — #334155
+  "oklch(27.95% 0.0368 260.03)", // 8 — #1e293b
+  "oklch(18.02% 0.0325 266.62)", // 9 — #0b1120
 ];

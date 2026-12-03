@@ -47,13 +47,14 @@ export function DashboardActions(props: DashboardActionsProps) {
           />
           <Menu.Divider />
           {filteredItems.map((panel) => (
-            <Menu.Item
+            <Menu.CheckboxItem
+              checked={userPanelIds.includes(panel.id)}
               className={userPanelIds.includes(panel.id) ? classes.active : ""}
               onClick={() => onItemClick(panel.id)}
               key={panel.id}
             >
               {panel.title}
-            </Menu.Item>
+            </Menu.CheckboxItem>
           ))}
         </Menu.Dropdown>
       </Menu>

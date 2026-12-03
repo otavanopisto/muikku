@@ -37,7 +37,6 @@ export const muikkuDefaultTheme = createTheme({
       dark: "darkPanelSeenTitleText",
       light: "lightPanelSeenTitleText",
     }),
-
     panelContentText: virtualColor({
       name: "panelContentText",
       dark: "darkPanelContentText",
@@ -48,7 +47,6 @@ export const muikkuDefaultTheme = createTheme({
       dark: "darkPanelSeenContentText",
       light: "lightPanelSeenContentText",
     }),
-    //dark, // only if you override the dark scale
   },
   other: {
     ...muikkuTokens, // or pick fields you need in the resolver

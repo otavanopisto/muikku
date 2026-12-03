@@ -1,10 +1,9 @@
-import { Title, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { useAtomValue } from "jotai";
 import { lastWorkspacesDataAtom, userWorkspacesDataAtom } from "src/atoms/user";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
-import styles from "./panels.module.css";
 import Workspace, { type WorkspaceData } from "~/src/components/Workspace";
 
 /**
