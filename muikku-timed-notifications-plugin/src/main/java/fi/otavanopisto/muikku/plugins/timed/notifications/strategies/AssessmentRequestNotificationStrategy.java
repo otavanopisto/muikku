@@ -95,7 +95,6 @@ public class AssessmentRequestNotificationStrategy extends AbstractTimedNotifica
     
     Date since = Date.from(OffsetDateTime.now().minusDays(NOTIFICATION_THRESHOLD_DAYS).toInstant());
     SearchResult searchResult = assesmentRequestNotificationController.searchActiveStudents(getActiveOrganizations(), groups, FIRST_RESULT + offset, MAX_RESULTS, studentIdentifiersAlreadyNotified, since);
-    logger.log(Level.INFO, String.format("%s processing %d/%d", getClass().getSimpleName(), offset, searchResult.getTotalHitCount()));
 
     if ((offset + MAX_RESULTS) > searchResult.getTotalHitCount()) {
       offset = 0;
