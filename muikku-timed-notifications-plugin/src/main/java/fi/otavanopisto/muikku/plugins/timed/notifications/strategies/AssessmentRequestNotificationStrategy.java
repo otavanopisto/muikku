@@ -189,7 +189,6 @@ public class AssessmentRequestNotificationStrategy extends AbstractTimedNotifica
 
       OffsetDateTime thresholdDateTime = OffsetDateTime.now().minusDays(NOTIFICATION_THRESHOLD_DAYS);
       if (fromDateToOffsetDateTime(studyStartDate).isAfter(thresholdDateTime)) {
-        logger.severe(String.format("Skipping student id %s that just started studies", studentId));
         continue;
       }
 

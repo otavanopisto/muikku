@@ -1,5 +1,6 @@
 package fi.otavanopisto.muikku.plugins.websocket;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -236,13 +237,19 @@ public class WebSocketMessenger {
   }
   
   private void handleSendFailure(WebSocketSessionInfo sessionInfo, String ticket, Throwable cause) {
-    if (cause != null && cause instanceof IllegalStateException) {
+    if (cause instanceof IllegalStateException) {
+      // Sending message failed but the session is most likely still open and usable 
       logger.log(Level.WARNING, "Send failure", cause);
+      return;
+    }
+    else if (cause instanceof IOException) {
+      // Usually just UT002002: Channel is closed
+      logger.log(Level.INFO, String.format("I/O failure (%s)", cause.getMessage()));
     }
     else {
       logger.log(Level.WARNING, "Session failure", cause);
-      discardSession(sessionInfo.getSession(), ticket, null);
     }
+    discardSession(sessionInfo.getSession(), ticket, null);
   }
   
 }
