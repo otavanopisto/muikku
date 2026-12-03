@@ -15,7 +15,7 @@
 
     <!-- Commons -->
 
-    <commons-lang3.version>3.2.1</commons-lang3.version>
+    <commons-lang3.version>3.18.0</commons-lang3.version>
     <commons-collections.version>3.2.2</commons-collections.version>
     <commons-validator.version>1.5.0</commons-validator.version>
 
@@ -40,7 +40,7 @@
 
     <!-- Guava -->
 
-    <google-guava.version>33.1.0-jre</google-guava.version>
+    <google-guava.version>33.7.2-jre</google-guava.version>
 
     <!-- Tests -->
     <cdi-unit.version>3.1.0</cdi-unit.version>
@@ -52,6 +52,9 @@
     <xmpp.rocks.version>0.8.2</xmpp.rocks.version>
 
     <elasticsearch.lucene.version>8.11.1</elasticsearch.lucene.version>
+    
+    <!-- JUnit5 -->
+    <junit5.version>5.12.1</junit5.version>
   </properties>
 
   <dependencyManagement>
@@ -318,7 +321,17 @@
         <artifactId>junit</artifactId>
         <version>4.13.1</version>
       </dependency>
-  
+
+      <!-- JUnit5 -->
+      
+      <dependency>
+        <groupId>org.junit</groupId>
+        <artifactId>junit-bom</artifactId>
+        <version>${junit5.version}</version>
+        <type>pom</type>
+        <scope>import</scope>
+      </dependency>
+
     </dependencies>
   </dependencyManagement>
 
