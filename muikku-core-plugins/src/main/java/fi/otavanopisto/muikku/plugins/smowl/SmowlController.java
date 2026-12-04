@@ -105,21 +105,26 @@ public class SmowlController {
     // Request
     
     Client client = ClientBuilder.newClient();
-    
-    Response smowlResponse = client.target(smowlUrl)
-        .request(MediaType.APPLICATION_JSON_TYPE)
-        .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
-        .post(Entity.entity(payload, MediaType.APPLICATION_FORM_URLENCODED_TYPE));
-    
-    if (smowlResponse.getStatus() == 400 || smowlResponse.getStatus() == 404) {
-      // Return null when not found - apparently 400 also can mean not found
-      return null;
+    try {
+      try (Response smowlResponse = client.target(smowlUrl)
+          .request(MediaType.APPLICATION_JSON_TYPE)
+          .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
+          .post(Entity.entity(payload, MediaType.APPLICATION_FORM_URLENCODED_TYPE))) {
+
+        if (smowlResponse.getStatus() == 400 || smowlResponse.getStatus() == 404) {
+          // Return null when not found - apparently 400 also can mean not found
+          return null;
+        }
+        else if (smowlResponse.getStatus() != 200) {
+          throw new RuntimeException("Failed to set Smowl activity type.");
+        }
+        else {
+          return smowlResponse.readEntity(JsonNode.class);
+        }
+      }
     }
-    else if (smowlResponse.getStatus() != 200) {
-      throw new RuntimeException("Failed to set Smowl activity type.");
-    }
-    else {
-      return smowlResponse.readEntity(JsonNode.class);
+    finally {
+      client.close();
     }
   }
   
@@ -170,14 +175,19 @@ public class SmowlController {
     // Request
     
     Client client = ClientBuilder.newClient();
-    
-    Response smowlResponse = client.target(smowlUrl)
-        .request(MediaType.APPLICATION_JSON_TYPE)
-        .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
-        .post(Entity.entity(payload, MediaType.APPLICATION_FORM_URLENCODED_TYPE));
-    
-    if (smowlResponse.getStatus() != 200) {
-      throw new RuntimeException("Failed to set Smowl activity type.");
+    try {
+      try (Response smowlResponse = client.target(smowlUrl)
+          .request(MediaType.APPLICATION_JSON_TYPE)
+          .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
+          .post(Entity.entity(payload, MediaType.APPLICATION_FORM_URLENCODED_TYPE))) {
+
+        if (smowlResponse.getStatus() != 200) {
+          throw new RuntimeException("Failed to set Smowl activity type.");
+        }
+      }
+    }
+    finally {
+      client.close();
     }
   }
 
@@ -222,14 +232,19 @@ public class SmowlController {
     // Request
     
     Client client = ClientBuilder.newClient();
-    
-    Response smowlResponse = client.target(smowlUrl)
-        .request(MediaType.APPLICATION_JSON_TYPE)
-        .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
-        .post(Entity.entity(payload, MediaType.APPLICATION_FORM_URLENCODED_TYPE));
-    
-    if (smowlResponse.getStatus() != 200) {
-      throw new RuntimeException("Failed to set Smowl activity type.");
+    try {
+      try (Response smowlResponse = client.target(smowlUrl)
+          .request(MediaType.APPLICATION_JSON_TYPE)
+          .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
+          .post(Entity.entity(payload, MediaType.APPLICATION_FORM_URLENCODED_TYPE))) {
+
+        if (smowlResponse.getStatus() != 200) {
+          throw new RuntimeException("Failed to set Smowl activity type.");
+        }
+      }
+    }
+    finally {
+      client.close();
     }
   }
 

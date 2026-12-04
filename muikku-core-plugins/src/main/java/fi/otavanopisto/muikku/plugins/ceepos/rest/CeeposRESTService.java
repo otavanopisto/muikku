@@ -541,29 +541,35 @@ public class CeeposRESTService {
     // Call Ceepos
     
     Client client = ClientBuilder.newClient();
-    WebTarget target = client.target(getSetting("server"));
-    Builder request = target.request().header("Content-Type", MediaType.APPLICATION_JSON);
-    Entity<CeeposPaymentRestModel> entity = Entity.entity(ceeposPayload, MediaType.APPLICATION_JSON);
-    Response response = request.post(entity);
-    
-    // Ensure the call went through (200 OK)
-    
-    if (response.getStatus() != 200) {
-      ceeposController.updateOrderState(order, CeeposOrderState.ERRORED, sessionController.getLoggedUserEntity().getId());
-      logger.severe(String.format("Ceepos order %d: Invalid payment request response: %d %s", order.getId(), response.getStatus(), response.toString()));
-      return Response.status(Status.INTERNAL_SERVER_ERROR).entity(String.format("Payment response status failure: %d", response.getStatus())).build();
-    }
-    
-    // Deserialize the response json
-    
     CeeposPaymentResponseRestModel ceeposPayloadResponse = null;
     try {
-      ceeposPayloadResponse = response.readEntity(CeeposPaymentResponseRestModel.class);
-      String json = new ObjectMapper().writeValueAsString(ceeposPayloadResponse);
-      logger.info(String.format("Ceepos order %d: Payment request response %s", order.getId(), json));
+      WebTarget target = client.target(getSetting("server"));
+      Builder request = target.request().header("Content-Type", MediaType.APPLICATION_JSON);
+      Entity<CeeposPaymentRestModel> entity = Entity.entity(ceeposPayload, MediaType.APPLICATION_JSON);
+      try (Response response = request.post(entity)) {
+
+        // Ensure the call went through (200 OK)
+
+        if (response.getStatus() != 200) {
+          ceeposController.updateOrderState(order, CeeposOrderState.ERRORED, sessionController.getLoggedUserEntity().getId());
+          logger.severe(String.format("Ceepos order %d: Invalid payment request response: %d %s", order.getId(), response.getStatus(), response.toString()));
+          return Response.status(Status.INTERNAL_SERVER_ERROR).entity(String.format("Payment response status failure: %d", response.getStatus())).build();
+        }
+
+        // Deserialize the response json
+
+        try {
+          ceeposPayloadResponse = response.readEntity(CeeposPaymentResponseRestModel.class);
+          String json = new ObjectMapper().writeValueAsString(ceeposPayloadResponse);
+          logger.info(String.format("Ceepos order %d: Payment request response %s", order.getId(), json));
+        }
+        catch (Exception e) {
+          logger.log(Level.SEVERE, String.format("Ceepos order %d: Unable to deserialize Ceepos payment response", order.getId()), e);
+        }
+      }
     }
-    catch (Exception e) {
-      logger.log(Level.SEVERE, String.format("Ceepos order %d: Unable to deserialize Ceepos payment response", order.getId()), e);
+    finally {
+      client.close();
     }
     
     // Ensure we got a proper response with status being PAYMENT_PROCESSING as expected
