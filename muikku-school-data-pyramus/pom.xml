@@ -143,11 +143,6 @@
     </dependency>
 
     <dependency>
-      <groupId>fi.otavanopisto.muikku</groupId>
-      <artifactId>muikku-school-data-pyramus-persistence</artifactId>
-    </dependency>
-
-    <dependency>
       <groupId>com.fasterxml.jackson.datatype</groupId>
       <artifactId>jackson-datatype-jsr310</artifactId>
     </dependency>
