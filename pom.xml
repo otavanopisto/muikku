@@ -95,9 +95,34 @@
     </dependencies>
   </dependencyManagement>
 
+  <!-- Dependencies common to all modules derived from this parent. These should be limited to what is absolute minimum for compilation purposes. -->
+  <!-- Re-evaluate these when chaging JDKs as newer might work better with nested dependencies -->
+  
+  <dependencies>
+    <!-- Suppresses javax.persistence.GenerationType enum warnings compile time -->
+    <dependency>
+      <groupId>jakarta.persistence</groupId>
+      <artifactId>jakarta.persistence-api</artifactId>
+      <scope>provided</scope>
+    </dependency>
+    
+    <!-- Suppresses org.hibernate.annotations.CacheConcurrencyStrategy warnings compile time -->
+    <dependency>
+      <groupId>org.hibernate</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <scope>provided</scope>
+    </dependency>
+  </dependencies>
+
   <build>
     <pluginManagement>
       <plugins>
+        <plugin>
+          <groupId>org.apache.maven.plugins</groupId>
+          <artifactId>maven-compiler-plugin</artifactId>
+          <version>3.16.0</version>
+        </plugin>
+      
         <plugin>
           <groupId>org.jasig.maven</groupId>
           <artifactId>sass-maven-plugin</artifactId>
