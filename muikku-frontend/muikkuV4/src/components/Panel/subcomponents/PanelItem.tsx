@@ -1,5 +1,5 @@
 import { Box, Paper } from "@mantine/core";
-import styles from "../Panel.module.css";
+import styles from "./Subcomponents.module.css";
 import { PanelItemHeader } from "./PanelItemHeader";
 import { panelItemTextColors } from "./util/";
 import type { PanelItemProps } from "./types";
@@ -27,7 +27,6 @@ export function PanelItem(props: PanelItemProps) {
       className={styles.item}
       variant={variant ?? "panel-item"}
       key={itemId}
-      withBorder
     >
       <PanelItemHeader
         title={title}

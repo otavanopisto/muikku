@@ -1,6 +1,6 @@
 import { ActionIcon, Badge, Box, Group, Menu, Title } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
-import styles from "../Panel.module.css";
+import styles from "./Subcomponents.module.css";
 import { panelItemTextColors } from "./util/";
 import type { PanelItemBadge, PanelMenuItem } from "./types";
 
@@ -14,6 +14,7 @@ interface PanelItemHeaderProps {
   badges?: PanelItemBadge | PanelItemBadge[];
   icons?: React.ReactNode;
   itemId: number | string;
+  onClick?: () => void;
 }
 
 /**
@@ -22,7 +23,7 @@ interface PanelItemHeaderProps {
  * @returns - PanelItemHeader component
  */
 export function PanelItemHeader(props: PanelItemHeaderProps) {
-  const { title, itemId, unseen, itemActions, badges, icons } = props;
+  const { title, itemId, unseen, itemActions, badges, icons, onClick } = props;
   const actions = (
     <Menu position="bottom-end">
       <Menu.Target>
@@ -45,6 +46,8 @@ export function PanelItemHeader(props: PanelItemHeaderProps) {
       <Title
         c={panelItemTextColors(unseen).titleColor}
         order={4}
+        onClick={onClick}
+        style={onClick ? { cursor: "pointer" } : undefined}
         className={styles.itemTitle}
       >
         <Box className={styles.itemTitleContent}>

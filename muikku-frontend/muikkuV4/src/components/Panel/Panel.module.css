@@ -12,34 +12,3 @@
 .icon {
   margin-right: var(--mantine-spacing-sm);
 }
-
-.itemTitle {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.itemTitleGroup {
-  margin-right: var(--mantine-spacing-xs);
-}
-.itemTitleContent {
-  display: flex;
-  align-items: center;
-}
-
-.item,
-.accordionItem {
-  overflow: hidden;
-}
-.item {
-  overflow: visible;
-  padding: var(--mantine-spacing-sm);
-}
-
-.accordionItem {
-  margin-bottom: var(--mantine-spacing-md);
-}
-
-.badge {
-  margin-right: var(--mantine-spacing-sm);
-}

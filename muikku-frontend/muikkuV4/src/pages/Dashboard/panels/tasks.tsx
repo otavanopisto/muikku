@@ -1,4 +1,4 @@
-import { Accordion, Text, Button } from "@mantine/core";
+import { Text, Button, Stack } from "@mantine/core";
 
 import { useAtomValue, useSetAtom } from "jotai";
 import { Empty } from "~/src/components/Empty/empty";
@@ -7,6 +7,7 @@ import Panel, {
   type PanelItemVariant,
 } from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
+
 import type {
   NoteStatusType,
   Note,
@@ -32,18 +33,18 @@ import { htmlToPlainText } from "src/utils/helpers";
  */
 export default function Tasks() {
   const tasks = useAtomValue(frontpageTasksRecipientDataAtom);
-  const user = useAtomValue(userAtom);
+  const userId = useAtomValue(userAtom)?.id;
   const setUpdateTaskStatus = useSetAtom(updateFrontpageTaskStatusAtom);
   const updateTask = useSetAtom(updateFrontpageTaskAtom);
   const [editingTask, setEditingTask] = useState<Note | null>(null);
   const { t } = useTranslation("tasks");
 
-  // TODO: Implement create task
-  const createTask = () => {
-    void createTask(user.id);
-  };
-
-  if (tasks === undefined || tasks.length === 0) {
+  if (
+    tasks === undefined ||
+    tasks.length === 0 ||
+    userId === undefined ||
+    userId === null
+  ) {
     return (
       <Empty
         title={t("labels.empty")}
@@ -54,6 +55,13 @@ export default function Tasks() {
       />
     );
   }
+
+  const isCreator = (creatorId: number) => creatorId === userId;
+
+  // TODO: Implement create task
+  const createTask = () => {
+    console.log(userId);
+  };
 
   const generateTaskDates = (task: Note) => (
     <Group>
@@ -142,9 +150,9 @@ export default function Tasks() {
 
   return (
     <Panel title={t("label")}>
-      <Accordion>
+      <Stack>
         {tasks.map((task, index) => (
-          <Panel.AccordionItem
+          <Panel.CollapseItem
             variant={getTaskVariant(task)}
             title={task.title}
             date={generateTaskDates(task)}
@@ -162,15 +170,15 @@ export default function Tasks() {
                 <Button onClick={() => setEditingTask(task)}>Edit</Button>
               )}
             </Group>
-          </Panel.AccordionItem>
+          </Panel.CollapseItem>
         ))}
-      </Accordion>
-      <EditTask
-        task={editingTask}
-        opened={editingTask !== null}
-        onClose={() => setEditingTask(null)}
-        onSave={handleEditTask}
-      />
+        <EditTask
+          task={editingTask}
+          opened={editingTask !== null}
+          onClose={() => setEditingTask(null)}
+          onSave={handleEditTask}
+        />
+      </Stack>
     </Panel>
   );
 }

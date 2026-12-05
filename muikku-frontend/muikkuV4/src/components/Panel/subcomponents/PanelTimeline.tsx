@@ -1,6 +1,6 @@
 import { Timeline } from "@mantine/core";
 import { localize } from "~/src/locales/i18n";
-import styles from "./subcomponents.module.css";
+import styles from "./Subcomponents.module.css";
 export type PanelTimelineItem = {
   title: React.ReactNode;
   type: string;

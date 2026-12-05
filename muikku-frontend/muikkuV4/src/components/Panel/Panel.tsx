@@ -9,9 +9,9 @@ import {
 } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import styles from "./Panel.module.css";
-import { PanelAccordionItem } from "./subcomponents/PanelAccordionItem";
 import { PanelItem } from "./subcomponents/PanelItem";
 import { PanelTimeline } from "./subcomponents/PanelTimeline";
+import { PanelCollapseItem } from "./subcomponents/PanelCollapseItem";
 
 export type {
   PanelItemBadge,
@@ -72,5 +72,5 @@ export default function Panel(props: PanelProps) {
 }
 
 Panel.Item = PanelItem;
-Panel.AccordionItem = PanelAccordionItem;
+Panel.CollapseItem = PanelCollapseItem;
 Panel.Timeline = PanelTimeline;
