@@ -44,18 +44,16 @@ export default function Workspaces() {
 
   const allWorkspaces: WorkspaceData[] = [...lastWorkspaces, ...userWorkspaces];
 
-  if (lastWorkspaces.length === 0 && userWorkspaces.length === 0) {
+  if (allWorkspaces.length === 0) {
     return <Empty title={t("labels.empty")} description={t("content.empty")} />;
   }
   return (
     <Panel title={t("labels.studies")}>
-      {lastWorkspaces.length > 0 && (
-        <Stack>
-          {allWorkspaces.map((workspace) => (
-            <Workspace key={workspace.id} workspace={workspace} />
-          ))}
-        </Stack>
-      )}
+      <Stack>
+        {allWorkspaces.map((workspace) => (
+          <Workspace key={workspace.id} workspace={workspace} />
+        ))}
+      </Stack>
     </Panel>
   );
 }

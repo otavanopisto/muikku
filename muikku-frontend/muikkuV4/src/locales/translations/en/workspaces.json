@@ -3,15 +3,22 @@
   "label_suggestions": "Suggested courses",
   "labels": {
     "assignments": "Assignments",
+    "doneCount": "Assignments done",
     "empty": "No courses",
+    "empty_suggestions": "No suggestions",
     "exercises": "Exercises",
+    "goToWorkspace": "Go to the course",
     "hideStudyDetails": "Hide study details",
+    "lastWorkspaces": "Recent courses",
     "progressCount": "{{done}} of {{total}}",
     "showStudyDetails": "Show study details",
-    "studyDetails": "Study details"
+    "studyDetails": "Study details",
+    "undoneCount": "Assignments not done",
+    "yourWorkspaces": "All your courses"
   },
   "content": {
-    "empty": "No courses were found"
+    "empty": "No courses were found",
+    "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found"
   },
   "states": {
     "ONGOING": "In progress",

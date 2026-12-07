@@ -2,6 +2,7 @@
   "label": "Study tasks",
   "actions": {
     "approve": "Approve",
+    "create": "Create a new study task",
     "send": "Send"
   },
   "content": {
