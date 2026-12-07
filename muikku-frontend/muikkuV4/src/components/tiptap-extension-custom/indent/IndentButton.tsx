@@ -6,7 +6,7 @@ import type { Editor } from "@tiptap/react";
 
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
-import { useIndent, type IndentAction } from "./useIndent";
+import { useIndent, type IndentAction } from "./UseIndent";
 
 /**
  * IndentButtonProps is the props for the IndentButton component.

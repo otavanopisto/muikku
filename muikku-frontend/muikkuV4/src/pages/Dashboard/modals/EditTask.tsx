@@ -6,7 +6,7 @@ import {
   Button,
   Alert,
 } from "@mantine/core";
-import { DateInput, DatesProvider } from "@mantine/dates";
+import { DateInput } from "@mantine/dates";
 import { useReducer } from "react";
 import type {
   Note,
@@ -128,7 +128,7 @@ function EditTaskForm({
   const dueDate = form.dueDate ? new Date(form.dueDate) : null;
 
   if (!startDate) {
-    return <Alert color="red">Start date must be before end date</Alert>;
+    return <Alert color="red">Start date must be set</Alert>;
   }
 
   return (
