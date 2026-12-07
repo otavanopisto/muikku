@@ -152,7 +152,11 @@ public class WorkspaceJournalCommentRecipientDAO extends CorePluginsDAO<Workspac
         journalEntryJoin.get(WorkspaceJournalEntry_.userEntityId).in(studentIds),
         criteriaBuilder.isFalse(commentRoot.get(WorkspaceJournalComment_.archived)),
         criteriaBuilder.equal(journalEntryJoin.get(WorkspaceJournalEntry_.workspaceEntityId), workspaceEntity.getId()),
-        criteriaBuilder.not(criteriaBuilder.exists(recipientSubquery)) // Only include comments without a recipient for the current user
+        criteriaBuilder.or(
+          criteriaBuilder.isNull(commentRoot.get(WorkspaceJournalComment_.creator)),
+          criteriaBuilder.notEqual(commentRoot.get(WorkspaceJournalComment_.creator), user.getId())
+        ),
+        criteriaBuilder.not(criteriaBuilder.exists(recipientSubquery))
       )
     );
 
