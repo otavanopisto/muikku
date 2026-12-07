@@ -2411,6 +2411,7 @@
     "wcag": {
       "closeContent": "Sulje päiväkirjamerkinnän sisältö",
       "closeComments": "Sulje päiväkirjamerkinnän kommentit",
+      "unreadComments": "Lukemattomia kommentteja",
       "showContent": "Näytä päiväkirjamerkinnän sisältö",
       "showComments": "Näytä päiväkirjamerkinnän kommentit"
     }

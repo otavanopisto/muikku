@@ -221,6 +221,15 @@ class WorkspaceJournalsListItem extends React.Component<
                   onClick={this.handleSetJournalItemClick}
                 >
                   {t("labels.comments")} ({this.props.journal.commentCount})
+                  {this.props.journal.unreadCommentCount > 0 && (
+                    <>
+                      {" "}
+                      <span aria-hidden="true">*</span>
+                      <span className="visually-hidden">
+                        {t("wcag.unreadComments", { ns: "journal" })}
+                      </span>
+                    </>
+                  )}
                 </Link>
               </div>
             )}

@@ -2412,6 +2412,7 @@
     "wcag": {
       "closeContent": "Close the journal entry content",
       "closeComments": "Close the journal entry comments",
+      "unreadComments": "Unread comments",
       "showContent": "Show the journal entry content",
       "showComments": "Show the journal entry comments"
     }
