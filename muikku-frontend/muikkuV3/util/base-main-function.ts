@@ -15,6 +15,7 @@ import {
   loadUserEducationTypes,
   loadUserStudyActivity,
 } from "~/actions/study-activity";
+import { loadUnreadJournalCommentsCount } from "~/actions/workspaces/journals";
 
 /**
  * getOptionValue
@@ -86,6 +87,12 @@ export default async function (
   const updateUnreadThreadMessagesCount = () =>
     getOptionValue(options.setupMessages) &&
     store.dispatch(<Action>updateUnreadMessageThreadsCount());
+
+  /**
+   * Updates unread journal comments count
+   */
+  const updateUnreadJournalCommentsCount = () =>
+    store.dispatch(<Action>loadUnreadJournalCommentsCount());
 
   /**
    * Loads chat settings after logging status has been resolved by loadStatus action.
@@ -166,6 +173,7 @@ export default async function (
         if (loadedTotal === 2) {
           loadAreaPermissions();
           updateUnreadThreadMessagesCount();
+          updateUnreadJournalCommentsCount();
           loadChatSettings();
           resolve(initializeWebsocket(actionsAndCallbacks));
         }
