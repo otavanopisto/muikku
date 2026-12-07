@@ -143,7 +143,6 @@ public class NoLoggedInForTwoMonthsNotificationStrategy extends AbstractTimedNot
         MAX_RESULTS,
         studentIdentifierAlreadyNotified,
         thresholdDate);
-    logger.log(Level.INFO, String.format("%s processing %d/%d", getClass().getSimpleName(), offset, searchResult.getTotalHitCount()));
     
     if ((offset + MAX_RESULTS) > searchResult.getTotalHitCount()) {
       offset = 0;
