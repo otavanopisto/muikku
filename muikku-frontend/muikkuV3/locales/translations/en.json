@@ -2376,6 +2376,7 @@
       "mandatory": "Mandatory",
       "mandatories": "Mandatories",
       "others": "Others",
+      "unread": "unread",
       "remove": "Remove the entry",
       "sortAscending": "$t(common:labels.sortAscending)",
       "sortAscending_writingDate": "Sort by writing date in ascending order",
@@ -2412,7 +2413,6 @@
     "wcag": {
       "closeContent": "Close the journal entry content",
       "closeComments": "Close the journal entry comments",
-      "unreadComments": "Unread comments",
       "showContent": "Show the journal entry content",
       "showComments": "Show the journal entry comments"
     }

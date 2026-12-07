@@ -2375,6 +2375,7 @@
       "mandatories": "Pakolliset",
       "mandatory": "Pakollinen",
       "others": "Muut",
+      "unread": "lukemattomia",
       "remove": "Poista merkintä",
       "sortAscending": "$t(common:labels.sortAscending)",
       "sortAscending_writingDate": "Järjestä kirjoituspäivämäärän mukaan nousevasti",
@@ -2411,7 +2412,6 @@
     "wcag": {
       "closeContent": "Sulje päiväkirjamerkinnän sisältö",
       "closeComments": "Sulje päiväkirjamerkinnän kommentit",
-      "unreadComments": "Lukemattomia kommentteja",
       "showContent": "Näytä päiväkirjamerkinnän sisältö",
       "showComments": "Näytä päiväkirjamerkinnän kommentit"
     }
