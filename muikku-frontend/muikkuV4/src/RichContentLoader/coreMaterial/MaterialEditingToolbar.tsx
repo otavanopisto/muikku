@@ -162,7 +162,9 @@ export function MaterialEditingToolbar() {
                   variant="subtle"
                   aria-label="Julkaise muutokset"
                   disabled={!canPublish || publishing}
-                  onClick={() => actionCtx && editing.onPublish?.(actionCtx)}
+                  onClick={() =>
+                    void (actionCtx && editing.onPublish?.(actionCtx))
+                  }
                 >
                   <IconUpload size={16} />
                 </ActionIcon>
