@@ -1,26 +1,42 @@
 {
-  "label": "Study tasks",
   "actions": {
     "approve": "Approve",
+    "cancel": "Cancel",
     "create": "Create a new study task",
+    "edit": "Edit",
+    "save": "Save",
     "send": "Send"
   },
   "content": {
     "empty": "No study tasks were found"
   },
-  "labels": {
-    "empty": "No study tasks"
-  },
-  "states": {
-    "APPROVED": "Done",
-    "APPROVAL_PENDING": "Waiting for approval",
-    "ONGOING": "In progress",
-    "OVERDUE": "Overdue"
-  },
   "errors": {
     "load": "Failed to load study tasks. Please try again later.",
+    "noStartDateSet": "Start date is missing",
     "taskIdRequired": "Task identifier is missing. Please try again later.",
     "updateTask": "The study task could not be updated. Please try again later.",
     "updateTaskStatus": "The study task status could not be updated. Please try again later."
+  },
+  "label": "Study tasks",
+  "labels": {
+    "beginDate": "Start date",
+    "description": "Description",
+    "edit": "Edit study task",
+    "empty": "No study tasks",
+    "endDate": "End date",
+    "priority": "Priority",
+    "title": "Title"
+  },
+  "priority": {
+    "HIGH": "High",
+    "LOW": "Low",
+    "NORMAL": "Normal",
+    "OWN": "Own"
+  },
+  "states": {
+    "APPROVAL_PENDING": "Waiting for approval",
+    "APPROVED": "Done",
+    "ONGOING": "In progress",
+    "OVERDUE": "Overdue"
   }
 }

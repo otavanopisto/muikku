@@ -1,32 +1,32 @@
 {
+  "content": {
+    "empty": "Opintotapahtumia ei löytynyt"
+  },
+  "errors": {
+    "load": "Opintotapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin."
+  },
   "label": "Opintotapahtumat",
   "labels": {
     "empty": "Ei opintotapahtumia",
     "eventCount": "{{count}} tapahtumaa"
   },
-  "content": {
-    "empty": "Opintotapahtumia ei löytynyt"
-  },
   "types": {
-    "EVALUATION_REQUESTED": "Arviointipyyntö lähetetty",
-    "EVALUATION_GOTINCOMPLETED": "Arvioitu täydennettäväksi",
     "EVALUATION_GOTFAILED": "Arvioitu hylätyksi",
+    "EVALUATION_GOTINCOMPLETED": "Arvioitu täydennettäväksi",
     "EVALUATION_GOTPASSED": "Arvioitu hyväksytyksi",
-    "SESSION_LOGGEDIN": "Sisäänkirjautuminen",
-    "WORKSPACE_VISIT": "Käynti kurssilla",
-    "MATERIAL_EXERCISEDONE": "Harjoitustehtävä tehty",
-    "MATERIAL_ASSIGNMENTDONE": "Arvioitava tehtävä tehty",
+    "EVALUATION_REQUESTED": "Arviointipyyntö lähetetty",
+    "EVALUATION_REQUEST_CANCELLED": "Arviointipyyntö peruttu",
     "FORUM_NEWMESSAGE": "Uusi keskusteluviesti",
     "FORUM_NEWTHREAD": "Uusi keskusteluketju",
+    "MATERIAL_ASSIGNMENTDONE": "Arvioitava tehtävä tehty",
+    "MATERIAL_EXERCISEDONE": "Harjoitustehtävä tehty",
     "NOTIFICATION_ASSESMENTREQUEST": "Ei suorituksia kolmen kuukauden aikana",
-    "NOTIFICATION_NOPASSEDCOURSES": "Liian vähän suorituksia vuoden aikana",
-    "NOTIFICATION_SUPPLEMENTATIONREQUEST": "Täydennyspyyntö kurssista",
-    "NOTIFICATION_STUDYTIME": "Opiskeluaika päättymässä",
     "NOTIFICATION_NEVERLOGGEDIN": "Et ole vielä kirjautunut Muikkuun",
     "NOTIFICATION_NOLOGGEDINFORTWOMONTHS": "Et ole kirjautunut Muikkuun kahteen kuukauteen",
-    "EVALUATION_REQUEST_CANCELLED": "Arviointipyyntö peruttu"
-  },
-  "errors": {
-    "load": "Opintotapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin."
+    "NOTIFICATION_NOPASSEDCOURSES": "Liian vähän suorituksia vuoden aikana",
+    "NOTIFICATION_STUDYTIME": "Opiskeluaika päättymässä",
+    "NOTIFICATION_SUPPLEMENTATIONREQUEST": "Täydennyspyyntö kurssista",
+    "SESSION_LOGGEDIN": "Sisäänkirjautuminen",
+    "WORKSPACE_VISIT": "Käynti kurssilla"
   }
 }

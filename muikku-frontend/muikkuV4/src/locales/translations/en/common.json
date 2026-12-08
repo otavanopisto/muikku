@@ -1,15 +1,16 @@
 {
-  "labels": {
-    "studies": "Studies",
-    "continueStudies": "Continue studies: {{location}}",
-    "pinned": "Pinned",
-    "pinnedToSelf": "Pinned for you"
-  },
   "actions": {
     "cancel": "Cancel",
     "confirm": "Save"
   },
   "errors": {
     "userIdentifierRequired": "User identifier is missing. Please try again later."
+  },
+  "labels": {
+    "continueStudies": "Continue studies: {{location}}",
+    "pinned": "Pinned",
+    "pinnedToSelf": "Pinned for you",
+    "selectPlaceholder": "Select",
+    "studies": "Studies"
   }
 }

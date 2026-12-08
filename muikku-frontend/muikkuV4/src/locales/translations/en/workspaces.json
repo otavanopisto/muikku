@@ -1,4 +1,8 @@
 {
+  "content": {
+    "empty": "No courses were found",
+    "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found"
+  },
   "label": "Courses",
   "label_suggestions": "Suggested courses",
   "labels": {
@@ -16,18 +20,14 @@
     "undoneCount": "Assignments not done",
     "yourWorkspaces": "All your courses"
   },
-  "content": {
-    "empty": "No courses were found",
-    "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found"
-  },
   "states": {
-    "ONGOING": "In progress",
     "GRADED": "Completed",
-    "PENDING": "Pending",
-    "SUPPLEMENTATIONREQUEST": "Incomplete",
-    "TRANSFERRED": "Transferred credit",
-    "SUGGESTED_NEXT": "Suggested for next",
+    "INTERIM_EVALUATION": "Interim evaluation given",
     "INTERIM_EVALUATION_REQUEST": "Interim evaluation request",
-    "INTERIM_EVALUATION": "Interim evaluation given"
+    "ONGOING": "In progress",
+    "PENDING": "Pending",
+    "SUGGESTED_NEXT": "Suggested for next",
+    "SUPPLEMENTATIONREQUEST": "Incomplete",
+    "TRANSFERRED": "Transferred credit"
   }
 }

@@ -2,10 +2,11 @@ import {
   Modal,
   TextInput,
   Textarea,
-  Select,
+  Group,
   Button,
-  Alert,
+  Space,
 } from "@mantine/core";
+import { MuikkuSelect } from "~/src/components/MuikkuSelect";
 import { DateInput } from "@mantine/dates";
 import { useReducer } from "react";
 import type {
@@ -16,6 +17,8 @@ import type {
 } from "~/generated/client";
 import { htmlToPlainText } from "src/utils/helpers";
 import { localize } from "src/locales/i18n";
+import { useTranslation } from "react-i18next";
+import styles from "./EditTask.module.css";
 
 const PRIORITIES = [
   "LOW",
@@ -27,7 +30,7 @@ export type EditTaskForm = {
   title: string;
   description: string;
   priority: NotePriorityType;
-  startDate: string | null;
+  startDate: string;
   dueDate: string | null;
   type: NoteCreationType;
 };
@@ -36,7 +39,7 @@ type EditTaskAction =
   | { type: "setTitle"; title: string }
   | { type: "setDescription"; description: string }
   | { type: "setPriority"; priority: NotePriorityType }
-  | { type: "setStartDate"; startDate: string | null }
+  | { type: "setStartDate"; startDate: string }
   | { type: "setDueDate"; dueDate: string | null };
 
 const formFromTask = (task: Note): EditTaskForm => ({
@@ -81,26 +84,6 @@ type EditTaskProps = {
 };
 
 /**
- * Edit task modal
- * @param props - Task being edited and modal controls
- * @returns Edit task form
- */
-export function EditTask({ task, opened, onClose, onSave }: EditTaskProps) {
-  return (
-    <Modal opened={opened} centered onClose={onClose} title="Edit Task">
-      {task ? (
-        <EditTaskForm
-          onSave={onSave}
-          key={task.id}
-          task={task}
-          onClose={onClose}
-        />
-      ) : null}
-    </Modal>
-  );
-}
-
-/**
  * Controlled fields for one task
  * @param props - Task used as the initial form values
  * @returns Form fields
@@ -120,28 +103,26 @@ function EditTaskForm({
 }) {
   const [form, dispatch] = useReducer(editTaskReducer, task, formFromTask);
   const taskId = task.id;
+  const { t } = useTranslation("tasks");
   if (!taskId) {
     return null;
   }
 
-  const startDate = form.startDate ? new Date(form.startDate) : null;
+  const startDate = new Date(form.startDate);
   const dueDate = form.dueDate ? new Date(form.dueDate) : null;
-
-  if (!startDate) {
-    return <Alert color="red">Start date must be set</Alert>;
-  }
 
   return (
     <>
       <TextInput
-        label="Title"
+        label={t("labels.title")}
         value={form.title}
         onChange={(event) =>
           dispatch({ type: "setTitle", title: event.currentTarget.value })
         }
       />
+      <Space h="md" />
       <Textarea
-        label="Description"
+        label={t("labels.description")}
         value={form.description}
         onChange={(event) =>
           dispatch({
@@ -150,60 +131,97 @@ function EditTaskForm({
           })
         }
       />
-      <Select
-        label="Priority"
+      <Space h="md" />
+      <MuikkuSelect
+        label={t("labels.priority")}
         value={form.priority}
-        data={[...PRIORITIES]}
+        options={PRIORITIES.map((priority) => ({
+          label: t(`priority.${priority}`),
+          value: priority,
+        }))}
         onChange={(value) => {
           if (isPriority(value)) {
             dispatch({ type: "setPriority", priority: value });
           }
         }}
       />
+      <Space h="md" />
       <DateInput
-        label="Begin Date"
+        label={t("labels.beginDate")}
         value={form.startDate}
         locale={localize.language}
         valueFormat="DD.MM.YYYY"
-        onChange={(startDate) => dispatch({ type: "setStartDate", startDate })}
+        onChange={(startDate) =>
+          dispatch({ type: "setStartDate", startDate: startDate ?? "" })
+        }
       />
+      <Space h="md" />
       <DateInput
-        label="End Date"
+        label={t("labels.endDate")}
         locale={localize.language}
         valueFormat="DD.MM.YYYY"
         value={form.dueDate}
         onChange={(dueDate) => dispatch({ type: "setDueDate", dueDate })}
       />
-
-      <Button
-        onClick={() =>
-          onSave(
-            taskId,
-            {
-              note: {
-                title: form.title,
-                description: form.description,
-                type: form.type,
-                priority: form.priority,
-                startDate,
-                dueDate,
+      <Space h="md" />
+      <Group justify="flex-end">
+        <Button
+          onClick={() =>
+            onSave(
+              taskId,
+              {
+                note: {
+                  title: form.title,
+                  description: form.description,
+                  type: form.type,
+                  priority: form.priority,
+                  startDate,
+                  dueDate,
+                },
+                // A non-empty list is a recipient change. The backend only
+                // accepts students there and returns 400 otherwise. Empty
+                // lists update the note and leave current recipients in place.
+                recipients: {
+                  recipientIds: [],
+                  recipientGroupIds: [],
+                  recipientStudentsWorkspaceIds: [],
+                },
               },
-              // A non-empty list is a recipient change. The backend only
-              // accepts students there and returns 400 otherwise. Empty
-              // lists update the note and leave current recipients in place.
-              recipients: {
-                recipientIds: [],
-                recipientGroupIds: [],
-                recipientStudentsWorkspaceIds: [],
-              },
-            },
-            onClose
-          )
-        }
-      >
-        Save Changes
-      </Button>
-      <Button onClick={onClose}>Cancel</Button>
+              onClose
+            )
+          }
+        >
+          {t("actions.save")}
+        </Button>
+        <Button onClick={onClose}>{t("actions.cancel")}</Button>
+      </Group>
     </>
+  );
+}
+
+/**
+ * Edit task modal
+ * @param props - Task being edited and modal controls
+ * @returns Edit task form
+ */
+export function EditTask({ task, opened, onClose, onSave }: EditTaskProps) {
+  const { t } = useTranslation("tasks");
+  return (
+    <Modal
+      opened={opened}
+      centered
+      onClose={onClose}
+      title={t("labels.edit")}
+      className={styles.modal}
+    >
+      {task ? (
+        <EditTaskForm
+          onSave={onSave}
+          key={task.id}
+          task={task}
+          onClose={onClose}
+        />
+      ) : null}
+    </Modal>
   );
 }

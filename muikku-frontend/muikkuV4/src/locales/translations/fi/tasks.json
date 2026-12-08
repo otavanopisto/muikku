@@ -2,25 +2,41 @@
   "label": "Opintotehtävät",
   "actions": {
     "approve": "Hyväksy",
+    "cancel": "Peruuta",
     "create": "Luo uusi opintotehtävä",
+    "edit": "Muokkaa",
+    "save": "Tallenna",
     "send": "Lähetä"
   },
   "content": {
     "empty": "Kaikki suoritettu! Yhtään sinulle osoitettua opintotehtävää ei löytynyt. Voit keskittyä uusiin aiheisiin tai luoda itse uuden."
   },
-  "labels": {
-    "empty": "Ei opintotehtäviä"
-  },
-  "states": {
-    "APPROVED": "Valmis",
-    "APPROVAL_PENDING": "Odottaa hyväksyntää",
-    "ONGOING": "Kesken",
-    "OVERDUE": "Myöhässä"
-  },
   "errors": {
     "load": "Opintotehtävien lataus epäonnistui. Yritä uudelleen myöhemmin.",
+    "noStartDateSet": "Aloitusaika puuttuu",
     "taskIdRequired": "Tehtävän tunniste puuttuu. Yritä uudelleen myöhemmin.",
     "updateTask": "Opintotehtävää ei voitu päivittää. Yritä uudelleen myöhemmin.",
     "updateTaskStatus": "Opintotehtävän tilaa ei voitu päivittää. Yritä uudelleen myöhemmin."
+  },
+  "labels": {
+    "beginDate": "Alkuaika",
+    "description": "Kuvaus",
+    "edit": "Muokkaa opintotehtävää",
+    "empty": "Ei opintotehtäviä",
+    "endDate": "Loppuaika",
+    "priority": "Prioriteetti",
+    "title": "Otsikko"
+  },
+  "priority": {
+    "LOW": "Matala",
+    "NORMAL": "Normaali",
+    "HIGH": "Korkea",
+    "OWN": "Oma"
+  },
+  "states": {
+    "APPROVAL_PENDING": "Odottaa hyväksyntää",
+    "APPROVED": "Valmis",
+    "ONGOING": "Kesken",
+    "OVERDUE": "Myöhässä"
   }
 }

@@ -1,27 +1,27 @@
 {
+  "actions": {
+    "pin": "Kiinnitä tiedote",
+    "setRead": "Aseta luetuksi",
+    "setUnread": "Aseta lukemattomaksi",
+    "unpin": "Poista kiinnitys"
+  },
+  "content": {
+    "empty": "Tiedotteita ei löytynyt"
+  },
+  "errors": {
+    "load": "Tiedotteiden lataus epäonnistui. Yritä uudelleen myöhemmin.",
+    "togglePin": "Tiedotteen kiinnityksen vaihtaminen epäonnistui. Yritä uudelleen myöhemmin.",
+    "toggleRead": "Tiedotteen luettavuuden vaihtaminen epäonnistui. Yritä uudelleen myöhemmin."
+  },
   "label": "Tiedotteet",
   "labels": {
     "empty": "Ei tiedotteita",
     "unreadCount": "Lukemattomia tiedotteita"
   },
-  "content": {
-    "empty": "Tiedotteita ei löytynyt"
-  },
-  "actions": {
-    "pin": "Kiinnitä tiedote",
-    "unpin": "Poista kiinnitys",
-    "setRead": "Aseta luetuksi",
-    "setUnread": "Aseta lukemattomaksi"
-  },
   "state": {
     "PINNED": "Kiinnitetty",
-    "UNPINNED": "Kiinnittämätön",
     "READ": "Luettu",
+    "UNPINNED": "Kiinnittämätön",
     "UNREAD": "Lukematon"
-  },
-  "errors": {
-    "load": "Tiedotteiden lataus epäonnistui. Yritä uudelleen myöhemmin.",
-    "toggleRead": "Tiedotteen luettavuuden vaihtaminen epäonnistui. Yritä uudelleen myöhemmin.",
-    "togglePin": "Tiedotteen kiinnityksen vaihtaminen epäonnistui. Yritä uudelleen myöhemmin."
   }
 }

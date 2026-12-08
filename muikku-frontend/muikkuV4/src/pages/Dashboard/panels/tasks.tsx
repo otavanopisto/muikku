@@ -167,7 +167,9 @@ export default function Tasks() {
                 {getStatusUpdateLocale(task)}
               </Button>
               {isCreator(task.creator) && (
-                <Button onClick={() => setEditingTask(task)}>Edit</Button>
+                <Button onClick={() => setEditingTask(task)}>
+                  {t("actions.edit")}
+                </Button>
               )}
             </Group>
           </Panel.CollapseItem>

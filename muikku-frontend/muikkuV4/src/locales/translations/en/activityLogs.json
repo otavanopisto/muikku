@@ -1,32 +1,32 @@
 {
+  "content": {
+    "empty": "No study activities were found"
+  },
+  "errors": {
+    "load": "Failed to load study activities. Please try again later."
+  },
   "label": "Study activities",
   "labels": {
     "empty": "No study activities",
     "eventCount": "{{count}} events"
   },
-  "content": {
-    "empty": "No study activities were found"
-  },
   "types": {
-    "EVALUATION_REQUESTED": "Evaluation request sent",
-    "EVALUATION_GOTINCOMPLETED": "Evaluated as incomplete",
     "EVALUATION_GOTFAILED": "Evaluated as failed",
+    "EVALUATION_GOTINCOMPLETED": "Evaluated as incomplete",
     "EVALUATION_GOTPASSED": "Evaluated as passed",
-    "SESSION_LOGGEDIN": "Logged in",
-    "WORKSPACE_VISIT": "Course visit",
-    "MATERIAL_EXERCISEDONE": "Exercise done",
-    "MATERIAL_ASSIGNMENTDONE": "Assignment done",
+    "EVALUATION_REQUESTED": "Evaluation request sent",
+    "EVALUATION_REQUEST_CANCELLED": "Evaluation request cancelled",
     "FORUM_NEWMESSAGE": "New discussion message",
     "FORUM_NEWTHREAD": "New discussion thread",
+    "MATERIAL_ASSIGNMENTDONE": "Assignment done",
+    "MATERIAL_EXERCISEDONE": "Exercise done",
     "NOTIFICATION_ASSESMENTREQUEST": "No credits after three months",
-    "NOTIFICATION_NOPASSEDCOURSES": "Too few credits in a year",
-    "NOTIFICATION_SUPPLEMENTATIONREQUEST": "Supplementation request for a course",
-    "NOTIFICATION_STUDYTIME": "Right to study is ending",
     "NOTIFICATION_NEVERLOGGEDIN": "You have not logged in to Muikku yet",
     "NOTIFICATION_NOLOGGEDINFORTWOMONTHS": "You have not logged in to Muikku for two months",
-    "EVALUATION_REQUEST_CANCELLED": "Evaluation request cancelled"
-  },
-  "errors": {
-    "load": "Failed to load study activities. Please try again later."
+    "NOTIFICATION_NOPASSEDCOURSES": "Too few credits in a year",
+    "NOTIFICATION_STUDYTIME": "Right to study is ending",
+    "NOTIFICATION_SUPPLEMENTATIONREQUEST": "Supplementation request for a course",
+    "SESSION_LOGGEDIN": "Logged in",
+    "WORKSPACE_VISIT": "Course visit"
   }
 }

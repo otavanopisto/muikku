@@ -3,13 +3,14 @@
     "cancel": "Peruuta",
     "confirm": "Tallenna"
   },
+  "errors": {
+    "userIdentifierRequired": "Käyttäjän tunniste puuttuu. Yritä uudelleen myöhemmin."
+  },
   "labels": {
+    "selectPlaceholder": "Valitse",
     "continueStudies": "Jatka opintoja: {{location}}",
     "pinned": "Kiinnitetty",
     "pinnedToSelf": "Kiinnitetty itselle",
     "studies": "Opinnot"
-  },
-  "errors": {
-    "userIdentifierRequired": "Käyttäjän tunniste puuttuu. Yritä uudelleen myöhemmin."
   }
 }

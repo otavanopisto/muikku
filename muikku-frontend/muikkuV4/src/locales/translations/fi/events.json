@@ -1,13 +1,23 @@
 {
+  "content": {
+    "empty": "Tapahtumia ei löytynyt",
+    "empty_absences": "Poissaoloja ei löytynyt"
+  },
+  "errors": {
+    "load": "Tapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin.",
+    "load_absences": "Poissaolotapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin."
+  },
   "label": "Tapahtumat",
   "label_absences": "Poissaolot",
   "labels": {
     "empty": "Ei tapahtumia",
     "empty_absences": "Ei poissaoloja"
   },
-  "content": {
-    "empty": "Tapahtumia ei löytynyt",
-    "empty_absences": "Poissaoloja ei löytynyt"
+  "reasons": {
+    "MEDICAL_REASON": "Terveydellinen syy",
+    "NO_REASON": "Ei annettua syytä",
+    "OTHER_AUTHORIZED_REASON": "Muu luvallinen syy",
+    "UNAUTHORIZED_ABSENCE_EXPLAINED": "Poissaololle ei ollut lupaa (selvitetty)"
   },
   "types": {
     "ASSIGNMENTS_UNDONE": "Tehtävät tekemättä",
@@ -18,15 +28,5 @@
     "LESSON": "Oppitunti",
     "LESSON_PRE_ARRANGED": "Oppitunti (etukäteen sovittu)",
     "SKILLS_DEMONSTRATION_MEETING": "Näyttötapaaminen"
-  },
-  "reasons": {
-    "NO_REASON": "Ei annettua syytä",
-    "MEDICAL_REASON": "Terveydellinen syy",
-    "OTHER_AUTHORIZED_REASON": "Muu luvallinen syy",
-    "UNAUTHORIZED_ABSENCE_EXPLAINED": "Poissaololle ei ollut lupaa (selvitetty)"
-  },
-  "errors": {
-    "load": "Tapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin.",
-    "load_absences": "Poissaolotapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin."
   }
 }

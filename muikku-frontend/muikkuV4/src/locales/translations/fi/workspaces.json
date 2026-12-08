@@ -1,4 +1,8 @@
 {
+  "content": {
+    "empty": "Kursseja ei löytynyt",
+    "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt"
+  },
   "label": "Kurssit",
   "label_suggestions": "Ehdotetut kurssit",
   "labels": {
@@ -9,24 +13,20 @@
     "exercises": "Harjoitustehtävät",
     "goToWorkspace": "Siirry kurssille",
     "hideStudyDetails": "Piilota opintotiedot",
+    "lastWorkspaces": "Viimeisimmät kurssit",
     "showStudyDetails": "Näytä opintotiedot",
     "studyDetails": "Opintotiedot",
-    "lastWorkspaces": "Viimeisimmät kurssit",
     "undoneCount": "Tehtäviä tekemättä ",
     "yourWorkspaces": "Kaikki kurssisi"
   },
-  "content": {
-    "empty": "Kursseja ei löytynyt",
-    "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt"
-  },
   "states": {
-    "ONGOING": "Kesken",
     "GRADED": "Suoritettu",
-    "PENDING": "Odottaa arviointia",
-    "SUPPLEMENTATIONREQUEST": "Täydennettävä",
-    "TRANSFERRED": "Hyväksiluettu",
-    "SUGGESTED_NEXT": "Ehdotettu seuraavaksi",
+    "INTERIM_EVALUATION": "Välipalaute annettu",
     "INTERIM_EVALUATION_REQUEST": "Välipalautepyyntö",
-    "INTERIM_EVALUATION": "Välipalaute annettu"
+    "ONGOING": "Kesken",
+    "PENDING": "Odottaa arviointia",
+    "SUGGESTED_NEXT": "Ehdotettu seuraavaksi",
+    "SUPPLEMENTATIONREQUEST": "Täydennettävä",
+    "TRANSFERRED": "Hyväksiluettu"
   }
 }
