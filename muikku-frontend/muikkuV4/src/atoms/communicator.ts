@@ -8,6 +8,9 @@ import { handleApiError } from "./helpers/error";
 const communicatorApi = getCommunicatorApi();
 const { t } = i18n;
 
+/**
+ * Server cache for frontpage communicator threads, do not useAtomValue in components
+ */
 export const frontpageCommunicatorThreadsQueryAtom = atomWithQuery(() => {
   const params: GetCommunicatorThreadsRequest = {
     firstResult: 0,
@@ -26,6 +29,9 @@ export const frontpageCommunicatorThreadsQueryAtom = atomWithQuery(() => {
   };
 });
 
+/**
+ * Data atom for frontpage communicator threads for components
+ */
 export const frontpageCommunicatorThreadsDataAtom = atom(
   (get) => get(frontpageCommunicatorThreadsQueryAtom).data
 );

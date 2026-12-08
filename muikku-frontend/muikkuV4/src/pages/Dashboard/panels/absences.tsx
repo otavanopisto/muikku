@@ -1,6 +1,6 @@
 import { Text, Stack } from "@mantine/core";
 import { useAtomValue } from "jotai";
-import { unResolvedAbsencesDataAtom } from "~/src/atoms/events";
+import { unresolvedAbsencesDataAtom } from "~/src/atoms/events";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel, { type PanelItemBadge } from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
@@ -13,7 +13,7 @@ import { IconArrowNarrowRight } from "@tabler/icons-react";
  * @returns
  */
 export default function Absences() {
-  const absences = useAtomValue(unResolvedAbsencesDataAtom);
+  const absences = useAtomValue(unresolvedAbsencesDataAtom);
   const { t } = useTranslation("events");
 
   if (absences === undefined || absences.length === 0) {

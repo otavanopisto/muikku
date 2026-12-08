@@ -96,12 +96,18 @@ export interface WorkspaceDataType {
   studentCount?: number;
 }
 
+/**
+ * Check if the property is a user property
+ */
 const isUserProperty = (property: unknown): property is { value: string } =>
   typeof property === "object" &&
   property !== null &&
   "value" in property &&
   typeof property.value === "string";
 
+/**
+ * Check if the value is a workspace material reference
+ */
 const isWorkspaceMaterialReference = (
   value: unknown
 ): value is WorkspaceMaterialReferenceType =>
@@ -116,7 +122,9 @@ const isWorkspaceMaterialReference = (
   "url" in value &&
   typeof value.url === "string";
 
-/** Query atom for user last workspaces */
+/**
+ * Query atom for user last workspaces, do not useAtomValue in components
+ */
 export const lastWorkspacesQueryAtom = atomWithQuery(() => ({
   queryKey: ["lastWorkspaces"],
   queryFn: async () => {
@@ -142,12 +150,15 @@ export const lastWorkspacesQueryAtom = atomWithQuery(() => ({
   staleTime: Infinity,
 }));
 
+/**
+ * Server cache for user workspaces, do not useAtomValue in components
+ */
 export const userWorkspacesQueryAtom = atomWithQuery((get) => ({
   queryKey: ["userWorkspaces"],
   queryFn: async () => {
     const userId = get(userAtom)?.id;
     if (!userId) {
-      throw new Error("User ID is required");
+      throw new Error(t("errors.userIdentifierRequired", { ns: "common" }));
     }
     try {
       const workspaces = (await workspaceApi.getWorkspaces({
@@ -161,12 +172,18 @@ export const userWorkspacesQueryAtom = atomWithQuery((get) => ({
   staleTime: Infinity,
 }));
 
+/**
+ * Data atom for last visited workspaces for components
+ */
 export const lastWorkspacesDataAtom = atom(
   (get) =>
     get(lastWorkspacesQueryAtom).data ??
     ([] as WorkspaceMaterialReferenceType[])
 );
 
+/**
+ * Data atom for user workspaces for components
+ */
 export const userWorkspacesDataAtom = atom(
   (get) => get(userWorkspacesQueryAtom).data ?? ([] as WorkspaceDataType[])
 );

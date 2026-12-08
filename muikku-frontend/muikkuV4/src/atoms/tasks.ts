@@ -15,6 +15,9 @@ import { handleApiError } from "./helpers/error";
 const { t } = i18n;
 const notesApi = getNotesApi();
 
+/**
+ * Query for notes by recipient
+ */
 const recipientQueryFunction = async (
   userId: number,
   status?: NoteStatusType
@@ -36,6 +39,9 @@ const recipientQueryFunction = async (
   }
 };
 
+/**
+ * Server cache for frontpage tasks by recipient, do not useAtomValue in components
+ */
 export const frontpageTasksRecipientQueryAtom = atomWithQuery((get) => {
   const userId = get(userAtom)?.id;
 
@@ -54,6 +60,9 @@ export const frontpageTasksRecipientQueryAtom = atomWithQuery((get) => {
   };
 });
 
+/**
+ * Atom to update the status of a frontpage task
+ */
 export const updateFrontpageTaskStatusAtom = atom(
   null,
   async (_get, _set, userId: number, task: Note, status: NoteStatusType) => {
@@ -103,6 +112,9 @@ export const updateFrontpageTaskStatusAtom = atom(
   }
 );
 
+/**
+ * Atom to update a frontpage task
+ */
 export const updateFrontpageTaskAtom = atom(
   null,
   async (_get, _set, taskId: number, request: UpdateNoteRequest) => {
@@ -132,7 +144,9 @@ export const updateFrontpageTaskAtom = atom(
 );
 
 // DATA ATOMS
-
+/**
+ * Data atom for frontpage tasks by recipient for components
+ */
 export const frontpageTasksRecipientDataAtom = atom(
   (get) => get(frontpageTasksRecipientQueryAtom).data
 );

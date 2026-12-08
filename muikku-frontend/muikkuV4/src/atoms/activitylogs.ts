@@ -10,15 +10,24 @@ import { handleApiError } from "./helpers/error";
 const activitylogsApi = getActivitylogsApi();
 const { t } = i18n;
 
+/**
+ * Dated activity log entry
+ */
 export type DatedActivityLogEntry = Omit<ActivityLogEntry, "timestamp"> & {
   timestamp: Date;
 };
 
+/**
+ * Dated activity log hash
+ */
 export type DatedActivityLogHash = {
   [key: string]: DatedActivityLogEntry[];
   general: DatedActivityLogEntry[];
 };
 
+/**
+ * Check if the value is an activity log entry
+ */
 const isActivityLogEntry = (value: unknown): value is ActivityLogEntry =>
   typeof value === "object" &&
   value !== null &&
@@ -26,12 +35,18 @@ const isActivityLogEntry = (value: unknown): value is ActivityLogEntry =>
   "timestamp" in value &&
   "contextId" in value;
 
+/**
+ * Convert an activity log entry to a dated activity log entry
+ */
 const toDatedEntry = (entry: ActivityLogEntry): DatedActivityLogEntry => ({
   type: entry.type,
   contextId: entry.contextId,
   timestamp: new Date(entry.timestamp),
 });
 
+/**
+ * Add date timestamps to the activity log hash
+ */
 const withDateTimestamps = (logs: ActivityLogHash): DatedActivityLogHash => {
   const dated: DatedActivityLogHash = { general: [] };
 
@@ -45,6 +60,9 @@ const withDateTimestamps = (logs: ActivityLogHash): DatedActivityLogHash => {
   return dated;
 };
 
+/**
+ * Get the current week range
+ */
 const currentWeekRange = () => {
   const today = localize.getLocalizedDayjs();
   return {
@@ -53,6 +71,9 @@ const currentWeekRange = () => {
   };
 };
 
+/**
+ * Server cache for user activity logs, do not useAtomValue in components
+ */
 export const userActivityLogsQueryAtom = atomWithQuery((get) => {
   const userIdentifier = get(userAtom)?.identifier;
   const { from, to } = currentWeekRange();
@@ -83,6 +104,9 @@ export const userActivityLogsQueryAtom = atomWithQuery((get) => {
   };
 });
 
+/**
+ * Data atom for user activity logs for commponents
+ */
 export const userActivityLogsDataAtom = atom(
   (get) => get(userActivityLogsQueryAtom).data
 );

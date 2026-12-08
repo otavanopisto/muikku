@@ -12,6 +12,9 @@ import { handleApiError } from "./helpers/error";
 const announcerApi = getAnnouncerApi();
 const { t } = i18n;
 
+/**
+ * Server cache for frontpage announcements, do not useAtomValue in components
+ */
 export const frontpageAnnouncementsQueryAtom = atomWithQuery(() => {
   const params: GetAnnouncementsRequest = {
     maxResults: 10,
@@ -29,10 +32,9 @@ export const frontpageAnnouncementsQueryAtom = atomWithQuery(() => {
   };
 });
 
-export const frontpageAnnouncementsDataAtom = atom(
-  (get) => get(frontpageAnnouncementsQueryAtom).data
-);
-
+/**
+ * Atom to toggle the read state of an announcement
+ */
 export const toggleAnnouncementReadAtom = atom(
   null,
   async (_get, _set, announcementId: number) => {
@@ -73,6 +75,9 @@ export const toggleAnnouncementReadAtom = atom(
   }
 );
 
+/**
+ * Atom to toggle the pinned state of an announcement
+ */
 export const toggleAnnouncementPinnedAtom = atom(
   null,
   async (_get, _set, announcementId: number) => {
@@ -99,4 +104,11 @@ export const toggleAnnouncementPinnedAtom = atom(
       handleApiError(error, t("errors.togglePin", { ns: "announcements" }));
     }
   }
+);
+
+/**
+ * Data atom for frontpage announcements for components
+ */
+export const frontpageAnnouncementsDataAtom = atom(
+  (get) => get(frontpageAnnouncementsQueryAtom).data
 );

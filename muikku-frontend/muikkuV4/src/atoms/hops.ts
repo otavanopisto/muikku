@@ -13,6 +13,9 @@ import i18n from "~/src/locales/i18n";
 const hopsApi = getHopsApi();
 const { t } = i18n;
 
+/**
+ * Server cache for student course matrix, do not useAtomValue in components
+ */
 export const studentCourseMatrixAtomWithQuery = atomWithQuery((get) => {
   const user = get(userAtom);
   const { identifier: studentIdentifier, profile } = user ?? {};
@@ -39,6 +42,9 @@ export const studentCourseMatrixAtomWithQuery = atomWithQuery((get) => {
   };
 });
 
+/**
+ * Server cache for workspace suggestions, do not useAtomValue in components
+ */
 export const wokspaceSuggestionsQueryAtom = atomWithQuery((get) => {
   const { id: userEntityId } = get(userAtom) ?? {};
   const { subjects } = get(studentCourseMatrixDataAtom) ?? {};
@@ -75,6 +81,9 @@ export const wokspaceSuggestionsQueryAtom = atomWithQuery((get) => {
   };
 });
 
+/**
+ * Server cache for student study activity, do not useAtomValue in components
+ */
 export const studentStudyActivityQueryAtom = atomWithQuery((get) => {
   const { identifier: studentIdentifier } = get(userAtom) ?? {};
   return {
@@ -95,14 +104,23 @@ export const studentStudyActivityQueryAtom = atomWithQuery((get) => {
   };
 });
 
+/**
+ * Data atom for student course matrix for components
+ */
 export const studentCourseMatrixDataAtom = atom(
   (get) => get(studentCourseMatrixAtomWithQuery).data
 );
 
+/**
+ * Data atom for workspace suggestions for components
+ */
 export const wokspaceSuggestionsDataAtom = atom(
   (get) => get(wokspaceSuggestionsQueryAtom).data
 );
 
+/**
+ * Data atom for student study activity for components
+ */
 export const studentStudyActivityDataAtom = atom(
   (get) => get(studentStudyActivityQueryAtom).data
 );
