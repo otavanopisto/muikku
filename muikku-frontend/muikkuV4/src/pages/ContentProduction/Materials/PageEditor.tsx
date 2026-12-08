@@ -12,6 +12,13 @@ import type { Workspace } from "~/src/RichContentLoader/coreMaterial";
 import { MaterialLoader } from "src/RichContentLoader";
 import type { Editor } from "@tiptap/core";
 import { publishMaterialPageAtom } from "~/src/atoms/publishMaterialPage";
+import { deleteMaterialPageAtom } from "~/src/atoms/deleteMaterialPage";
+import { useNavigate, useParams } from "react-router";
+import {
+  contentProductionHref,
+  normalizeContentPath,
+} from "~/src/layouts/ContentProductionLayout/kinds";
+import { isFolderNode } from "../../WorkspaceMaterials/tocItems";
 
 const PRODUCTION_PAGE_CONFIG = {
   enableButtons: false,
@@ -35,6 +42,9 @@ interface PageEditorProps {
  */
 export function PageEditor(props: PageEditorProps) {
   const { page, folder, workspace } = props;
+  const navigate = useNavigate();
+  const { "*": splat = "" } = useParams();
+
   const [editing, setEditing] = useState(false);
   const editorRef = useRef<Editor | null>(null);
   const draftAtom = useMemo(
@@ -45,6 +55,7 @@ export function PageEditor(props: PageEditorProps) {
   const patchDraft = useSetAtom(patchMaterialPageDraftAtom);
   const clearDraft = useSetAtom(clearMaterialPageDraftAtom);
   const publishPage = useSetAtom(publishMaterialPageAtom);
+  const deletePage = useSetAtom(deleteMaterialPageAtom);
   const [publishing, setPublishing] = useState(false);
   const draftPage = resolvedPageDraft(page, draft);
 
@@ -83,6 +94,33 @@ export function PageEditor(props: PageEditorProps) {
     }
     clearDraft(page.workspaceMaterialId);
   }, [page.workspaceMaterialId, page.html, clearDraft]);
+
+  /**
+   * Delete this page, then leave its URL.
+   * @param _ctx - Toolbar action context
+   * @param removeAnswers - Wipe student answers if the API required it
+   */
+  const handleDelete = useCallback(
+    async (_ctx: unknown, removeAnswers?: boolean) => {
+      const siblings = (folder?.children ?? []).filter(
+        (child) => !isFolderNode(child)
+      );
+      const index = siblings.findIndex(
+        (child) => child.workspaceMaterialId === page.workspaceMaterialId
+      );
+      const neighbor = siblings[index + 1] ?? siblings[index - 1];
+      const nextPath = neighbor?.path ?? folder?.path;
+      const leaving =
+        normalizeContentPath(splat) === normalizeContentPath(page.path);
+      await deletePage({ page, removeAnswers });
+      if (!leaving || !nextPath) return;
+      void navigate(
+        contentProductionHref(workspace.urlName, "materials", nextPath),
+        { replace: true }
+      );
+    },
+    [folder, splat, page, deletePage, navigate, workspace.urlName]
+  );
 
   /**
    * Handle stop editing.
@@ -159,12 +197,13 @@ export function PageEditor(props: PageEditorProps) {
         handlers: {
           onEdit: () => setEditing(true),
           onStopEditing: handleStopEditing,
-          onPublish: () => void handlePublish(),
+          onPublish: handlePublish,
           onRevert: handleRevert,
           onTitleChange: handleTitleChange,
           onHtmlChange: handleHtmlChange,
           onPatch: handlePatch,
           onEditorReady: handleEditorReady,
+          onDelete: handleDelete,
         },
       }}
     />

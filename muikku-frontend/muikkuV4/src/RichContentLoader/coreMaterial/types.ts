@@ -59,7 +59,7 @@ export interface MaterialEditingActionContext {
 export interface MaterialEditingHandlers {
   onEdit?: (ctx: MaterialEditingActionContext) => void;
   onStopEditing?: (ctx: MaterialEditingActionContext) => void;
-  onPublish?: (ctx: MaterialEditingActionContext) => void;
+  onPublish?: (ctx: MaterialEditingActionContext) => void | Promise<void>;
   onRevert?: (ctx: MaterialEditingActionContext) => void;
   onTitleChange?: (title: string) => void;
   onHtmlChange?: (html: string) => void;
@@ -67,6 +67,10 @@ export interface MaterialEditingHandlers {
   onEditorReady?: (editor: Editor | null) => void;
   onToggleHidden?: (ctx: MaterialEditingActionContext) => void;
   onCopyPage?: (ctx: MaterialEditingActionContext) => void;
+  onDelete?: (
+    ctx: MaterialEditingActionContext,
+    removeAnswers?: boolean
+  ) => void | Promise<void>;
 }
 /**
  * Resolved editing capability on MaterialContentLoaderValue.

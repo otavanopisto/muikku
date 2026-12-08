@@ -12,6 +12,7 @@ import {
   IconBulb,
   IconCopy,
   IconEye,
+  IconEyeOff,
   IconFileText,
   IconLock,
   IconNotebook,
@@ -36,6 +37,7 @@ import { ConfirmDialog } from "~/src/components/Dialogs/ConfirmDialog/ConfirmDia
 import { useMaterialContentContext } from "./MaterialContentProvider";
 import type { MaterialEditingActionContext } from "./types";
 import classes from "./MaterialPage.module.css";
+import { ContainsAnswersError } from "~/src/atoms/deleteMaterialPage";
 
 const PAGE_TYPES: MaterialContentNode["assignmentType"][] = [
   null,
@@ -76,6 +78,10 @@ export function MaterialEditingToolbar() {
   const publishing = editing?.publishing ?? false;
   const active = editing?.active ?? false;
 
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [confirmAnswers, setConfirmAnswers] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
   const actionCtx: MaterialEditingActionContext | null = useMemo(
     () => (editing && workspace ? { material, workspace, editing } : null),
     [editing, workspace, material]
@@ -104,9 +110,40 @@ export function MaterialEditingToolbar() {
     [active, actionCtx, editing]
   );
 
+  /**
+   * Delete the page. First try without wiping answers; if the API says
+   * CONTAINS_ANSWERS, open the second confirm.
+   * @param removeAnswers - Pass true after the answers confirm
+   */
+  const handleDeleteConfirm = useCallback(
+    async (removeAnswers = false) => {
+      if (!actionCtx || !editing?.onDelete || deleting) return;
+      setDeleting(true);
+      try {
+        await editing.onDelete(actionCtx, removeAnswers);
+        setConfirmDelete(false);
+        setConfirmAnswers(false);
+      } catch (err) {
+        if (err instanceof ContainsAnswersError) {
+          setConfirmDelete(false);
+          setConfirmAnswers(true);
+          return;
+        }
+        window.alert(
+          err instanceof Error ? err.message : "Sivun poisto epäonnistui."
+        );
+      } finally {
+        setDeleting(false);
+      }
+    },
+    [actionCtx, editing, deleting]
+  );
+
   if (!editing) {
     return null;
   }
+
+  const isHidden = material?.hidden ?? false;
 
   return (
     <div className={classes.toolbar}>
@@ -167,16 +204,26 @@ export function MaterialEditingToolbar() {
             </Tooltip>
           )}
           <Divider orientation="vertical" />
-          <ActionIcon variant="subtle" aria-label="Kopioi" disabled>
-            <IconCopy size={16} />
-          </ActionIcon>
-          <ActionIcon variant="subtle" aria-label="Esikatsele" disabled>
-            <IconEye size={16} />
-          </ActionIcon>
+
+          <Tooltip label="Kopioi sivu">
+            <ActionIcon variant="transparent" aria-label="Kopioi sivu">
+              <IconCopy size={16} />
+            </ActionIcon>
+          </Tooltip>
+
+          <Tooltip label={isHidden ? "Näytä sivu" : "Piilota sivu"}>
+            <ActionIcon
+              variant="transparent"
+              aria-label={isHidden ? "Näytä sivu" : "Piilota sivu"}
+            >
+              {isHidden ? <IconEyeOff size={16} /> : <IconEye size={16} />}
+            </ActionIcon>
+          </Tooltip>
+
           {editing.canRestrictView ? (
             <VisibilitySelect
               value={material.viewRestrict}
-              disabled={publishing}
+              disabled={!active || publishing}
               onChange={(viewRestrict) => handleToolbarPatch({ viewRestrict })}
             />
           ) : (
@@ -188,7 +235,7 @@ export function MaterialEditingToolbar() {
           {editing.canChangePageType ? (
             <PageTypeSelect
               value={material.assignmentType}
-              disabled={publishing}
+              disabled={!active || publishing}
               onChange={(assignmentType) =>
                 handleToolbarPatch({
                   assignmentType,
@@ -211,16 +258,27 @@ export function MaterialEditingToolbar() {
           material.assignmentType === "EXERCISE" ? (
             <AnswersTypeSelect
               value={material.correctAnswers}
-              disabled={publishing}
+              disabled={!active || publishing}
               onChange={(correctAnswers) =>
                 handleToolbarPatch({ correctAnswers })
               }
             />
           ) : null}
         </Group>
-        <ActionIcon variant="subtle" color="red" aria-label="Poista" disabled>
-          <IconTrash size={16} />
-        </ActionIcon>
+
+        {editing.canDelete ? (
+          <Tooltip label="Poista sivu">
+            <ActionIcon
+              variant="transparent"
+              color="red"
+              aria-label="Poista sivu"
+              disabled={publishing || deleting}
+              onClick={() => setConfirmDelete(true)}
+            >
+              <IconTrash size={16} />
+            </ActionIcon>
+          </Tooltip>
+        ) : null}
       </Group>
 
       <ConfirmDialog
@@ -237,6 +295,30 @@ export function MaterialEditingToolbar() {
       >
         Sivulla on julkaisemattomia muutoksia. Jos lopetat muokkauksen,
         muutokset häviävät.
+      </ConfirmDialog>
+
+      <ConfirmDialog
+        opened={confirmDelete}
+        title="Poista sivu"
+        size="md"
+        cancelLabel="Peruuta"
+        confirmLabel="Poista"
+        onCancel={() => setConfirmDelete(false)}
+        onConfirm={() => void handleDeleteConfirm(false)}
+      >
+        Oletko varma, että haluat poistaa sivun?
+      </ConfirmDialog>
+      <ConfirmDialog
+        opened={confirmAnswers}
+        title="Poista sivu"
+        size="md"
+        cancelLabel="Peruuta"
+        confirmLabel="Poista vastauksineen"
+        onCancel={() => setConfirmAnswers(false)}
+        onConfirm={() => void handleDeleteConfirm(true)}
+      >
+        Sivun poistaminen aiheuttaa joidenkin tehtävävastausten menettämisen.
+        Oletko aivan varma, että haluat jatkaa?
       </ConfirmDialog>
     </div>
   );

@@ -59,5 +59,6 @@ export function createEditingCapability(
     onEditorReady: canEditContent ? handlers?.onEditorReady : undefined,
     onToggleHidden: canHide ? handlers?.onToggleHidden : undefined,
     onCopyPage: canCopy ? handlers?.onCopyPage : undefined,
+    onDelete: canDelete ? handlers?.onDelete : undefined,
   };
 }

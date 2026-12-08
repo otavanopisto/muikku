@@ -120,6 +120,23 @@ export function resolveMaterialLocation(
   const hit = byPath.get(normalizedSplat);
 
   if (!hit) {
+    const parentPath = normalizedSplat.includes("/")
+      ? normalizedSplat.slice(0, normalizedSplat.lastIndexOf("/"))
+      : "";
+    const parentHit = parentPath ? byPath.get(parentPath) : undefined;
+    if (parentHit) {
+      const section = isFolderNode(parentHit.node)
+        ? parentHit.node
+        : parentHit.parent;
+      return {
+        status: "ok",
+        splat: normalizedSplat,
+        section,
+        pages: pageChildren(section, nodes),
+        page: null,
+        defaultPath,
+      };
+    }
     return {
       status: "not-found",
       splat: normalizedSplat,
