@@ -6,8 +6,8 @@ import Panel from "~/src/components/Panel/Panel";
 import { localize } from "~/src/locales/i18n";
 import { useTranslation } from "react-i18next";
 /**
- * Workspaces
- * @returns
+ * Messages panel
+ * @returns Messages panel component
  */
 export default function Messages() {
   const messages = useAtomValue(frontpageCommunicatorThreadsDataAtom);

@@ -7,8 +7,8 @@ import { useTranslation } from "react-i18next";
 import Workspace, { type WorkspaceData } from "~/src/components/Workspace";
 
 /**
- * Workspaces
- * @returns
+ * Studies panel
+ * @returns Studies panel component
  */
 export default function Workspaces() {
   const { t } = useTranslation(["workspaces", "common"]);

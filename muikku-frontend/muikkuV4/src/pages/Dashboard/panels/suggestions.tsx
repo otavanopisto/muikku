@@ -23,6 +23,10 @@ export default function Suggestions() {
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
   const { nextCourseSuggestions, signUpForCourse } = useNextCourseSuggestions();
 
+  /**
+   * Handle sign up for course
+   * @param courseId - Course ID
+   */
   const handleSignUpForCourse = (courseId: number) => {
     void signUpForCourse(courseId, "");
     setSelectedCourseId(null);

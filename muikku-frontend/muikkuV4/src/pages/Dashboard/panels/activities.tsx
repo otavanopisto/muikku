@@ -28,109 +28,116 @@ import { ThemeIcon, Pagination, Menu } from "@mantine/core";
 import { useState } from "react";
 
 const activityLogTypes = Object.values(ActivityLogType);
+const iconSize = 18;
+const themeIconSize = "32";
 
+/**
+ * Get bullet by entry type
+ * @param type - Activity log type
+ * @returns Bullet icon
+ */
 const getBulletByEntryType = (type: ActivityLogType) => {
   switch (type) {
     case ActivityLogType.EvaluationRequested:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconSend size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconSend size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.EvaluationGotincompleted:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconPencil size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconPencil size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.EvaluationGotfailed:
       return (
-        <ThemeIcon color="error" size="22">
-          <IconCircleX size={12} />
+        <ThemeIcon color="error" size={themeIconSize}>
+          <IconCircleX size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.EvaluationGotpassed:
       return (
-        <ThemeIcon color="success" size="22">
-          <IconCircleCheck size={12} />
+        <ThemeIcon color="success" size={themeIconSize}>
+          <IconCircleCheck size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.EvaluationRequestCancelled:
       return (
-        <ThemeIcon color="aborted" size="22">
-          <IconSendOff size={12} />
+        <ThemeIcon color="aborted" size={themeIconSize}>
+          <IconSendOff size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.SessionLoggedin:
       return (
-        <ThemeIcon color="info" size="22">
-          <IconLogin size={12} />
+        <ThemeIcon color="info" size={themeIconSize}>
+          <IconLogin size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.WorkspaceVisit:
       return (
-        <ThemeIcon color="info" size="22">
-          <IconDoorEnter size={12} />
+        <ThemeIcon color="info" size={themeIconSize}>
+          <IconDoorEnter size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.MaterialExercisedone:
       return (
-        <ThemeIcon color="success" size="22">
-          <IconChecklist size={12} />
+        <ThemeIcon color="success" size={themeIconSize}>
+          <IconChecklist size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.MaterialAssignmentdone:
       return (
-        <ThemeIcon color="success" size="22">
-          <IconFileCheck size={12} />
+        <ThemeIcon color="success" size={themeIconSize}>
+          <IconFileCheck size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.ForumNewmessage:
       return (
-        <ThemeIcon color="info" size="22">
-          <IconMessageCircle size={12} />
+        <ThemeIcon color="info" size={themeIconSize}>
+          <IconMessageCircle size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.ForumNewthread:
       return (
-        <ThemeIcon color="info" size="22">
-          <IconMessages size={12} />
+        <ThemeIcon color="info" size={themeIconSize}>
+          <IconMessages size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.NotificationAssesmentrequest:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconBell size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconBell size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.NotificationNopassedcourses:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconSchool size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconSchool size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.NotificationSupplementationrequest:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconPencil size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconPencil size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.NotificationStudytime:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconCalendarTime size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconCalendarTime size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.NotificationNeverloggedin:
       return (
-        <ThemeIcon color="error" size="22">
-          <IconUserExclamation size={12} />
+        <ThemeIcon color="error" size={themeIconSize}>
+          <IconUserExclamation size={iconSize} />
         </ThemeIcon>
       );
     case ActivityLogType.NotificationNologgedinfortwomonths:
       return (
-        <ThemeIcon color="warning" size="22">
-          <IconClock size={12} />
+        <ThemeIcon color="warning" size={themeIconSize}>
+          <IconClock size={iconSize} />
         </ThemeIcon>
       );
     default: {

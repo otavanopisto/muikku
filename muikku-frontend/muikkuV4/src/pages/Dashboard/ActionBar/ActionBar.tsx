@@ -4,6 +4,8 @@ import classes from "./ActionBar.module.css";
 import type { User } from "~/src/services/auth";
 import useActionBarItems from "./hooks/useActionBarItems";
 import { useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+
 /**
  * Dashboard actions
  * Dashboard view actions consisting of mantine Group component */
@@ -18,9 +20,9 @@ interface DashboardActionsProps {
  * @returns - DashboardActions component
  */
 export function DashboardActions(props: DashboardActionsProps) {
+  const { t } = useTranslation();
   const [filterValue, setFilterValue] = useState("");
   const items = useActionBarItems();
-
   const { onItemClick, userPanelIds } = props;
 
   const filteredItems = useMemo(
@@ -32,20 +34,22 @@ export function DashboardActions(props: DashboardActionsProps) {
   );
 
   return (
-    <Group justify="flex-end" mb="md">
+    <Group className={classes.actionBar}>
       <Menu closeOnItemClick={false}>
         <Menu.Target>
-          <ActionIcon variant="subtle" aria-label="Dashboard actions">
+          <ActionIcon
+            variant="subtle"
+            aria-label={t("labels.dashboardActions")}
+          >
             <IconDotsVertical />
           </ActionIcon>
         </Menu.Target>
         <Menu.Dropdown>
           <Menu.Search
-            placeholder="Search panels"
+            placeholder={t("labels.searchPanels")}
             value={filterValue}
             onChange={(event) => setFilterValue(event.currentTarget.value)}
           />
-          <Menu.Divider />
           {filteredItems.map((panel) => (
             <Menu.CheckboxItem
               checked={userPanelIds.includes(panel.id)}

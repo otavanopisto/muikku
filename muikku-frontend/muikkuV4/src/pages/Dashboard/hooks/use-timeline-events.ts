@@ -9,6 +9,9 @@ import { localize } from "~/src/locales/i18n";
 import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
 
+/**
+ * Timeline event
+ */
 export type TimelineEvent = {
   title: string;
   subtitle?: string;
@@ -18,12 +21,32 @@ export type TimelineEvent = {
   opposite: string;
 };
 
+/**
+ * Sort by newest
+ * @param a - First entry
+ * @param b - Second entry
+ * @returns -1 if a is newer, 1 if b is newer, 0 if equal
+ */
 const byNewest = (a: DatedActivityLogEntry, b: DatedActivityLogEntry) =>
   b.timestamp.getTime() - a.timestamp.getTime();
 
+/**
+ * Day key
+ * @param timestamp - Timestamp
+ * @returns Day key
+ */
 const dayKey = (timestamp: Date) =>
   localize.getLocalizedDayjs(timestamp).format("YYYY-MM-DD");
 
+/**
+ * Turns activity log entry into a timeline event
+ * @param entry - Entry
+ * @param alternate - Alternate
+ * @param title - Title
+ * @param opposite - Opposite
+ * @param subtitle - Subtitle
+ * @returns Timeline event
+ */
 const toEvent = (
   entry: DatedActivityLogEntry,
   alternate: boolean,
@@ -39,6 +62,13 @@ const toEvent = (
   opposite,
 });
 
+/**
+ * Gets the timeline time format based on the timestamp
+ * If the timestamp is today, returns "HH:mm"
+ * Otherwise, returns "DD.MM.YYYY HH:mm"
+ * @param timestamp - Timestamp
+ * @returns Timeline time format
+ */
 const getTimelineTimeFormat = (timestamp: Date) => {
   const isToday = (timestamp: Date) =>
     localize
@@ -48,6 +78,12 @@ const getTimelineTimeFormat = (timestamp: Date) => {
   return isToday(timestamp) ? "HH:mm" : "DD.MM.YYYY HH:mm";
 };
 
+/**
+ * Filters activity logs based on the filters
+ * @param logs - Dated activity logs grouped by key
+ * @param filters - Filters
+ * @returns Filtered activity logs grouped by key
+ */
 const filterActivityLogs = (
   logs: DatedActivityLogHash,
   filters: ActivityLogType[]

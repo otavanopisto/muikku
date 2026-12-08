@@ -7,10 +7,12 @@
     "userIdentifierRequired": "Käyttäjän tunniste puuttuu. Yritä uudelleen myöhemmin."
   },
   "labels": {
-    "selectPlaceholder": "Valitse",
     "continueStudies": "Jatka opintoja: {{location}}",
+    "dashboardActions": "Toiminnot",
     "pinned": "Kiinnitetty",
     "pinnedToSelf": "Kiinnitetty itselle",
+    "searchPanels": "Hae paneeleja",
+    "selectPlaceholder": "Valitse",
     "studies": "Opinnot"
   }
 }

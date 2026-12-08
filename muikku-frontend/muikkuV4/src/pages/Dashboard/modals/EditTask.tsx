@@ -20,12 +20,18 @@ import { localize } from "src/locales/i18n";
 import { useTranslation } from "react-i18next";
 import styles from "./EditTask.module.css";
 
+/**
+ * Priorities
+ */
 const PRIORITIES = [
   "LOW",
   "NORMAL",
   "HIGH",
 ] as const satisfies readonly NotePriorityType[];
 
+/**
+ * Edit task form
+ */
 export type EditTaskForm = {
   title: string;
   description: string;
@@ -35,6 +41,9 @@ export type EditTaskForm = {
   type: NoteCreationType;
 };
 
+/**
+ * Edit task action
+ */
 type EditTaskAction =
   | { type: "setTitle"; title: string }
   | { type: "setDescription"; description: string }
@@ -42,6 +51,11 @@ type EditTaskAction =
   | { type: "setStartDate"; startDate: string }
   | { type: "setDueDate"; dueDate: string | null };
 
+/**
+ * Converts a task to a form
+ * @param task - Task
+ * @returns Form from task
+ */
 const formFromTask = (task: Note): EditTaskForm => ({
   title: task.title,
   description: htmlToPlainText(task.description ?? ""),
@@ -51,6 +65,12 @@ const formFromTask = (task: Note): EditTaskForm => ({
   type: task.type,
 });
 
+/**
+ * Edit task reducer
+ * @param state - State
+ * @param action - Action
+ * @returns New state
+ */
 const editTaskReducer = (
   state: EditTaskForm,
   action: EditTaskAction
@@ -69,9 +89,21 @@ const editTaskReducer = (
   }
 };
 
+/**
+ * Checks if a value is a priority
+ * @param value - Value
+ * @returns True if value is a priority, false otherwise
+ */
 const isPriority = (value: string | null): value is NotePriorityType =>
   value === "LOW" || value === "NORMAL" || value === "HIGH" || value === "OWN";
 
+/**
+ * Edit task props
+ * @param task - Task
+ * @param opened - Opened
+ * @param onSave - On save
+ * @param onClose - On close
+ */
 type EditTaskProps = {
   task: Note | null;
   opened: boolean;
@@ -120,7 +152,7 @@ function EditTaskForm({
           dispatch({ type: "setTitle", title: event.currentTarget.value })
         }
       />
-      <Space h="md" />
+      <Space className={styles.space} />
       <Textarea
         label={t("labels.description")}
         value={form.description}
@@ -131,7 +163,7 @@ function EditTaskForm({
           })
         }
       />
-      <Space h="md" />
+      <Space className={styles.space} />
       <MuikkuSelect
         label={t("labels.priority")}
         value={form.priority}
@@ -145,7 +177,7 @@ function EditTaskForm({
           }
         }}
       />
-      <Space h="md" />
+      <Space className={styles.space} />
       <DateInput
         label={t("labels.beginDate")}
         value={form.startDate}
@@ -155,7 +187,7 @@ function EditTaskForm({
           dispatch({ type: "setStartDate", startDate: startDate ?? "" })
         }
       />
-      <Space h="md" />
+      <Space className={styles.space} />
       <DateInput
         label={t("labels.endDate")}
         locale={localize.language}
@@ -163,8 +195,8 @@ function EditTaskForm({
         value={form.dueDate}
         onChange={(dueDate) => dispatch({ type: "setDueDate", dueDate })}
       />
-      <Space h="md" />
-      <Group justify="flex-end">
+      <Space className={styles.space} />
+      <Group className={styles.group}>
         <Button
           onClick={() =>
             onSave(

@@ -26,8 +26,8 @@ function colorIntToHex(color: number) {
 }
 
 /**
- * Workspaces
- * @returns
+ * Announcements panel
+ * @returns Announcements panel component
  */
 export default function Announcements() {
   const announcements = useAtomValue(frontpageAnnouncementsDataAtom);
@@ -42,14 +42,27 @@ export default function Announcements() {
     return <Empty title={t("labels.empty")} description={t("content.empty")} />;
   }
 
+  /**
+   * Handle mark as read toggle
+   * @param announcementId - Announcement ID
+   */
   const handleMarkAsReadToggle = (announcementId: number) => {
     void setToggleRead(announcementId);
   };
 
+  /**
+   * Handle set pinned toggle
+   * @param announcementId - Announcement ID
+   */
   const handleSetPinned = (announcementId: number) => {
     void setPinned(announcementId);
   };
 
+  /**
+   * Generate announcement actions
+   * @param announcement - Announcement
+   * @returns Announcement actions
+   */
   const generateAnnouncementActions = (announcement: Announcement) => {
     const pinnedState = announcement.pinnedToSelf ? "unpin" : "pin";
     const readState = announcement.unread ? "setRead" : "setUnread";
@@ -69,6 +82,11 @@ export default function Announcements() {
     ];
   };
 
+  /**
+   * Generate announcement icons
+   * @param announcement - Announcement
+   * @returns Announcement icons
+   */
   const generateAnnouncementIcons = (announcement: Announcement) => (
     <>
       {announcement.pinned && (
@@ -84,6 +102,11 @@ export default function Announcements() {
     </>
   );
 
+  /**
+   * Generate announcement badges
+   * @param announcement - Announcement
+   * @returns Announcement badges
+   */
   const generateAnnouncementBadges = (
     announcement: Announcement
   ): PanelItemBadge[] => {

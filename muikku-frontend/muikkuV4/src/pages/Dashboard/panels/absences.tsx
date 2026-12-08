@@ -9,8 +9,8 @@ import { localize } from "~/src/locales/i18n";
 import { Group } from "@mantine/core";
 import { IconArrowNarrowRight } from "@tabler/icons-react";
 /**
- * Workspaces
- * @returns
+ * Absences panel
+ * @returns Absences panel component
  */
 export default function Absences() {
   const absences = useAtomValue(unresolvedAbsencesDataAtom);
@@ -24,6 +24,12 @@ export default function Absences() {
       />
     );
   }
+
+  /**
+   * Generate absence dates
+   * @param absence - Absence event
+   * @returns Absence dates
+   */
   const generateAbsenceDates = (absence: MuikkuEvent) => (
     <Group>
       <Text>{localize.date(absence.start, "DD.MM.YYYY")}</Text>
@@ -32,6 +38,11 @@ export default function Absences() {
     </Group>
   );
 
+  /**
+   * Get absence state
+   * @param absence - Absence event
+   * @returns Absence state
+   */
   const getAbsenceState = (absence: MuikkuEvent): PanelItemBadge => {
     const reason =
       absence.properties?.find((property) => property.name === "ABSENCE_REASON")

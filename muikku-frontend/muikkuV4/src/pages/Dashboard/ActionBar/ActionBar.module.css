@@ -1,0 +1,4 @@
+.actionBar {
+  justify-content: flex-end;
+  margin-bottom: var(--mantine-spacing-md);
+}

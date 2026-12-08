@@ -8,8 +8,10 @@
   },
   "labels": {
     "continueStudies": "Continue studies: {{location}}",
+    "dashboardActions": "Actions",
     "pinned": "Pinned",
     "pinnedToSelf": "Pinned for you",
+    "searchPanels": "Search panels",
     "selectPlaceholder": "Select",
     "studies": "Studies"
   }
