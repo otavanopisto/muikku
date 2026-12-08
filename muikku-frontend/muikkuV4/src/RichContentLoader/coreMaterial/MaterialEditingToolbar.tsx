@@ -207,11 +207,17 @@ export function MaterialEditingToolbar() {
           )}
           <Divider orientation="vertical" />
 
-          <Tooltip label="Kopioi sivu">
-            <ActionIcon variant="transparent" aria-label="Kopioi sivu">
-              <IconCopy size={16} />
-            </ActionIcon>
-          </Tooltip>
+          {editing.canCopy ? (
+            <Tooltip label="Kopioi sivu">
+              <ActionIcon
+                variant="transparent"
+                aria-label="Kopioi sivu"
+                onClick={() => actionCtx && editing.onCopyPage?.(actionCtx)}
+              >
+                <IconCopy size={16} />
+              </ActionIcon>
+            </Tooltip>
+          ) : null}
 
           <Tooltip label={isHidden ? "Näytä sivu" : "Piilota sivu"}>
             <ActionIcon

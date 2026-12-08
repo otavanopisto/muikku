@@ -107,3 +107,54 @@ export const createMaterialPageAtom = atom(
     return node;
   }
 );
+
+/**
+ * Clone a copied page into this section (V3 pastePage / copyMaterialId).
+ */
+export const pasteMaterialPageAtom = atom(
+  null,
+  async (
+    get,
+    _set,
+    payload: {
+      parentId: number;
+      nextSiblingId: number | null;
+      copyMaterialId: number;
+      copyWorkspaceId: number;
+    }
+  ): Promise<MaterialContentNode> => {
+    const workspaceId = get(workspaceIdAtom);
+    if (workspaceId == null) {
+      throw new Error("Workspace-tunniste puuttuu.");
+    }
+
+    const workspaceMaterial = await workspaceApi.createWorkspaceMaterial({
+      workspaceEntityId: workspaceId,
+      sourceNodeId: payload.copyMaterialId,
+      targetNodeId: payload.parentId,
+      // V3 names these source/target workspace ids this way; Java
+      // ignores them when sourceNodeId and targetNodeId are set.
+      sourceWorkspaceEntityId: workspaceId,
+      targetWorkspaceEntityId: payload.copyWorkspaceId,
+      copyOnlyChildren: false,
+      cloneMaterials: true,
+      updateLinkedMaterials: true,
+      createWorkspaceMaterialRequest: {
+        parentId: payload.parentId,
+        nextSiblingId: payload.nextSiblingId ?? undefined,
+      },
+    });
+
+    const node = await workspaceApi.getWorkspaceAsContentNode({
+      workspaceEntityId: workspaceId,
+      workspaceMaterialNodeId: workspaceMaterial.id,
+    });
+
+    queryClient.setQueryData<MaterialContentNode[]>(
+      workspaceMaterialContentNodesQueryKey(workspaceId),
+      (nodes = []) => insertMaterialContentNode(nodes, node)
+    );
+
+    return node;
+  }
+);

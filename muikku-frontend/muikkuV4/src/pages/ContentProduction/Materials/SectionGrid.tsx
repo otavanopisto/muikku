@@ -7,10 +7,14 @@ import { PagePreview } from "./PagePreview";
 import { SectionHeader } from "./SectionHeader";
 import classes from "./MaterialsWorkspace.module.css";
 import { useSetAtom } from "jotai";
-import { createMaterialPageAtom } from "~/src/atoms/createMaterialPage";
+import {
+  createMaterialPageAtom,
+  pasteMaterialPageAtom,
+} from "~/src/atoms/createMaterialPage";
 import { useNavigate } from "react-router";
 import { useCallback, useState } from "react";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
+import { readMaterialPageClipboard } from "~/src/utils/helpers";
 
 /**
  * Props for the SectionGrid component.
@@ -117,8 +121,20 @@ function AddPageMenu(props: AddPageMenuProps) {
   const { folder, workspace, nextSibling } = props;
 
   const createPage = useSetAtom(createMaterialPageAtom);
+  const pastePage = useSetAtom(pasteMaterialPageAtom);
   const navigate = useNavigate();
   const [creating, setCreating] = useState(false);
+  const [canPaste, setCanPaste] = useState(
+    () => readMaterialPageClipboard() != null
+  );
+
+  /**
+   * Refresh paste availability when the plus menu opens.
+   * @param opened - Menu open state
+   */
+  const handleMenuChange = useCallback((opened: boolean) => {
+    if (opened) setCanPaste(readMaterialPageClipboard() != null);
+  }, []);
 
   /**
    * Create a blank HTML page after this plus (before nextSibling).
@@ -153,8 +169,44 @@ function AddPageMenu(props: AddPageMenuProps) {
     workspace.urlName,
   ]);
 
+  /**
+   * Clone the copied page after this plus (before nextSibling).
+   */
+  const handlePastePage = useCallback(async () => {
+    const parentId = folder?.workspaceMaterialId;
+    const copied = readMaterialPageClipboard();
+    if (parentId == null || copied == null || creating) return;
+    setCreating(true);
+    try {
+      const node = await pastePage({
+        parentId,
+        nextSiblingId: nextSibling?.workspaceMaterialId ?? null,
+        copyMaterialId: copied.workspaceMaterialId,
+        copyWorkspaceId: copied.workspaceId,
+      });
+      if (node.path) {
+        void navigate(
+          contentProductionHref(workspace.urlName, "materials", node.path)
+        );
+      }
+    } catch (err) {
+      window.alert(
+        err instanceof Error ? err.message : "Sivun liittäminen epäonnistui."
+      );
+    } finally {
+      setCreating(false);
+    }
+  }, [
+    folder?.workspaceMaterialId,
+    nextSibling,
+    creating,
+    pastePage,
+    navigate,
+    workspace.urlName,
+  ]);
+
   return (
-    <Menu position="bottom" shadow="md">
+    <Menu position="bottom" shadow="md" onChange={handleMenuChange}>
       <Menu.Target>
         <Tooltip label="Lisää sivu">
           <ActionIcon
@@ -171,7 +223,12 @@ function AddPageMenu(props: AddPageMenuProps) {
         <Menu.Item disabled={creating} onClick={() => void handleCreatePage()}>
           Lisää uusi sivu
         </Menu.Item>
-        <Menu.Item>Liitä leikepöydältä</Menu.Item>
+        <Menu.Item
+          disabled={creating || !canPaste}
+          onClick={() => void handlePastePage()}
+        >
+          Liitä leikepöydältä
+        </Menu.Item>
         <Menu.Item>Lisää tiedosto</Menu.Item>
       </Menu.Dropdown>
     </Menu>

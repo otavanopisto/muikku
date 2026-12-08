@@ -19,6 +19,7 @@ import {
   normalizeContentPath,
 } from "~/src/layouts/ContentProductionLayout/kinds";
 import { isFolderNode } from "../../WorkspaceMaterials/tocItems";
+import { writeMaterialPageClipboard } from "~/src/utils/helpers";
 
 const PRODUCTION_PAGE_CONFIG = {
   enableButtons: false,
@@ -123,6 +124,18 @@ export function PageEditor(props: PageEditorProps) {
   );
 
   /**
+   * Copy this page onto the material clipboard (localStorage, V3 keys).
+   */
+  const handleCopy = useCallback(() => {
+    if (page.workspaceMaterialId == null) return;
+    writeMaterialPageClipboard({
+      workspaceMaterialId: page.workspaceMaterialId,
+      workspaceId: workspace.id,
+    });
+    window.alert(`Sivu (${page.title}) kopioitu leikepöydälle`);
+  }, [page.workspaceMaterialId, page.title, workspace.id]);
+
+  /**
    * Handle stop editing.
    */
   const handleStopEditing = useCallback(() => {
@@ -204,6 +217,7 @@ export function PageEditor(props: PageEditorProps) {
           onPatch: handlePatch,
           onEditorReady: handleEditorReady,
           onDelete: handleDelete,
+          onCopyPage: handleCopy,
         },
       }}
     />
