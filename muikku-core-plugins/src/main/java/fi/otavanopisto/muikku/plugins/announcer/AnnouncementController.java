@@ -229,7 +229,7 @@ public class AnnouncementController {
   }
 
   public AnnouncementAttachment createAttachement(String contentType, byte[] content) {
-    return announcementAttachmentDAO.create(RandomStringUtils.randomAlphanumeric(64), contentType, content);
+    return announcementAttachmentDAO.create(RandomStringUtils.secure().nextAlphanumeric(64), contentType, content);
   }
   
   public AnnouncementAttachment findAttachmentByName(String name){

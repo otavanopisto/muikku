@@ -2,7 +2,7 @@ package fi.otavanopisto.muikku.rest.model;
 
 import java.util.Date;
 
-import org.apache.commons.lang3.StringUtils;
+import fi.otavanopisto.muikku.StringUtils;
 
 public class Student {
 
