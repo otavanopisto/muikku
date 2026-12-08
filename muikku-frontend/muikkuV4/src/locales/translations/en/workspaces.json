@@ -1,7 +1,12 @@
 {
+  "actions": {
+    "signUp": "Sign up",
+    "view": "View"
+  },
   "content": {
     "empty": "No courses were found",
-    "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found"
+    "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found",
+    "signUpPrompt": "Do you want to sign up for this course?"
   },
   "label": "Courses",
   "label_suggestions": "Suggested courses",
@@ -16,6 +21,7 @@
     "lastWorkspaces": "Recent courses",
     "progressCount": "{{done}} of {{total}}",
     "showStudyDetails": "Show study details",
+    "signUpPrompt": "Sign up for the course",
     "studyDetails": "Study details",
     "undoneCount": "Assignments not done",
     "yourWorkspaces": "All your courses"
