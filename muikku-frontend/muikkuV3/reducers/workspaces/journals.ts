@@ -38,6 +38,7 @@ export interface JournalsState {
   userEntityId?: number;
   commentsLoaded: number[];
   commentsSaving: number[];
+  unreadCommentCount: number;
   filters: WorkspaceJournalFilters;
   state: ReducerStatusType;
 }
@@ -47,6 +48,7 @@ const initialJournalsState: JournalsState = {
   hasMore: false,
   commentsLoaded: [],
   commentsSaving: [],
+  unreadCommentCount: 0,
   filters: {
     showMandatory: false,
     showOthers: false,
@@ -136,6 +138,13 @@ export const journals: Reducer<JournalsState> = (
     }
 
     case "JOURNALS_FEEDBACK_LOAD": {
+      return {
+        ...state,
+        ...action.payload.updated,
+      };
+    }
+
+    case "JOURNALS_UPDATE_UNREAD_COMMENT_COUNT": {
       return {
         ...state,
         ...action.payload.updated,

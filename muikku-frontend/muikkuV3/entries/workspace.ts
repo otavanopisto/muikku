@@ -31,5 +31,6 @@ runApp(reducer, App, async (store) => {
     setupMessages: false,
     setupWorkspacePermissions: true,
   });
+
   return { websocket };
 });

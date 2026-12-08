@@ -2375,6 +2375,7 @@
       "mandatories": "Pakolliset",
       "mandatory": "Pakollinen",
       "others": "Muut",
+      "unread": "lukemattomia",
       "remove": "Poista merkintä",
       "sortAscending": "$t(common:labels.sortAscending)",
       "sortAscending_writingDate": "Järjestä kirjoituspäivämäärän mukaan nousevasti",
