@@ -63,7 +63,7 @@ const withDateTimestamps = (logs: ActivityLogHash): DatedActivityLogHash => {
 /**
  * Get the current week range
  */
-const currentWeekRange = () => {
+const getCurrentWeekRange = () => {
   const today = localize.getLocalizedDayjs();
   return {
     from: today.startOf("week").toDate(),
@@ -76,7 +76,7 @@ const currentWeekRange = () => {
  */
 export const userActivityLogsQueryAtom = atomWithQuery((get) => {
   const userIdentifier = get(userAtom)?.identifier;
-  const { from, to } = currentWeekRange();
+  const { from, to } = getCurrentWeekRange();
   return {
     queryKey: [
       "userActivityLogs",
