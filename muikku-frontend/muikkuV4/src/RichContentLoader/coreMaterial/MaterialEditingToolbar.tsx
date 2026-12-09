@@ -420,13 +420,13 @@ function AnswersTypeSelect(props: {
     <Menu position="bottom-start" shadow="md">
       <Menu.Target>
         <Tooltip label={answersTypeLabel(value)}>
-          <ActionIcon
-            variant="subtle"
-            aria-label="Vastausten näyttäminen"
+          <UnstyledButton
+            className={classes.select}
+            aria-label="Sivun tyyppi"
             disabled={disabled}
           >
             <IconBulb size={16} />
-          </ActionIcon>
+          </UnstyledButton>
         </Tooltip>
       </Menu.Target>
       <Menu.Dropdown>
