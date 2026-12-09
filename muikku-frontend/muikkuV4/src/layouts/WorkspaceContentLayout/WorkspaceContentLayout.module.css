@@ -1,6 +1,7 @@
 .shell {
   --z-rail: 2;
   --z-reopen: 10;
+  --z-scrim: 19;
   --z-drawer: 20;
   --z-toggle: 21;
   --panel-duration: 200ms;
@@ -30,59 +31,76 @@
   min-width: 0;
   height: 100%;
   overflow: auto;
+  transition: padding var(--panel-duration) ease;
 }
 
-.railShell {
-  position: relative;
-  flex-shrink: 0;
-  height: 100%;
+.body[data-mode="docked"][data-toc] .mainContent {
+  padding-inline-start: var(--toc-width);
+}
+
+.body[data-mode="docked"][data-aside] .mainContent {
+  padding-inline-end: var(--aside-width);
+}
+
+.panel {
+  position: absolute;
+  inset-block: 0;
   z-index: var(--z-rail);
-}
-
-.railShell[data-collapsed] {
-  z-index: 0;
-}
-
-.rail {
-  overflow: hidden;
   display: flex;
   flex-direction: column;
-  height: 100%;
   background: var(--mantine-color-body);
-  transition: width var(--panel-duration) ease;
+  pointer-events: none;
+  transition: transform var(--panel-duration) ease;
 }
 
-.rail[data-side="toc"] {
+.panel[data-visible] {
+  pointer-events: auto;
+}
+
+.panel[data-mode="overlay"] {
+  z-index: var(--z-drawer);
+}
+
+.panel[data-side="toc"] {
+  inset-inline-start: 0;
   width: var(--toc-width);
   border-inline-end: 1px solid var(--mantine-color-default-border);
+  transform: translateX(-100%);
 }
 
-.rail[data-side="aside"] {
+.panel[data-side="aside"] {
+  inset-inline-end: 0;
   width: var(--aside-width);
   border-inline-start: 1px solid var(--mantine-color-default-border);
+  transform: translateX(100%);
 }
 
-.rail[data-collapsed] {
-  width: 0;
-  border-inline-end-width: 0;
-  border-inline-start-width: 0;
+.panel[data-visible] {
+  transform: translateX(0);
 }
 
-.railInner {
+.panelInner {
   height: 100%;
+  min-width: 100%;
 }
 
-.rail[data-side="toc"] .railInner {
-  min-width: var(--toc-width);
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-scrim);
+  background: rgb(0 0 0 / 0.35);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--panel-duration) ease;
 }
 
-.rail[data-side="aside"] .railInner {
-  min-width: var(--aside-width);
+.scrim[data-visible] {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 .panelToggle,
-.reopenToggle,
-.overlayClose {
+.reopenToggle {
   position: absolute;
   top: var(--mantine-spacing-xs);
 }
@@ -113,18 +131,6 @@
   inset-inline-end: var(--mantine-spacing-xs);
 }
 
-.overlayClose {
-  z-index: var(--z-toggle);
-}
-
-.overlayClose[data-side="toc"] {
-  inset-inline-end: var(--mantine-spacing-xs);
-}
-
-.overlayClose[data-side="aside"] {
-  inset-inline-start: var(--mantine-spacing-xs);
-}
-
 .localDrawer {
   position: absolute;
   inset: 0;
@@ -146,7 +152,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .rail {
+  .panel,
+  .mainContent,
+  .scrim {
     transition: none;
   }
 }

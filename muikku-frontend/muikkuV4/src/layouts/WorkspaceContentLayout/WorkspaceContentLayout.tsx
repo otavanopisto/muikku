@@ -8,12 +8,15 @@ import {
   Group,
   ScrollArea,
   Text,
+  Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
   IconArrowLeft,
   IconChevronLeft,
   IconChevronRight,
+  IconLayoutNavbar,
+  IconLayoutSidebar,
 } from "@tabler/icons-react";
 import { useMemo } from "react";
 import {
@@ -22,6 +25,8 @@ import {
   type WorkspaceContentPanelMode,
 } from "./WorkspaceContentLayoutContext";
 import classes from "./WorkspaceContentLayout.module.css";
+import { workspaceContentDesktopPanelAtom } from "~/src/atoms/layout";
+import { useAtom } from "jotai";
 
 const TOC_WIDTH = 340;
 const ASIDE_WIDTH = 340;
@@ -81,24 +86,39 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
     false,
     MEDIA_QUERY_OPTIONS
   );
-  const isDocked = useMediaQuery(
+  const isDockedBreakpoint = useMediaQuery(
     "(min-width: 75em)",
     true,
     MEDIA_QUERY_OPTIONS
   );
+
+  const [desktopPanel, setDesktopPanel] = useAtom(
+    workspaceContentDesktopPanelAtom
+  );
+
   const panelMode: WorkspaceContentPanelMode = isMobile
     ? "drawer"
-    : isDocked
-      ? "docked"
+    : isDockedBreakpoint
+      ? desktopPanel
       : "overlay";
 
   const [tocOpened, tocHandlers] = useDisclosure(panelMode === "overlay");
   const [asideOpened, asideHandlers] = useDisclosure(false);
-  const [tocCollapsed, tocCollapsedHandlers] = useDisclosure(false);
-  const [asideCollapsed, asideCollapsedHandlers] = useDisclosure(false);
 
-  const tocVisible = panelMode === "docked" ? !tocCollapsed : tocOpened;
-  const asideVisible = panelMode === "docked" ? !asideCollapsed : asideOpened;
+  /**
+   * Desktop only: swap reserved padding (docked) with overlay chrome.
+   * Panels stay mounted; overlay does not show TOC and aside together.
+   */
+  const toggleDesktopPanel = () => {
+    if (!isDockedBreakpoint || isMobile) return;
+    if (desktopPanel === "docked" && tocOpened && asideOpened) {
+      asideHandlers.close();
+    }
+    setDesktopPanel((mode) => (mode === "docked" ? "overlay" : "docked"));
+  };
+
+  const tocVisible = tocOpened;
+  const asideVisible = asideOpened;
 
   const layout = useMemo<WorkspaceContentLayoutContextValue>(
     () => ({
@@ -107,11 +127,9 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
       asideOpened: asideVisible,
       hasAside,
       openToc: () => {
-        if (panelMode === "docked") {
-          tocCollapsedHandlers.close();
-          return;
+        if (panelMode !== "docked") {
+          asideHandlers.close();
         }
-        asideHandlers.close();
         tocHandlers.open();
       },
       closeToc: () => {
@@ -121,24 +139,16 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
         tocHandlers.close();
       },
       toggleToc: () => {
-        if (panelMode === "docked") {
-          tocCollapsedHandlers.toggle();
-          return;
-        }
-        if (!tocOpened) {
+        if (panelMode !== "docked" && !tocOpened) {
           asideHandlers.close();
         }
         tocHandlers.toggle();
       },
       openAside: () => {
-        if (!hasAside) {
-          return;
+        if (!hasAside) return;
+        if (panelMode !== "docked") {
+          tocHandlers.close();
         }
-        if (panelMode === "docked") {
-          asideCollapsedHandlers.close();
-          return;
-        }
-        tocHandlers.close();
         asideHandlers.open();
       },
       closeAside: () => {
@@ -148,14 +158,8 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
         asideHandlers.close();
       },
       toggleAside: () => {
-        if (!hasAside) {
-          return;
-        }
-        if (panelMode === "docked") {
-          asideCollapsedHandlers.toggle();
-          return;
-        }
-        if (!asideOpened) {
+        if (!hasAside) return;
+        if (panelMode !== "docked" && !asideOpened) {
           tocHandlers.close();
         }
         asideHandlers.toggle();
@@ -170,8 +174,6 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
       asideOpened,
       tocHandlers,
       asideHandlers,
-      tocCollapsedHandlers,
-      asideCollapsedHandlers,
     ]
   );
 
@@ -289,6 +291,33 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
             {headerStart}
           </Group>
 
+          {isDockedBreakpoint ? (
+            <Tooltip
+              label={
+                desktopPanel === "docked"
+                  ? "Käytä peittävää asettelua"
+                  : "Kiinnitä sivupaneelit"
+              }
+            >
+              <ActionIcon
+                variant="subtle"
+                size="lg"
+                aria-label={
+                  desktopPanel === "docked"
+                    ? "Käytä peittävää asettelua"
+                    : "Kiinnitä sivupaneelit"
+                }
+                onClick={toggleDesktopPanel}
+              >
+                {desktopPanel === "docked" ? (
+                  <IconLayoutNavbar size={18} />
+                ) : (
+                  <IconLayoutSidebar size={18} />
+                )}
+              </ActionIcon>
+            </Tooltip>
+          ) : null}
+
           <Group visibleFrom="sm" wrap="nowrap" gap="lg" ml="auto" miw={0}>
             {headerEnd}
           </Group>
@@ -307,8 +336,6 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
         <WorkspaceContentBody
           panelMode={panelMode}
           hasAside={hasAside}
-          tocCollapsed={tocCollapsed}
-          asideCollapsed={asideCollapsed}
           tocVisible={tocVisible}
           asideVisible={asideVisible}
           tocColumn={tocColumn(false)}
@@ -318,6 +345,8 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
           onToggleAside={layout.toggleAside}
           onOpenToc={layout.openToc}
           onOpenAside={layout.openAside}
+          onCloseToc={layout.closeToc}
+          onCloseAside={layout.closeAside}
         >
           {children}
         </WorkspaceContentBody>
@@ -332,8 +361,6 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
 interface WorkspaceContentBodyProps {
   panelMode: WorkspaceContentPanelMode;
   hasAside: boolean;
-  tocCollapsed: boolean;
-  asideCollapsed: boolean;
   tocVisible: boolean;
   asideVisible: boolean;
   tocColumn: React.ReactNode;
@@ -343,6 +370,8 @@ interface WorkspaceContentBodyProps {
   onToggleAside: () => void;
   onOpenToc: () => void;
   onOpenAside: () => void;
+  onCloseToc: () => void;
+  onCloseAside: () => void;
   children: React.ReactNode;
 }
 
@@ -355,8 +384,6 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
   const {
     panelMode,
     hasAside,
-    tocCollapsed,
-    asideCollapsed,
     tocVisible,
     asideVisible,
     tocColumn,
@@ -366,6 +393,8 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
     onToggleAside,
     onOpenToc,
     onOpenAside,
+    onCloseToc,
+    onCloseAside,
     children,
   } = props;
 
@@ -375,77 +404,79 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
     </Box>
   );
 
-  if (panelMode === "docked") {
+  if (panelMode === "drawer") {
     return (
-      <Flex className={classes.body}>
-        <DockedRail side="toc" collapsed={tocCollapsed} onToggle={onToggleToc}>
-          {tocColumn}
-        </DockedRail>
-        {main}
-        {hasAside && (
-          <DockedRail
-            side="aside"
-            collapsed={asideCollapsed}
-            onToggle={onToggleAside}
-          >
-            {asideColumn}
-          </DockedRail>
-        )}
-        {!tocVisible && <ReopenToggle side="toc" onClick={onOpenToc} />}
-        {hasAside && !asideVisible && (
-          <ReopenToggle side="aside" onClick={onOpenAside} />
-        )}
-      </Flex>
+      <>
+        <Flex className={classes.body}>{main}</Flex>
+        {drawers}
+      </>
     );
   }
 
-  if (panelMode === "overlay") {
-    return (
-      <Flex className={classes.body}>
-        {main}
-        {!tocVisible && <ReopenToggle side="toc" onClick={onOpenToc} />}
-        {hasAside && !asideVisible && (
-          <ReopenToggle side="aside" onClick={onOpenAside} />
-        )}
-        {drawers}
-      </Flex>
-    );
-  }
+  const overlayOpen = panelMode === "overlay" && (tocVisible || asideVisible);
 
   return (
-    <>
-      <Flex className={classes.body}>{main}</Flex>
-      {drawers}
-    </>
+    <Flex
+      className={classes.body}
+      data-mode={panelMode}
+      data-toc={tocVisible || undefined}
+      data-aside={hasAside && asideVisible ? true : undefined}
+    >
+      {main}
+      <SidePanel
+        side="toc"
+        visible={tocVisible}
+        mode={panelMode}
+        onToggle={onToggleToc}
+      >
+        {tocColumn}
+      </SidePanel>
+      {hasAside ? (
+        <SidePanel
+          side="aside"
+          visible={asideVisible}
+          mode={panelMode}
+          onToggle={onToggleAside}
+        >
+          {asideColumn}
+        </SidePanel>
+      ) : null}
+      {panelMode === "overlay" ? (
+        <Box
+          className={classes.scrim}
+          data-visible={overlayOpen || undefined}
+          onClick={tocVisible ? onCloseToc : onCloseAside}
+        />
+      ) : null}
+      {!tocVisible && <ReopenToggle side="toc" onClick={onOpenToc} />}
+      {hasAside && !asideVisible ? (
+        <ReopenToggle side="aside" onClick={onOpenAside} />
+      ) : null}
+    </Flex>
   );
 }
 
 /**
- * Collapsible in-flow TOC or notes column (desktop).
+ * Absolute TOC/aside panel. Docked reserves main padding; overlay sits on top.
  */
-function DockedRail(props: {
+function SidePanel(props: {
   side: "toc" | "aside";
-  collapsed: boolean;
+  visible: boolean;
+  mode: WorkspaceContentPanelMode;
   onToggle: () => void;
   children: React.ReactNode;
 }) {
-  const { side, collapsed, onToggle, children } = props;
+  const { side, visible, mode, onToggle, children } = props;
   const isToc = side === "toc";
-
   return (
     <Box
-      className={classes.railShell}
+      className={classes.panel}
       data-side={side}
-      data-collapsed={collapsed || undefined}
+      data-mode={mode}
+      data-visible={visible || undefined}
     >
-      <Box
-        className={classes.rail}
-        data-side={side}
-        data-collapsed={collapsed || undefined}
-      >
-        <Box className={classes.railInner}>{children}</Box>
-      </Box>
-      {!collapsed && (
+      <Box className={classes.panelInner}>{children}</Box>
+      {visible ? (
         <ActionIcon
           className={classes.panelToggle}
           data-side={side}
@@ -463,7 +494,7 @@ function DockedRail(props: {
             <IconChevronRight size={14} />
           )}
         </ActionIcon>
-      )}
+      ) : null}
     </Box>
   );
 }

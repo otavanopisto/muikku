@@ -20,3 +20,8 @@ export const navigationBadgesAtom = atom<Record<NavigationBadgeKey, number>>({
 });
 
 export const selectedNavItemAtom = atom<NavigationItem | null>(null);
+
+/** Desktop TOC/aside chrome: in-flow rails vs overlay drawers. Session only. */
+export const workspaceContentDesktopPanelAtom = atom<"docked" | "overlay">(
+  "docked"
+);
