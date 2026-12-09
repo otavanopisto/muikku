@@ -22,7 +22,7 @@ import fi.otavanopisto.muikku.schooldata.SchoolDataBridgeUnauthorizedException;
 class SystemPyramusClient implements PyramusClient {
   
   @Inject
-  private ClientPool clientPool;
+  private ClientProvider clientProvider;
 
   @Inject
   private PyramusRestClient restClient;
@@ -40,7 +40,7 @@ class SystemPyramusClient implements PyramusClient {
 
   @Override
   public <T> T post(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.post(client, getAccessToken(client), path, entity, type);
     } 
@@ -49,15 +49,12 @@ class SystemPyramusClient implements PyramusClient {
       systemAccessTokenProvider.refreshAccessToken(restClient, client);
       // Try again
       return restClient.post(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
     }
   }
 
   @Override
   public <T> T post(String path, T entity) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.post(client, getAccessToken(client), path, entity);
     } 
@@ -66,15 +63,12 @@ class SystemPyramusClient implements PyramusClient {
       systemAccessTokenProvider.refreshAccessToken(restClient, client);
       // Try again
       return restClient.post(client, getAccessToken(client), path, entity);
-    }
-    finally {
-      releaseClient(client);
     }
   }
   
   @Override
   public <T> T put(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.put(client, getAccessToken(client), path, entity, type);
     } 
@@ -83,15 +77,12 @@ class SystemPyramusClient implements PyramusClient {
       systemAccessTokenProvider.refreshAccessToken(restClient, client);
       // Try again
       return restClient.put(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
     }
   }
 
   @Override
   public <T> T put(String path, T entity) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.put(client, getAccessToken(client), path, entity);
     } 
@@ -100,16 +91,13 @@ class SystemPyramusClient implements PyramusClient {
       systemAccessTokenProvider.refreshAccessToken(restClient, client);
       // Try again
       return restClient.put(client, getAccessToken(client), path, entity);
-    }
-    finally {
-      releaseClient(client);
     }
   }
 
   @Override
   // TODO: Maybe Lock(READ)?
   public <T> T get(String path, Class<T> type) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       CachedEntity<T> cachedEntity = entityCache.get(path, type);
       if (cachedEntity != null) {
@@ -134,14 +122,11 @@ class SystemPyramusClient implements PyramusClient {
       
       return result;
     }
-    finally {
-      releaseClient(client);
-    }
   }
 
   @Override
   public void delete(String path) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       restClient.delete(client, getAccessToken(client), path);      
     } 
@@ -151,14 +136,11 @@ class SystemPyramusClient implements PyramusClient {
       // Try again
       restClient.delete(client, getAccessToken(client), path);      
     }
-    finally {
-      releaseClient(client);
-    }
   }
 
   @Override
   public <T> BridgeResponse<T> responseGet(String path, Class<T> type) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.responseGet(client, getAccessToken(client), path, type);
     }
@@ -167,15 +149,12 @@ class SystemPyramusClient implements PyramusClient {
       systemAccessTokenProvider.refreshAccessToken(restClient, client);
       // Try again
       return restClient.responseGet(client, getAccessToken(client), path, type);
-    }
-    finally {
-      releaseClient(client);
     }
   }
 
   @Override
   public <T> BridgeResponse<T> responsePut(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.responsePut(client, getAccessToken(client), path, entity, type);
     }
@@ -184,15 +163,12 @@ class SystemPyramusClient implements PyramusClient {
       systemAccessTokenProvider.refreshAccessToken(restClient, client);
       // Try again
       return restClient.responsePut(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
     }
   }
 
   @Override
   public <T> BridgeResponse<T> responsePost(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
+    Client client = clientProvider.getClient();
     try {
       return restClient.responsePost(client, getAccessToken(client), path, entity, type);
     }
@@ -202,21 +178,10 @@ class SystemPyramusClient implements PyramusClient {
       // Try again
       return restClient.responsePost(client, getAccessToken(client), path, entity, type);
     }
-    finally {
-      releaseClient(client);
-    }
   }
   
   private String getAccessToken(Client client) {
     return systemAccessTokenProvider.getAccessToken(restClient, client);
-  }
-
-  private Client obtainClient() {
-    return clientPool.obtainClient();
-  }
-  
-  private void releaseClient(Client client) {
-    clientPool.releaseClient(client);
   }
 
 }
