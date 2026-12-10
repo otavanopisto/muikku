@@ -5,6 +5,7 @@
   --z-drawer: 20;
   --z-toggle: 21;
   --panel-duration: 200ms;
+  --toc-mini-width: 3.25rem;
 
   position: relative;
   overflow: hidden;
@@ -38,6 +39,10 @@
   padding-inline-start: var(--toc-width);
 }
 
+.body[data-toc-mini] .mainContent {
+  padding-inline-start: var(--toc-mini-width);
+}
+
 .body[data-mode="docked"][data-aside] .mainContent {
   padding-inline-end: var(--aside-width);
 }
@@ -50,22 +55,30 @@
   flex-direction: column;
   background: var(--mantine-color-body);
   pointer-events: none;
-  transition: transform var(--panel-duration) ease;
+  transition:
+    transform var(--panel-duration) ease,
+    width var(--panel-duration) ease;
 }
 
-.panel[data-visible] {
+.panel[data-visible],
+.panel[data-side="toc"] {
   pointer-events: auto;
 }
 
-.panel[data-mode="overlay"] {
+.panel[data-mode="overlay"],
+.panel[data-peek] {
   z-index: var(--z-drawer);
 }
 
 .panel[data-side="toc"] {
   inset-inline-start: 0;
-  width: var(--toc-width);
+  width: var(--toc-mini-width);
   border-inline-end: 1px solid var(--mantine-color-default-border);
-  transform: translateX(-100%);
+  transform: none;
+}
+
+.panel[data-side="toc"][data-expanded] {
+  width: var(--toc-width);
 }
 
 .panel[data-side="aside"] {
@@ -75,13 +88,19 @@
   transform: translateX(100%);
 }
 
-.panel[data-visible] {
+.panel[data-side="aside"][data-visible] {
   transform: translateX(0);
+}
+
+.panelClip {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
 }
 
 .panelInner {
   height: 100%;
-  min-width: 100%;
+  min-width: var(--toc-width);
 }
 
 .scrim {
@@ -96,6 +115,9 @@
 
 .scrim[data-visible] {
   opacity: 1;
+}
+
+.scrim[data-visible]:not([data-passive]) {
   pointer-events: auto;
 }
 

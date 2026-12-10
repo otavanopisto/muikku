@@ -18,7 +18,7 @@ import {
   IconLayoutNavbar,
   IconLayoutSidebar,
 } from "@tabler/icons-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   WorkspaceContentLayoutProvider,
   type WorkspaceContentLayoutContextValue,
@@ -391,19 +391,27 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
     drawers,
     onToggleToc,
     onToggleAside,
-    onOpenToc,
     onOpenAside,
     onCloseToc,
     onCloseAside,
     children,
   } = props;
 
+  const tocPinned = tocVisible;
+  const tocMini =
+    panelMode !== "drawer" && !(panelMode === "docked" && tocPinned);
+  const overlayOpen = panelMode === "overlay" && (tocPinned || asideVisible);
+
+  const [tocPeeking, setTocPeeking] = useState(false);
+
+  useEffect(() => {
+    if (tocPinned) setTocPeeking(false);
+  }, [tocPinned]);
   const main = (
     <Box flex={1} miw={0} h="100%" className={classes.mainContent}>
       {children}
     </Box>
   );
-
   if (panelMode === "drawer") {
     return (
       <>
@@ -413,21 +421,23 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
     );
   }
 
-  const overlayOpen = panelMode === "overlay" && (tocVisible || asideVisible);
-
   return (
     <Flex
       className={classes.body}
       data-mode={panelMode}
-      data-toc={tocVisible || undefined}
+      data-toc={panelMode === "docked" && tocPinned ? true : undefined}
+      data-toc-mini={tocMini || undefined}
       data-aside={hasAside && asideVisible ? true : undefined}
     >
       {main}
       <SidePanel
         side="toc"
-        visible={tocVisible}
+        visible={tocPinned}
+        peeking={tocPeeking}
+        peekable={!tocPinned}
         mode={panelMode}
         onToggle={onToggleToc}
+        onPeekChange={setTocPeeking}
       >
         {tocColumn}
       </SidePanel>
@@ -435,20 +445,22 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
         <SidePanel
           side="aside"
           visible={asideVisible}
+          peeking={false}
+          peekable={false}
           mode={panelMode}
           onToggle={onToggleAside}
         >
           {asideColumn}
         </SidePanel>
       ) : null}
-      {panelMode === "overlay" ? (
-        <Box
-          className={classes.scrim}
-          data-visible={overlayOpen || undefined}
-          onClick={tocVisible ? onCloseToc : onCloseAside}
-        />
-      ) : null}
-      {!tocVisible && <ReopenToggle side="toc" onClick={onOpenToc} />}
+      <Box
+        className={classes.scrim}
+        data-visible={overlayOpen || tocPeeking || undefined}
+        data-passive={tocPeeking && !overlayOpen ? true : undefined}
+        onClick={
+          overlayOpen ? (tocPinned ? onCloseToc : onCloseAside) : undefined
+        }
+      />
       {hasAside && !asideVisible ? (
         <ReopenToggle side="aside" onClick={onOpenAside} />
       ) : null}
@@ -456,27 +468,71 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
   );
 }
 
+const TOC_PEEK_LEAVE_MS = 160;
+
 /**
  * Absolute TOC/aside panel. Docked reserves main padding; overlay sits on top.
+ * TOC collapse is a mini rail; hover peeks the full panel without changing padding.
  */
 function SidePanel(props: {
   side: "toc" | "aside";
   visible: boolean;
+  peeking: boolean;
+  peekable: boolean;
   mode: WorkspaceContentPanelMode;
   onToggle: () => void;
+  onPeekChange?: (peeking: boolean) => void;
   children: React.ReactNode;
 }) {
-  const { side, visible, mode, onToggle, children } = props;
+  const {
+    side,
+    visible,
+    peeking,
+    peekable,
+    mode,
+    onToggle,
+    onPeekChange,
+    children,
+  } = props;
   const isToc = side === "toc";
+  const expanded = visible || peeking;
+  const leaveTimer = useRef<number>(0);
+
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+
+  /**
+   * Peek the full TOC on hover while collapsed to the mini rail.
+   */
+  const handleMouseEnter = () => {
+    if (!peekable || !onPeekChange) return;
+    window.clearTimeout(leaveTimer.current);
+    onPeekChange(true);
+  };
+  /**
+   * Restore the mini rail after the cursor leaves (including the toggle chip).
+   */
+  const handleMouseLeave = () => {
+    if (!peekable || !onPeekChange) return;
+    window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => {
+      onPeekChange(false);
+    }, TOC_PEEK_LEAVE_MS);
+  };
   return (
     <Box
       className={classes.panel}
       data-side={side}
       data-mode={mode}
       data-visible={visible || undefined}
+      data-expanded={expanded || undefined}
+      data-peek={peeking || undefined}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
-      <Box className={classes.panelInner}>{children}</Box>
-      {visible ? (
+      <Box className={classes.panelClip}>
+        <Box className={classes.panelInner}>{children}</Box>
+      </Box>
+      {isToc || visible ? (
         <ActionIcon
           className={classes.panelToggle}
           data-side={side}
@@ -484,12 +540,20 @@ function SidePanel(props: {
           size="sm"
           radius="xl"
           aria-label={
-            isToc ? "Piilota sisällysluettelo" : "Piilota muistiinpanot"
+            isToc
+              ? expanded
+                ? "Pienennä sisällysluettelo"
+                : "Laajenna sisällysluettelo"
+              : "Piilota muistiinpanot"
           }
           onClick={onToggle}
         >
           {isToc ? (
-            <IconChevronLeft size={14} />
+            expanded ? (
+              <IconChevronLeft size={14} />
+            ) : (
+              <IconChevronRight size={14} />
+            )
           ) : (
             <IconChevronRight size={14} />
           )}
