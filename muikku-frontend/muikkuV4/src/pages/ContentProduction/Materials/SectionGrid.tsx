@@ -15,6 +15,7 @@ import { useNavigate } from "react-router";
 import { useCallback, useState } from "react";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
 import { readMaterialPageClipboard } from "~/src/utils/helpers";
+import { flushSync } from "react-dom";
 
 /**
  * Props for the SectionGrid component.
@@ -27,63 +28,135 @@ interface SectionGridProps {
 }
 
 /**
- * One grid: header row, then one row per page (editor | saved).
- * Row height follows the taller cell so both columns share one scroll.
+ * Two columns on one parent grid. Subgrid keeps matching rows
+ * (header, page, plus) the same height across editor and preview.
  * @param props - The props for the SectionGrid component.
  */
 export function SectionGrid(props: SectionGridProps) {
   const { section, pages, page, workspace } = props;
+
+  const [swapped, setSwapped] = useState(false);
+
+  /**
+   * Test-only: swap editor/preview columns with a view transition.
+   */
+  const handleSwap = useCallback(() => {
+    const toggle = () => setSwapped((value) => !value);
+
+    if (typeof document.startViewTransition !== "function") {
+      toggle();
+      return;
+    }
+    document.startViewTransition(() => {
+      // eslint-disable-next-line react-dom/no-flush-sync
+      flushSync(toggle);
+    });
+  }, []);
+
+  /**
+   * Swap when the right-hand column is clicked, unless the click was on
+   * a control (plus menu, inputs, links).
+   * @param event - Click on the column
+   */
+  const handleRightColumnClick = useCallback(
+    (event: React.MouseEvent<HTMLDivElement>) => {
+      const target = event.target as HTMLElement | null;
+      if (
+        target?.closest("a, button, input, textarea, select, [role='menu']")
+      ) {
+        return;
+      }
+      handleSwap();
+    },
+    [handleSwap]
+  );
+
   const sectionTitle = section?.title ?? "Materiaalit";
-
+  const splitRows = 1 + pages.length * 2;
   return (
-    <div className={classes.split}>
-      <div className={classes.header}>
-        <SectionHeader sectionTitle={sectionTitle} />
-      </div>
-      <div className={`${classes.header} ${classes.saved}`}>
-        <SectionHeader sectionTitle={sectionTitle} />
-      </div>
-
-      {pages.map((item, index) => {
-        const active = item.path === page?.path;
-        return (
-          <PageRow
+    <div
+      className={classes.split}
+      data-swapped={swapped || undefined}
+      style={{ ["--split-rows"]: splitRows } as React.CSSProperties}
+    >
+      <div
+        className={`${classes.col} ${classes.colEditor}`}
+        data-swap-hit={swapped || undefined}
+        onClick={swapped ? handleRightColumnClick : undefined}
+      >
+        <div className={classes.header}>
+          <SectionHeader sectionTitle={sectionTitle} />
+        </div>
+        {pages.map((item, index) => (
+          <EditorPageSlot
             key={item.workspaceMaterialId ?? item.path}
             page={item}
             folder={section}
             workspace={workspace}
-            active={active}
             nextSibling={pages[index + 1] ?? null}
           />
-        );
-      })}
+        ))}
+      </div>
+      <div
+        className={`${classes.col} ${classes.colPreview}`}
+        data-swap-hit={!swapped || undefined}
+        onClick={!swapped ? handleRightColumnClick : undefined}
+      >
+        <div className={`${classes.header} ${classes.saved}`}>
+          <SectionHeader sectionTitle={sectionTitle} />
+        </div>
+        {pages.map((item) => (
+          <PreviewPageSlot
+            key={item.workspaceMaterialId ?? item.path}
+            page={item}
+            folder={section}
+            workspace={workspace}
+            active={item.path === page?.path}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
 /**
- * Props for the PageRow component.
+ * Editor page + plus row. Fragment so both cells sit on the column subgrid.
  */
-interface PageRowProps {
+function EditorPageSlot(props: {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
-  active: boolean;
   nextSibling: MaterialContentNode | null;
-}
-
-/**
- * Editor cell + saved cell, then an optional + row (left only).
- * @param props - The props for the PageRow component.
- */
-function PageRow(props: PageRowProps) {
-  const { page, folder, workspace, active, nextSibling } = props;
-
+}) {
+  const { page, folder, workspace, nextSibling } = props;
   return (
     <>
       <div className={classes.cell}>
         <PageEditor page={page} folder={folder} workspace={workspace} />
       </div>
+      <div className={`${classes.cell} ${classes.plusRow}`}>
+        <AddPageMenu
+          folder={folder}
+          workspace={workspace}
+          nextSibling={nextSibling}
+        />
+      </div>
+    </>
+  );
+}
+
+/**
+ * Preview page + spacer (same row as the plus). Fragment for the subgrid.
+ */
+function PreviewPageSlot(props: {
+  page: MaterialContentNode;
+  folder: MaterialContentNode | null;
+  workspace: Workspace;
+  active: boolean;
+}) {
+  const { page, folder, workspace, active } = props;
+  return (
+    <>
       <div className={`${classes.cell} ${classes.saved}`}>
         <PagePreview
           page={page}
@@ -92,15 +165,9 @@ function PageRow(props: PageRowProps) {
           active={active}
         />
       </div>
-
-      <div className={`${classes.cell} ${classes.plusRow}`}>
-        <AddPageMenu
-          folder={folder}
-          workspace={workspace}
-          nextSibling={nextSibling}
-        />
-      </div>
-      <div className={`${classes.cell} ${classes.saved}`} />
+      <div
+        className={`${classes.cell} ${classes.extraCell} ${classes.saved}`}
+      />
     </>
   );
 }

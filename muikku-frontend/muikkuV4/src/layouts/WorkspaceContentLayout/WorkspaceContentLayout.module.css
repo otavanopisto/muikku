@@ -33,6 +33,8 @@
   height: 100%;
   overflow: auto;
   transition: padding var(--panel-duration) ease;
+  container-type: inline-size;
+  container-name: workspace-main;
 }
 
 .body[data-mode="docked"][data-toc] .mainContent {
