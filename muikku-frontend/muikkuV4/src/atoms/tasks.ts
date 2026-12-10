@@ -7,6 +7,7 @@ import type {
   UpdateNoteRequest,
   NoteStatusType,
   Note,
+  CreateNoteRequest,
 } from "~/generated/client";
 import { FRONTPAGE_TASKS_QUERY_KEY, queryClient } from "~/src/queryClient";
 import i18n from "~/src/locales/i18n";
@@ -139,6 +140,38 @@ export const updateFrontpageTaskAtom = atom(
       );
     } catch (error) {
       handleApiError(error, t("errors.updateTask", { ns: "tasks" }));
+    }
+  }
+);
+
+/**
+ * Atom to create a frontpage task
+ */
+export const createFrontpageTaskAtom = atom(
+  null,
+  async (_get, _set, request: CreateNoteRequest) => {
+    try {
+      const userId = _get(userAtom)?.id;
+
+      if (!userId) {
+        throw new Error("User ID is required");
+      }
+
+      const task = await notesApi.createNote({
+        createNoteRequest: request,
+      });
+
+      queryClient.setQueryData(
+        [...FRONTPAGE_TASKS_QUERY_KEY, userId],
+        (tasks: Note[] | undefined) => {
+          if (!tasks) return tasks;
+          return [...tasks, task];
+        }
+      );
+
+      return task;
+    } catch (error) {
+      handleApiError(error, t("errors.createTask", { ns: "tasks" }));
     }
   }
 );

@@ -20,10 +20,27 @@ interface PanelTimelineProps {
 }
 
 // Used elsewhere too, needs to be in utils
-const isToday = (timestamp: Date) =>
+const isToday = (timestamp: Date): boolean =>
   localize
     .getLocalizedDayjs(timestamp)
     .isSame(localize.getLocalizedDayjs(), "day");
+
+/**
+ * Timeline reads `active` and `lineActive` from its child, then Timeline.Item
+ * copies unknown props onto the DOM node. Keep the booleans here.
+ */
+function TimelineEntry({
+  active,
+  lineActive,
+  ...props
+}: React.ComponentProps<typeof Timeline.Item> & {
+  active?: boolean;
+  lineActive?: boolean;
+}) {
+  return (
+    <Timeline.Item {...props} __active={active} __lineActive={lineActive} />
+  );
+}
 
 /**
  * Panel timeline component
@@ -37,22 +54,18 @@ export function PanelTimeline(props: PanelTimelineProps) {
     <Timeline className={styles.timeline}>
       {items.map((item, index) => {
         const nextItem = items[index + 1];
-        const activeProps = {
-          active: isToday(item.timestamp),
-          lineActive: nextItem !== undefined && isToday(nextItem.timestamp),
-        };
-
         return (
-          <Timeline.Item
+          <TimelineEntry
             key={`${item.type}-${item.timestamp.toISOString()}-${String(item.alternate)}`}
             title={item.title}
             bullet={item.bullet}
             alternate={item.alternate}
             opposite={item.opposite}
-            {...activeProps}
+            active={isToday(item.timestamp)}
+            lineActive={nextItem !== undefined && isToday(nextItem.timestamp)}
           >
             {item.subtitle}
-          </Timeline.Item>
+          </TimelineEntry>
         );
       })}
     </Timeline>

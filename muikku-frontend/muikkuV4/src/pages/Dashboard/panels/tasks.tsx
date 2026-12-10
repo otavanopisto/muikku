@@ -1,4 +1,4 @@
-import { Text, Button, Stack } from "@mantine/core";
+import { Text, Button, Stack, Alert } from "@mantine/core";
 
 import { useAtomValue, useSetAtom } from "jotai";
 import { Empty } from "~/src/components/Empty/empty";
@@ -7,37 +7,45 @@ import Panel, {
   type PanelItemVariant,
 } from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
-
 import type {
   NoteStatusType,
   Note,
   UpdateNoteRequest,
 } from "~/generated/client";
+import { type CreateNoteRequest } from "~/generated/client";
 import { localize } from "~/src/locales/i18n";
 import { Group } from "@mantine/core";
 import { IconArrowNarrowRight } from "@tabler/icons-react";
-import {} from "~/src/atoms/tasks";
 import { userAtom } from "~/src/atoms/auth";
 import {
   frontpageTasksRecipientDataAtom,
   updateFrontpageTaskStatusAtom,
   updateFrontpageTaskAtom,
+  createFrontpageTaskAtom,
 } from "~/src/atoms/tasks";
 import { useState } from "react";
-import { EditTask } from "../modals/EditTask";
+import { EditTask } from "../modals/EditTask/EditTask";
+import { NewTask } from "../modals/NewTask/NewTask";
 import { htmlToPlainText } from "src/utils/helpers";
 
 /**
- * Workspaces
- * @returns
+ * Tasks panel
+ * @returns Tasks panel
  */
 export default function Tasks() {
   const tasks = useAtomValue(frontpageTasksRecipientDataAtom);
   const userId = useAtomValue(userAtom)?.id;
+  const createTask = useSetAtom(createFrontpageTaskAtom);
   const setUpdateTaskStatus = useSetAtom(updateFrontpageTaskStatusAtom);
   const updateTask = useSetAtom(updateFrontpageTaskAtom);
   const [editingTask, setEditingTask] = useState<Note | null>(null);
+  const [newTaskOpened, setNewTaskOpened] = useState<boolean>(false);
   const { t } = useTranslation("tasks");
+
+  const handleCreateTask = (request: CreateNoteRequest) => {
+    void createTask(request);
+    setNewTaskOpened(false);
+  };
 
   if (
     tasks === undefined ||
@@ -46,22 +54,30 @@ export default function Tasks() {
     userId === null
   ) {
     return (
-      <Empty
-        title={t("labels.empty")}
-        description={t("content.empty")}
-        actions={
-          <Button onClick={() => createTask()}>{t("actions.create")}</Button>
-        }
-      />
+      <>
+        <Empty
+          title={t("labels.empty")}
+          description={t("content.empty")}
+          actions={
+            <Button onClick={() => setNewTaskOpened(true)}>
+              {t("actions.create")}
+            </Button>
+          }
+        ></Empty>
+        {userId ? (
+          <NewTask
+            opened={newTaskOpened}
+            onClose={() => setNewTaskOpened(false)}
+            onSave={handleCreateTask}
+          />
+        ) : (
+          <Alert color="red">{t("errors.userIdRequired")}</Alert>
+        )}
+      </>
     );
   }
 
   const isCreator = (creatorId: number) => creatorId === userId;
-
-  // TODO: Implement create task
-  const createTask = () => {
-    console.log(userId);
-  };
 
   const generateTaskDates = (task: Note) => (
     <Group>

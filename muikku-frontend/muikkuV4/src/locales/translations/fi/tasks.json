@@ -12,7 +12,8 @@
     "empty": "Kaikki suoritettu! Yhtään sinulle osoitettua opintotehtävää ei löytynyt. Voit keskittyä uusiin aiheisiin tai luoda itse uuden."
   },
   "errors": {
-    "load": "Opintotehtävien lataus epäonnistui. Yritä uudelleen myöhemmin.",
+    "createTask": "Opintotehtävää ei voitu luoda. Yritä uudelleen.",
+    "load": "Opintotehtävien lataus epäonnistui. Yritä uudelleen.",
     "noStartDateSet": "Aloitusaika puuttuu",
     "taskIdRequired": "Tehtävän tunniste puuttuu. Yritä uudelleen myöhemmin.",
     "updateTask": "Opintotehtävää ei voitu päivittää. Yritä uudelleen myöhemmin.",
