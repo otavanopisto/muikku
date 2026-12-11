@@ -468,7 +468,7 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
   );
 }
 
-const TOC_PEEK_LEAVE_MS = 160;
+const TOC_PEEK_LEAVE_MS = 500;
 
 /**
  * Absolute TOC/aside panel. Docked reserves main padding; overlay sits on top.
