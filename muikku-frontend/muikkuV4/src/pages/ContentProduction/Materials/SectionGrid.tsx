@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Tooltip, UnstyledButton } from "@mantine/core";
+import { ActionIcon, Menu, Tabs, Tooltip, UnstyledButton } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import type { MaterialContentNode } from "~/generated/client";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
@@ -16,7 +16,7 @@ import { useCallback, useState } from "react";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
 import { readMaterialPageClipboard } from "~/src/utils/helpers";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
-import { useElementSize } from "@mantine/hooks";
+import { useElementSize, useMediaQuery } from "@mantine/hooks";
 
 const STACK_DURATION = 0.4;
 /** Keep in sync with `@container (min-width: 80rem)` in the CSS. */
@@ -73,9 +73,18 @@ export function SectionGrid(props: SectionGridProps) {
   const { section, pages, page, workspace } = props;
 
   const { ref: splitRef, width: splitWidth } = useElementSize();
-  const overlap = splitWidth > 0 && splitWidth < SIDE_BY_SIDE_MIN_PX;
+  const isMobile = useMediaQuery("(max-width: 47.99em)", false, {
+    getInitialValueInEffect: false,
+  });
+
+  const overlap =
+    !isMobile && splitWidth > 0 && splitWidth < SIDE_BY_SIDE_MIN_PX;
+
   const [front, setFront] = useState<"editor" | "preview">("editor");
 
+  /**
+   * Bring the buried column to the front.
+   */
   const bringBackToFront = useCallback(() => {
     setFront((value) => (value === "editor" ? "preview" : "editor"));
   }, []);
@@ -87,6 +96,22 @@ export function SectionGrid(props: SectionGridProps) {
 
   return (
     <div ref={splitRef} className={classes.splitWrap}>
+      {isMobile && (
+        <Tabs
+          value={front}
+          onChange={(value) => {
+            if (value === "editor" || value === "preview") setFront(value);
+          }}
+          className={classes.columnTabs}
+          radius="xs"
+        >
+          <Tabs.List grow>
+            <Tabs.Tab value="editor">Muokkaus</Tabs.Tab>
+            <Tabs.Tab value="preview">Esikatselu</Tabs.Tab>
+          </Tabs.List>
+        </Tabs>
+      )}
+
       <AnimatePresence>
         {overlap && (
           <motion.div
@@ -109,19 +134,19 @@ export function SectionGrid(props: SectionGridProps) {
         )}
       </AnimatePresence>
       <motion.div
-        ref={splitRef}
         className={classes.split}
-        data-front={overlap ? front : undefined}
+        data-front={isMobile || overlap ? front : undefined}
+        data-mode={isMobile ? "tabs" : overlap ? "stack" : undefined}
         style={{ ["--split-rows"]: splitRows } as React.CSSProperties}
       >
         <motion.div
           className={`${classes.col} ${classes.colEditor}`}
-          data-stack-hit={overlap && front === "preview" ? true : undefined}
           initial={false}
           animate={overlap ? (front === "editor" ? "front" : "back") : "rest"}
           variants={columnVariants}
           custom={{ overlap, frontShadow: SHADOW_FRONT_RIGHT }}
           style={{ originX: 0.9, originY: 1 }}
+          inert={isMobile && front !== "editor" ? true : undefined}
         >
           <div className={classes.header}>
             <SectionHeader sectionTitle={sectionTitle} />
@@ -138,12 +163,12 @@ export function SectionGrid(props: SectionGridProps) {
         </motion.div>
         <motion.div
           className={`${classes.col} ${classes.colPreview}`}
-          data-stack-hit={overlap && front === "editor" ? true : undefined}
           initial={false}
           animate={overlap ? (front === "preview" ? "front" : "back") : "rest"}
           variants={columnVariants}
           custom={{ overlap, frontShadow: SHADOW_FRONT_LEFT }}
           style={{ originX: 0.1, originY: 1 }}
+          inert={isMobile && front !== "preview" ? true : undefined}
         >
           <div className={`${classes.header} ${classes.saved}`}>
             <SectionHeader sectionTitle={sectionTitle} />
