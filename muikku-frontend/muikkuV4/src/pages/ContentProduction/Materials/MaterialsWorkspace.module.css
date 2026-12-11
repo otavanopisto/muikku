@@ -1,3 +1,64 @@
+.splitWrap {
+  position: relative;
+  min-height: 100%;
+}
+
+.stackHandleSlot {
+  position: sticky;
+  top: 1rem;
+  z-index: 4;
+  height: 0;
+  display: flex;
+  align-items: flex-start;
+  pointer-events: none;
+}
+
+.stackHandleSlot[data-side="end"] {
+  justify-content: flex-end;
+}
+
+.stackHandleSlot[data-side="start"] {
+  justify-content: flex-start;
+}
+
+.stackHandle {
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 2.25rem;
+  padding-block: 0.5rem;
+  padding-inline: 0.5rem;
+  color: var(--mantine-color-text);
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+}
+
+.stackHandleLabel {
+  display: block;
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+}
+
+.stackHandleSlot[data-side="end"] .stackHandle {
+  border-inline-end: none;
+  border-radius: var(--mantine-radius-sm) 0 0 var(--mantine-radius-sm);
+  box-shadow: -6px 0 16px rgb(0 0 0 / 0.28);
+}
+
+.stackHandleSlot[data-side="start"] .stackHandle {
+  border-inline-start: none;
+  border-radius: 0 var(--mantine-radius-sm) var(--mantine-radius-sm) 0;
+  box-shadow: 6px 0 16px rgb(0 0 0 / 0.28);
+}
+
 .split {
   --split-rows: 1;
   --split-space: 25px;
@@ -56,12 +117,11 @@
 .colEditor {
   justify-self: start;
 }
+
 .colPreview {
   justify-self: end;
 }
-.col[data-stack-hit] {
-  cursor: pointer;
-}
+
 .plusRow {
   display: flex;
   justify-content: center;

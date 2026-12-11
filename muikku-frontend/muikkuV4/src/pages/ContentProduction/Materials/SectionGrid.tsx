@@ -1,4 +1,4 @@
-import { ActionIcon, Menu, Tooltip } from "@mantine/core";
+import { ActionIcon, Menu, Tooltip, UnstyledButton } from "@mantine/core";
 import { IconPlus } from "@tabler/icons-react";
 import type { MaterialContentNode } from "~/generated/client";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
@@ -15,7 +15,7 @@ import { useNavigate } from "react-router";
 import { useCallback, useState } from "react";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
 import { readMaterialPageClipboard } from "~/src/utils/helpers";
-import { motion, type Variants } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useElementSize } from "@mantine/hooks";
 
 const STACK_DURATION = 0.4;
@@ -76,79 +76,90 @@ export function SectionGrid(props: SectionGridProps) {
   const overlap = splitWidth > 0 && splitWidth < SIDE_BY_SIDE_MIN_PX;
   const [front, setFront] = useState<"editor" | "preview">("editor");
 
-  /**
-   * Overlap-only: bring the buried column to the front.
-   */
-  const handleStackClick = useCallback(
-    (event: React.MouseEvent<HTMLDivElement>) => {
-      if (!overlap) return;
-      const target = event.target as HTMLElement | null;
-      if (
-        target?.closest("a, button, input, textarea, select, [role='menu']")
-      ) {
-        return;
-      }
-      setFront((value) => (value === "editor" ? "preview" : "editor"));
-    },
-    [overlap]
-  );
+  const bringBackToFront = useCallback(() => {
+    setFront((value) => (value === "editor" ? "preview" : "editor"));
+  }, []);
 
   const sectionTitle = section?.title ?? "Materiaalit";
   const splitRows = 1 + pages.length * 2;
+  const backLabel = front === "editor" ? "Esikatselu" : "Muokkaus";
+  const handleSide = front === "editor" ? "end" : "start";
+
   return (
-    <motion.div
-      ref={splitRef}
-      className={classes.split}
-      data-front={overlap ? front : undefined}
-      style={{ ["--split-rows"]: splitRows } as React.CSSProperties}
-    >
+    <div ref={splitRef} className={classes.splitWrap}>
+      <AnimatePresence>
+        {overlap && (
+          <motion.div
+            key={handleSide}
+            className={classes.stackHandleSlot}
+            data-side={handleSide}
+            initial={{ x: handleSide === "end" ? "110%" : "-110%" }}
+            animate={{ x: 0 }}
+            exit={{ x: handleSide === "end" ? "110%" : "-110%" }}
+            transition={{ duration: 0.35, ease: STACK_EASE }}
+          >
+            <UnstyledButton
+              className={classes.stackHandle}
+              onClick={bringBackToFront}
+              aria-label={`Tuo ${backLabel.toLowerCase()} eteen`}
+            >
+              <span className={classes.stackHandleLabel}>{backLabel}</span>
+            </UnstyledButton>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <motion.div
-        className={`${classes.col} ${classes.colEditor}`}
-        data-stack-hit={overlap && front === "preview" ? true : undefined}
-        onClick={overlap && front === "preview" ? handleStackClick : undefined}
-        initial={false}
-        animate={overlap ? (front === "editor" ? "front" : "back") : "rest"}
-        variants={columnVariants}
-        custom={{ overlap, frontShadow: SHADOW_FRONT_RIGHT }}
-        style={{ originX: 0.9, originY: 1 }}
+        ref={splitRef}
+        className={classes.split}
+        data-front={overlap ? front : undefined}
+        style={{ ["--split-rows"]: splitRows } as React.CSSProperties}
       >
-        <div className={classes.header}>
-          <SectionHeader sectionTitle={sectionTitle} />
-        </div>
-        {pages.map((item, index) => (
-          <EditorPageSlot
-            key={item.workspaceMaterialId ?? item.path}
-            page={item}
-            folder={section}
-            workspace={workspace}
-            nextSibling={pages[index + 1] ?? null}
-          />
-        ))}
+        <motion.div
+          className={`${classes.col} ${classes.colEditor}`}
+          data-stack-hit={overlap && front === "preview" ? true : undefined}
+          initial={false}
+          animate={overlap ? (front === "editor" ? "front" : "back") : "rest"}
+          variants={columnVariants}
+          custom={{ overlap, frontShadow: SHADOW_FRONT_RIGHT }}
+          style={{ originX: 0.9, originY: 1 }}
+        >
+          <div className={classes.header}>
+            <SectionHeader sectionTitle={sectionTitle} />
+          </div>
+          {pages.map((item, index) => (
+            <EditorPageSlot
+              key={item.workspaceMaterialId ?? item.path}
+              page={item}
+              folder={section}
+              workspace={workspace}
+              nextSibling={pages[index + 1] ?? null}
+            />
+          ))}
+        </motion.div>
+        <motion.div
+          className={`${classes.col} ${classes.colPreview}`}
+          data-stack-hit={overlap && front === "editor" ? true : undefined}
+          initial={false}
+          animate={overlap ? (front === "preview" ? "front" : "back") : "rest"}
+          variants={columnVariants}
+          custom={{ overlap, frontShadow: SHADOW_FRONT_LEFT }}
+          style={{ originX: 0.1, originY: 1 }}
+        >
+          <div className={`${classes.header} ${classes.saved}`}>
+            <SectionHeader sectionTitle={sectionTitle} />
+          </div>
+          {pages.map((item) => (
+            <PreviewPageSlot
+              key={item.workspaceMaterialId ?? item.path}
+              page={item}
+              folder={section}
+              workspace={workspace}
+              active={item.path === page?.path}
+            />
+          ))}
+        </motion.div>
       </motion.div>
-      <motion.div
-        className={`${classes.col} ${classes.colPreview}`}
-        data-stack-hit={overlap && front === "editor" ? true : undefined}
-        onClick={overlap && front === "editor" ? handleStackClick : undefined}
-        initial={false}
-        animate={overlap ? (front === "preview" ? "front" : "back") : "rest"}
-        variants={columnVariants}
-        custom={{ overlap, frontShadow: SHADOW_FRONT_LEFT }}
-        style={{ originX: 0.1, originY: 1 }}
-      >
-        <div className={`${classes.header} ${classes.saved}`}>
-          <SectionHeader sectionTitle={sectionTitle} />
-        </div>
-        {pages.map((item) => (
-          <PreviewPageSlot
-            key={item.workspaceMaterialId ?? item.path}
-            page={item}
-            folder={section}
-            workspace={workspace}
-            active={item.path === page?.path}
-          />
-        ))}
-      </motion.div>
-    </motion.div>
+    </div>
   );
 }
 
