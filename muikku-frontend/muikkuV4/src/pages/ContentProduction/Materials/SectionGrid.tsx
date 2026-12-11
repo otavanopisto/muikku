@@ -18,37 +18,38 @@ import { readMaterialPageClipboard } from "~/src/utils/helpers";
 import { motion, type Variants } from "framer-motion";
 import { useElementSize } from "@mantine/hooks";
 
-const SWAP_DURATION = 0.5;
+const STACK_DURATION = 0.4;
 /** Keep in sync with `@container (min-width: 80rem)` in the CSS. */
 const SIDE_BY_SIDE_MIN_PX = 80 * 16;
 const SHADOW_NONE = "0 0 0 0 rgb(0 0 0 / 0)";
-const SHADOW_LIFT = "0 -28px 40px rgb(0 0 0 / 0.4)";
-const SHADOW_FRONT = "16px 0 28px rgb(0 0 0 / 0.45)";
-
-const swapTransition = {
-  duration: SWAP_DURATION,
-  ease: "easeInOut" as const,
-  times: [0, 0.5, 1],
-};
+const SHADOW_FRONT_RIGHT = "16px 0 20px -12px rgb(0 0 0 / 0.45)";
+const SHADOW_FRONT_LEFT = "-16px 0 20px -12px rgb(0 0 0 / 0.45)";
+const STACK_EASE = [0.4, 0, 0.2, 1] as const;
+type StackCustom = { overlap: boolean; frontShadow: string };
 const columnVariants: Variants = {
-  front: (overlap: boolean) => ({
-    zIndex: [1, 1, 2],
-    scale: [1, 1, 1],
-    boxShadow: overlap ? [SHADOW_NONE, SHADOW_LIFT, SHADOW_FRONT] : SHADOW_NONE,
+  rest: {
+    zIndex: 1,
+    scale: 1,
+    boxShadow: SHADOW_NONE,
+  },
+  front: ({ overlap, frontShadow }: StackCustom) => ({
+    zIndex: [1, 2],
+    scale: 1,
+    boxShadow: overlap ? [SHADOW_NONE, frontShadow] : SHADOW_NONE,
     transition: {
-      ...swapTransition,
-      zIndex: { duration: SWAP_DURATION, times: [0, 0.5, 0.5] },
+      duration: STACK_DURATION,
+      ease: STACK_EASE,
+      zIndex: { duration: STACK_DURATION, times: [0.45, 0.45] },
     },
   }),
-  back: (overlap: boolean) => ({
-    zIndex: [2, 2, 1],
-    scale: [1, 0.99, 1],
-    boxShadow: overlap
-      ? [SHADOW_FRONT, "0 24px 32px rgb(0 0 0 / 0.2)", SHADOW_NONE]
-      : SHADOW_NONE,
+  back: ({ overlap, frontShadow }: StackCustom) => ({
+    zIndex: [2, 1],
+    scale: overlap ? 0.985 : 1,
+    boxShadow: overlap ? [frontShadow, SHADOW_NONE] : SHADOW_NONE,
     transition: {
-      ...swapTransition,
-      zIndex: { duration: SWAP_DURATION, times: [0, 0.5, 0.5] },
+      duration: STACK_DURATION,
+      ease: STACK_EASE,
+      zIndex: { duration: STACK_DURATION, times: [0.45, 0.45] },
     },
   }),
 };
@@ -73,31 +74,23 @@ export function SectionGrid(props: SectionGridProps) {
 
   const { ref: splitRef, width: splitWidth } = useElementSize();
   const overlap = splitWidth > 0 && splitWidth < SIDE_BY_SIDE_MIN_PX;
-  const [swapped, setSwapped] = useState(false);
+  const [front, setFront] = useState<"editor" | "preview">("editor");
 
   /**
-   * Test-only: swap editor/preview columns with a layout animation.
+   * Overlap-only: bring the buried column to the front.
    */
-  const handleSwap = useCallback(() => {
-    setSwapped((value) => !value);
-  }, []);
-
-  /**
-   * Swap when the right-hand column is clicked, unless the click was on
-   * a control (plus menu, inputs, links).
-   * @param event - Click on the column
-   */
-  const handleRightColumnClick = useCallback(
+  const handleStackClick = useCallback(
     (event: React.MouseEvent<HTMLDivElement>) => {
+      if (!overlap) return;
       const target = event.target as HTMLElement | null;
       if (
         target?.closest("a, button, input, textarea, select, [role='menu']")
       ) {
         return;
       }
-      handleSwap();
+      setFront((value) => (value === "editor" ? "preview" : "editor"));
     },
-    [handleSwap]
+    [overlap]
   );
 
   const sectionTitle = section?.title ?? "Materiaalit";
@@ -106,19 +99,17 @@ export function SectionGrid(props: SectionGridProps) {
     <motion.div
       ref={splitRef}
       className={classes.split}
-      data-swapped={swapped || undefined}
+      data-front={overlap ? front : undefined}
       style={{ ["--split-rows"]: splitRows } as React.CSSProperties}
-      layoutRoot
     >
       <motion.div
         className={`${classes.col} ${classes.colEditor}`}
-        data-swap-hit={swapped || undefined}
-        onClick={swapped ? handleRightColumnClick : undefined}
-        layout="position"
+        data-stack-hit={overlap && front === "preview" ? true : undefined}
+        onClick={overlap && front === "preview" ? handleStackClick : undefined}
         initial={false}
-        animate={swapped ? "back" : "front"}
+        animate={overlap ? (front === "editor" ? "front" : "back") : "rest"}
         variants={columnVariants}
-        custom={overlap}
+        custom={{ overlap, frontShadow: SHADOW_FRONT_RIGHT }}
         style={{ originX: 0.9, originY: 1 }}
       >
         <div className={classes.header}>
@@ -136,14 +127,13 @@ export function SectionGrid(props: SectionGridProps) {
       </motion.div>
       <motion.div
         className={`${classes.col} ${classes.colPreview}`}
-        data-swap-hit={!swapped || undefined}
-        onClick={!swapped ? handleRightColumnClick : undefined}
-        layout="position"
+        data-stack-hit={overlap && front === "editor" ? true : undefined}
+        onClick={overlap && front === "editor" ? handleStackClick : undefined}
         initial={false}
-        animate={swapped ? "front" : "back"}
+        animate={overlap ? (front === "preview" ? "front" : "back") : "rest"}
         variants={columnVariants}
-        custom={overlap}
-        style={{ originX: 0.9, originY: 1 }}
+        custom={{ overlap, frontShadow: SHADOW_FRONT_LEFT }}
+        style={{ originX: 0.1, originY: 1 }}
       >
         <div className={`${classes.header} ${classes.saved}`}>
           <SectionHeader sectionTitle={sectionTitle} />
