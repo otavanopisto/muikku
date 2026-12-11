@@ -65,7 +65,7 @@ export function NewTask({ opened, onClose, onSave }: NewTaskProps) {
       className={styles.modal}
     >
       {userId ? (
-        <TaskForm onClose={onClose} onSubmit={handleSave} />
+        <TaskForm onClose={onClose} onFormSubmit={handleSave} />
       ) : (
         <Alert color="red">{t("errors.userIdRequired")}</Alert>
       )}

@@ -74,7 +74,7 @@ export function EditTask({ task, opened, onClose, onSave }: EditTaskProps) {
           key={taskId}
           task={task}
           onClose={onClose}
-          onSubmit={handleSave}
+          onFormSubmit={handleSave}
         />
       ) : null}
     </Modal>
