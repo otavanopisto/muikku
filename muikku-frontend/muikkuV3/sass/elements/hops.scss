@@ -981,6 +981,11 @@
   width: 100%;
 }
 
+.hops-pdf {
+  height: 100%;
+  width: 100%;
+}
+
 // Study Planning Tool specific styles
 .hops-container__description {
   margin: 0 0 20px;
@@ -1020,4 +1025,16 @@
   border-radius: 0.25rem;
   height: 100%;
   transition: width 0.3s ease;
+}
+
+.hops__pdf-section-loader {
+  flex-shrink: 0;
+  height: 16px;
+  margin-left: 6px;
+  position: relative;
+  width: 16px;
+  
+  &::after {
+    @include load-animation(16px);
+  }
 }
