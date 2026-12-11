@@ -1,0 +1,18 @@
+{
+  "actions": {
+    "cancel": "Peruuta",
+    "confirm": "Tallenna"
+  },
+  "errors": {
+    "userIdentifierRequired": "Käyttäjän tunniste puuttuu. Yritä uudelleen myöhemmin."
+  },
+  "labels": {
+    "continueStudies": "Jatka opintoja: {{location}}",
+    "dashboardActions": "Toiminnot",
+    "pinned": "Kiinnitetty",
+    "pinnedToSelf": "Kiinnitetty itselle",
+    "searchPanels": "Hae paneeleja",
+    "selectPlaceholder": "Valitse",
+    "studies": "Opinnot"
+  }
+}

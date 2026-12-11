@@ -1,0 +1,14 @@
+.title {
+  display: flex;
+}
+
+.header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--mantine-spacing-md);
+}
+
+.icon {
+  margin-right: var(--mantine-spacing-sm);
+}

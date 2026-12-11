@@ -7,7 +7,7 @@ import { useTiptapEditorV2 } from "@/hooks/use-tiptap-editor-v2";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
 
-import { useImageCaption, type UseImageCaptionConfig } from "./useImageCaption";
+import { useImageCaption, type UseImageCaptionConfig } from "./UseImageCaption";
 
 export type ImageCaptionButtonProps = Omit<ButtonProps, "type"> &
   UseImageCaptionConfig;

@@ -1,0 +1,7 @@
+.space {
+  height: var(--mantine-spacing-md);
+}
+
+.group {
+  justify-content: flex-end;
+}

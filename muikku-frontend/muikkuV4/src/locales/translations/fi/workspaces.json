@@ -1,0 +1,38 @@
+{
+  "actions": {
+    "signUp": "Ilmoittaudu",
+    "view": "Näytä"
+  },
+  "content": {
+    "empty": "Kursseja ei löytynyt",
+    "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt",
+    "signUpPrompt": "Haluatko ilmoittautua tälle kurssille?"
+  },
+  "label": "Kurssit",
+  "label_suggestions": "Ehdotetut kurssit",
+  "labels": {
+    "assignments": "Tehtävät",
+    "doneCount": "Tehtäviä tehty",
+    "empty": "Ei kursseja",
+    "empty_suggestions": "Ei ehdotuksia",
+    "exercises": "Harjoitustehtävät",
+    "goToWorkspace": "Siirry kurssille",
+    "hideStudyDetails": "Piilota opintotiedot",
+    "lastWorkspaces": "Viimeisimmät kurssit",
+    "showStudyDetails": "Näytä opintotiedot",
+    "signUpPrompt": "Ilmoittaudu kurssille",
+    "studyDetails": "Opintotiedot",
+    "undoneCount": "Tehtäviä tekemättä ",
+    "yourWorkspaces": "Kaikki kurssisi"
+  },
+  "states": {
+    "GRADED": "Suoritettu",
+    "INTERIM_EVALUATION": "Välipalaute annettu",
+    "INTERIM_EVALUATION_REQUEST": "Välipalautepyyntö",
+    "ONGOING": "Kesken",
+    "PENDING": "Odottaa arviointia",
+    "SUGGESTED_NEXT": "Ehdotettu seuraavaksi",
+    "SUPPLEMENTATIONREQUEST": "Täydennettävä",
+    "TRANSFERRED": "Hyväksiluettu"
+  }
+}

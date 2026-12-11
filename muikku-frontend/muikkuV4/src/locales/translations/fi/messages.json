@@ -1,0 +1,12 @@
+{
+  "content": {
+    "empty": "Viestejä ei löytynyt"
+  },
+  "errors": {
+    "load": "Viestien lataus epäonnistui. Yritä uudelleen myöhemmin."
+  },
+  "label": "Viestit",
+  "labels": {
+    "empty": "Ei viestejä"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "actions": {
+    "signUp": "Sign up",
+    "view": "View"
+  },
+  "content": {
+    "empty": "No courses were found",
+    "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found",
+    "signUpPrompt": "Do you want to sign up for this course?"
+  },
+  "label": "Courses",
+  "label_suggestions": "Suggested courses",
+  "labels": {
+    "assignments": "Assignments",
+    "doneCount": "Assignments done",
+    "empty": "No courses",
+    "empty_suggestions": "No suggestions",
+    "exercises": "Exercises",
+    "goToWorkspace": "Go to the course",
+    "hideStudyDetails": "Hide study details",
+    "lastWorkspaces": "Recent courses",
+    "progressCount": "{{done}} of {{total}}",
+    "showStudyDetails": "Show study details",
+    "signUpPrompt": "Sign up for the course",
+    "studyDetails": "Study details",
+    "undoneCount": "Assignments not done",
+    "yourWorkspaces": "All your courses"
+  },
+  "states": {
+    "GRADED": "Completed",
+    "INTERIM_EVALUATION": "Interim evaluation given",
+    "INTERIM_EVALUATION_REQUEST": "Interim evaluation request",
+    "ONGOING": "In progress",
+    "PENDING": "Pending",
+    "SUGGESTED_NEXT": "Suggested for next",
+    "SUPPLEMENTATIONREQUEST": "Incomplete",
+    "TRANSFERRED": "Transferred credit"
+  }
+}
