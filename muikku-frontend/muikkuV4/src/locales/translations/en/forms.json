@@ -1,0 +1,12 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Save"
+  },
+  "validation": {
+    "title": "Title is required",
+    "description": "Description is required",
+    "startDate": "Start date is required",
+    "endDate": "End date is required"
+  }
+}

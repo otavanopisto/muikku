@@ -17,10 +17,12 @@ const TYPES = [
 ] as const satisfies readonly NoteCreationType[];
 
 export const taskSchema = z.object({
-  title: z.string().nonempty(t("validation.title", { ns: "task" })),
-  description: z.string().nonempty(t("validation.description", { ns: "task" })),
+  title: z.string().nonempty(t("validation.title", { ns: "forms" })),
+  description: z
+    .string()
+    .nonempty(t("validation.description", { ns: "forms" })),
   type: z.enum(TYPES),
   priority: z.enum(PRIORITIES),
-  startDate: z.string().nonempty(t("validation.startDate", { ns: "task" })),
+  startDate: z.string().nonempty(t("validation.startDate", { ns: "forms" })),
   dueDate: z.string().nullable(),
 });

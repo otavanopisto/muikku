@@ -14,5 +14,12 @@
     "searchPanels": "Hae paneeleja",
     "selectPlaceholder": "Valitse",
     "studies": "Opinnot"
+  },
+
+  "validation": {
+    "title": "Otsikko on pakollinen tieto",
+    "description": "Kuvaus on pakollinen tieto",
+    "startDate": "Aloitusaika on pakollinen tieto",
+    "endDate": "Loppusaika on pakollinen tieto"
   }
 }
