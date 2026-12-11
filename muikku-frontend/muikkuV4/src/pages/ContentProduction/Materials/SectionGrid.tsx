@@ -15,7 +15,43 @@ import { useNavigate } from "react-router";
 import { useCallback, useState } from "react";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
 import { readMaterialPageClipboard } from "~/src/utils/helpers";
-import { flushSync } from "react-dom";
+import { motion, type Variants } from "framer-motion";
+import { useElementSize } from "@mantine/hooks";
+
+const SWAP_DURATION = 0.5;
+/** Keep in sync with `@container (min-width: 80rem)` in the CSS. */
+const SIDE_BY_SIDE_MIN_PX = 80 * 16;
+const SHADOW_NONE = "0 0 0 0 rgb(0 0 0 / 0)";
+const SHADOW_LIFT = "0 -28px 40px rgb(0 0 0 / 0.4)";
+const SHADOW_FRONT = "16px 0 28px rgb(0 0 0 / 0.45)";
+
+const swapTransition = {
+  duration: SWAP_DURATION,
+  ease: "easeInOut" as const,
+  times: [0, 0.5, 1],
+};
+const columnVariants: Variants = {
+  front: (overlap: boolean) => ({
+    zIndex: [1, 1, 2],
+    scale: [1, 1, 1],
+    boxShadow: overlap ? [SHADOW_NONE, SHADOW_LIFT, SHADOW_FRONT] : SHADOW_NONE,
+    transition: {
+      ...swapTransition,
+      zIndex: { duration: SWAP_DURATION, times: [0, 0.5, 0.5] },
+    },
+  }),
+  back: (overlap: boolean) => ({
+    zIndex: [2, 2, 1],
+    scale: [1, 0.99, 1],
+    boxShadow: overlap
+      ? [SHADOW_FRONT, "0 24px 32px rgb(0 0 0 / 0.2)", SHADOW_NONE]
+      : SHADOW_NONE,
+    transition: {
+      ...swapTransition,
+      zIndex: { duration: SWAP_DURATION, times: [0, 0.5, 0.5] },
+    },
+  }),
+};
 
 /**
  * Props for the SectionGrid component.
@@ -35,22 +71,15 @@ interface SectionGridProps {
 export function SectionGrid(props: SectionGridProps) {
   const { section, pages, page, workspace } = props;
 
+  const { ref: splitRef, width: splitWidth } = useElementSize();
+  const overlap = splitWidth > 0 && splitWidth < SIDE_BY_SIDE_MIN_PX;
   const [swapped, setSwapped] = useState(false);
 
   /**
-   * Test-only: swap editor/preview columns with a view transition.
+   * Test-only: swap editor/preview columns with a layout animation.
    */
   const handleSwap = useCallback(() => {
-    const toggle = () => setSwapped((value) => !value);
-
-    if (typeof document.startViewTransition !== "function") {
-      toggle();
-      return;
-    }
-    document.startViewTransition(() => {
-      // eslint-disable-next-line react-dom/no-flush-sync
-      flushSync(toggle);
-    });
+    setSwapped((value) => !value);
   }, []);
 
   /**
@@ -74,15 +103,23 @@ export function SectionGrid(props: SectionGridProps) {
   const sectionTitle = section?.title ?? "Materiaalit";
   const splitRows = 1 + pages.length * 2;
   return (
-    <div
+    <motion.div
+      ref={splitRef}
       className={classes.split}
       data-swapped={swapped || undefined}
       style={{ ["--split-rows"]: splitRows } as React.CSSProperties}
+      layoutRoot
     >
-      <div
+      <motion.div
         className={`${classes.col} ${classes.colEditor}`}
         data-swap-hit={swapped || undefined}
         onClick={swapped ? handleRightColumnClick : undefined}
+        layout="position"
+        initial={false}
+        animate={swapped ? "back" : "front"}
+        variants={columnVariants}
+        custom={overlap}
+        style={{ originX: 0.9, originY: 1 }}
       >
         <div className={classes.header}>
           <SectionHeader sectionTitle={sectionTitle} />
@@ -96,11 +133,17 @@ export function SectionGrid(props: SectionGridProps) {
             nextSibling={pages[index + 1] ?? null}
           />
         ))}
-      </div>
-      <div
+      </motion.div>
+      <motion.div
         className={`${classes.col} ${classes.colPreview}`}
         data-swap-hit={!swapped || undefined}
         onClick={!swapped ? handleRightColumnClick : undefined}
+        layout="position"
+        initial={false}
+        animate={swapped ? "front" : "back"}
+        variants={columnVariants}
+        custom={overlap}
+        style={{ originX: 0.9, originY: 1 }}
       >
         <div className={`${classes.header} ${classes.saved}`}>
           <SectionHeader sectionTitle={sectionTitle} />
@@ -114,8 +157,8 @@ export function SectionGrid(props: SectionGridProps) {
             active={item.path === page?.path}
           />
         ))}
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }
 
