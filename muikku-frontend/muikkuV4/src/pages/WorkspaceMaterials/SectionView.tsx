@@ -88,7 +88,6 @@ export function SectionView(props: SectionViewProps) {
             page={item}
             folder={section}
             workspace={workspace}
-            active={item.path === page?.path}
             minHeight={pageMinHeight(item, index)}
           />
         ))
@@ -149,10 +148,9 @@ function SectionPage(props: {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
-  active: boolean;
   minHeight: number;
 }) {
-  const { page, folder, workspace, active, minHeight } = props;
+  const { page, folder, workspace, minHeight } = props;
 
   const user = useAtomValue(userAtom);
   const repliesReady =
@@ -184,7 +182,6 @@ function SectionPage(props: {
       }
       className={classes.page}
       style={{ minHeight }}
-      flash={active}
       material={page}
       workspace={workspace}
       folder={folder ?? undefined}
