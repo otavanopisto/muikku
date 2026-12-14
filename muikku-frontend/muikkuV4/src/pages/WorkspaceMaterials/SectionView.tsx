@@ -1,5 +1,5 @@
 import { Avatar, Group, Image, Stack, Text, Title } from "@mantine/core";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import type { MaterialContentNode } from "~/generated/client";
 import { MaterialLoader } from "src/RichContentLoader/";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
@@ -11,7 +11,7 @@ import {
   workspaceCompositeReplyAtomFamily,
 } from "~/src/atoms/workspaceContent";
 import { userAtom } from "~/src/atoms/auth";
-import { workspaceInfoAtom } from "src/atoms/workspace";
+import { useWorkspaceCover } from "~/src/hooks/useWorkspaceCover";
 
 /**
  * Props for the section column (one folder + its pages).
@@ -100,42 +100,29 @@ export function SectionView(props: SectionViewProps) {
  * Compact workspace thumbnail + name at the top of the reading column.
  */
 function WorkspaceIdentity() {
-  const info = useAtomValue(workspaceInfoAtom);
-  const [coverFailed, setCoverFailed] = useState(false);
-
-  useEffect(() => {
-    setCoverFailed(false);
-  }, [info?.id]);
-
-  if (!info?.name) {
+  const cover = useWorkspaceCover();
+  if (!cover) {
     return null;
   }
-
-  const title = info.nameExtension
-    ? `${info.name} (${info.nameExtension})`
-    : info.name;
-  const coverSrc = `/rest/workspace/workspaces/${info.id}/workspacefile/workspace-frontpage-image-cropped`;
-  const initials = info.name.slice(0, 2);
-
   return (
     <Group gap="sm" wrap="nowrap" className={classes.workspace}>
-      {coverFailed ? (
+      {cover.coverFailed ? (
         <Avatar size={36} radius="sm" color="gray">
-          {initials}
+          {cover.initials}
         </Avatar>
       ) : (
         <Image
-          src={coverSrc}
+          src={cover.coverSrc}
           w={36}
           h={36}
           radius="sm"
           fit="cover"
           alt=""
-          onError={() => setCoverFailed(true)}
+          onError={cover.onCoverError}
         />
       )}
       <Title order={3} size="h4" fw={600} lineClamp={2}>
-        {title}
+        {cover.title}
       </Title>
     </Group>
   );

@@ -1,8 +1,13 @@
 import {
   ActionIcon,
+  Avatar,
   EmptyState,
+  Group,
+  Image,
   Menu,
+  Stack,
   Tabs,
+  Title,
   Tooltip,
   UnstyledButton,
 } from "@mantine/core";
@@ -11,7 +16,6 @@ import type { MaterialContentNode } from "~/generated/client";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
 import { PageEditor } from "./PageEditor";
 import { PagePreview } from "./PagePreview";
-import { SectionHeader } from "./SectionHeader";
 import classes from "./MaterialsWorkspace.module.css";
 import { useSetAtom } from "jotai";
 import {
@@ -25,6 +29,7 @@ import { readMaterialPageClipboard } from "~/src/utils/helpers";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
 import { scrollToElementWhenSettled } from "../../WorkspaceMaterials/scrollElement";
+import { useWorkspaceCover } from "~/src/hooks/useWorkspaceCover";
 
 const STACK_DURATION = 0.4;
 /** Keep in sync with `@container (min-width: 80rem)` in the CSS. */
@@ -175,7 +180,12 @@ export function SectionGrid(props: SectionGridProps) {
                 : undefined
             }
           >
-            <SectionHeader sectionTitle={sectionTitle} />
+            <Stack gap="xs">
+              <WorkspaceIdentity />
+              <Title order={1} size="h2">
+                {sectionTitle}
+              </Title>
+            </Stack>
           </div>
           {pages.length === 0 ? (
             <div className={`${classes.cell} ${classes.plusRow}`}>
@@ -219,7 +229,12 @@ export function SectionGrid(props: SectionGridProps) {
           inert={isMobile && front !== "preview" ? true : undefined}
         >
           <div className={`${classes.header}`}>
-            <SectionHeader sectionTitle={sectionTitle} />
+            <Stack gap="xs">
+              <WorkspaceIdentity />
+              <Title order={1} size="h2">
+                {sectionTitle}
+              </Title>
+            </Stack>
           </div>
           {pages.length === 0 ? (
             <div className={`${classes.cell} ${classes.plusRow}`}>
@@ -434,5 +449,37 @@ function AddPageMenu(props: AddPageMenuProps) {
         <Menu.Item>Lisää tiedosto</Menu.Item>
       </Menu.Dropdown>
     </Menu>
+  );
+}
+
+/**
+ * Compact workspace thumbnail + name at the top of the reading column.
+ */
+function WorkspaceIdentity() {
+  const cover = useWorkspaceCover();
+  if (!cover) {
+    return null;
+  }
+  return (
+    <Group gap="sm" wrap="nowrap" className={classes.workspace}>
+      {cover.coverFailed ? (
+        <Avatar size={36} radius="sm" color="gray">
+          {cover.initials}
+        </Avatar>
+      ) : (
+        <Image
+          src={cover.coverSrc}
+          w={36}
+          h={36}
+          radius="sm"
+          fit="cover"
+          alt=""
+          onError={cover.onCoverError}
+        />
+      )}
+      <Title order={3} size="h4" fw={600} lineClamp={2}>
+        {cover.title}
+      </Title>
+    </Group>
   );
 }
