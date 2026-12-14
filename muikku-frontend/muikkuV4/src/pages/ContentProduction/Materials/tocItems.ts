@@ -2,6 +2,12 @@ import type {
   MaterialAssigmentType,
   MaterialContentNode,
 } from "~/generated/client";
+import {
+  buildTocTree,
+  groupTocChildren as groupTocItems,
+  tocItemBase,
+  type TocChildGroup as TocItemGroup,
+} from "~/src/utils/materials/toc";
 
 /**
  * Production TOC item. Includes authoring fields the student TOC does not need.
@@ -17,17 +23,7 @@ export interface ProductionTocItem {
   children: ProductionTocItem[];
 }
 
-export type ProductionTocChildGroup =
-  | { type: "pages"; items: ProductionTocItem[] }
-  | { type: "folder"; item: ProductionTocItem };
-
-/**
- * Whether the node is a folder.
- * @param node - Material content node
- */
-export function isProductionFolderNode(node: MaterialContentNode) {
-  return node.type === "folder" || (node.children?.length ?? 0) > 0;
-}
+export type ProductionTocChildGroup = TocItemGroup<ProductionTocItem>;
 
 /**
  * Build a production TOC tree from the full (including hidden) node list.
@@ -36,37 +32,20 @@ export function isProductionFolderNode(node: MaterialContentNode) {
 export function buildProductionTocItems(
   nodes: MaterialContentNode[]
 ): ProductionTocItem[] {
-  return nodes.map((node, index) => ({
-    id: node.workspaceMaterialId ?? index,
-    title: node.title,
-    path: node.path ?? "",
-    isFolder: isProductionFolderNode(node),
-    assignmentType: node.assignmentType,
+  return buildTocTree(nodes, (node, index, children) => ({
+    ...tocItemBase(node, index),
     hidden: Boolean(node.hidden),
     viewRestrict: node.viewRestrict,
-    children: buildProductionTocItems(node.children ?? []),
+    children,
   }));
 }
 
 /**
  * Group consecutive pages so they can share one rail.
- * @param items - Children of a folder (or root)
+ * @param items - Children of a folder, or the root items
  */
 export function groupProductionTocChildren(
   items: ProductionTocItem[]
 ): ProductionTocChildGroup[] {
-  const groups: ProductionTocChildGroup[] = [];
-  for (const item of items) {
-    if (item.isFolder) {
-      groups.push({ type: "folder", item });
-      continue;
-    }
-    const last = groups.at(-1);
-    if (last?.type === "pages") {
-      last.items.push(item);
-    } else {
-      groups.push({ type: "pages", items: [item] });
-    }
-  }
-  return groups;
+  return groupTocItems(items);
 }

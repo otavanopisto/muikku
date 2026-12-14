@@ -1,9 +1,9 @@
 import {
   MaterialViewRestriction,
-  type MaterialAssigmentType,
   type MaterialContentNode,
 } from "~/generated/client";
 import type { ProductionTocItem } from "./tocItems";
+import { getAssignmentChrome } from "~/src/utils/materials/assignment";
 
 /**
  * Chrome for a production TOC page.
@@ -29,36 +29,13 @@ export function isViewRestricted(
 }
 
 /**
- * Assignment colour + Finnish kind label.
- * @param assignmentType - Node assignment type
- */
-export function getProductionAssignmentChrome(
-  assignmentType: MaterialAssigmentType | null
-): Pick<ProductionTocItemChrome, "color" | "kindLabel"> {
-  switch (assignmentType) {
-    case "EXERCISE":
-      return { color: "pink", kindLabel: "Harjoitustehtävä" };
-    case "EVALUATED":
-      return { color: "violet", kindLabel: "Arvioitava tehtävä" };
-    case "JOURNAL":
-      return { color: "blue", kindLabel: "Oppimispäiväkirja" };
-    case "INTERIM_EVALUATION":
-      return { color: "orange", kindLabel: "Välipalautetehtävä" };
-    default:
-      return { color: "teal" };
-  }
-}
-
-/**
  * Production TOC chrome for one page or folder.
  * @param item - Production TOC item
  */
 export function getProductionTocItemChrome(
   item: ProductionTocItem
 ): ProductionTocItemChrome {
-  const { color, kindLabel } = getProductionAssignmentChrome(
-    item.assignmentType
-  );
+  const { color, kindLabel } = getAssignmentChrome(item.assignmentType);
   const restricted = isViewRestricted(item.viewRestrict);
   const locked = item.hidden || restricted;
 
