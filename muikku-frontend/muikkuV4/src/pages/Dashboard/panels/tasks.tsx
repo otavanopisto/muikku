@@ -1,4 +1,4 @@
-import { Text, Button, Stack, Alert, Box } from "@mantine/core";
+import { Text, Button, Stack, Alert, Box, Loader, Center } from "@mantine/core";
 
 import { useAtomValue, useSetAtom } from "jotai";
 import { Empty } from "~/src/components/Empty/empty";
@@ -22,6 +22,7 @@ import {
   updateFrontpageTaskStatusAtom,
   updateFrontpageTaskAtom,
   createFrontpageTaskAtom,
+  frontpageTasksRecipientLoadingAtom,
 } from "~/src/atoms/tasks";
 import { useState } from "react";
 import { EditTask } from "../modals/EditTask/EditTask";
@@ -38,6 +39,7 @@ export default function Tasks() {
   const createTask = useSetAtom(createFrontpageTaskAtom);
   const setUpdateTaskStatus = useSetAtom(updateFrontpageTaskStatusAtom);
   const updateTask = useSetAtom(updateFrontpageTaskAtom);
+  const loadingState = useAtomValue(frontpageTasksRecipientLoadingAtom);
   const [editingTask, setEditingTask] = useState<Note | null>(null);
   const [newTaskOpened, setNewTaskOpened] = useState<boolean>(false);
   const { t } = useTranslation("tasks");
@@ -51,6 +53,13 @@ export default function Tasks() {
     setNewTaskOpened(false);
   };
 
+  if (loadingState === "loading") {
+    return (
+      <Center>
+        <Loader type="dots" />
+      </Center>
+    );
+  }
   if (
     tasks === undefined ||
     tasks.length === 0 ||

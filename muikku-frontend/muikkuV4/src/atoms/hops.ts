@@ -7,7 +7,7 @@ import {
   STUDENT_STUDY_ACTIVITY_QUERY_KEY,
   WORKSPACE_SUGGESTIONS_QUERY_KEY,
 } from "src/queryClient";
-import { handleApiError } from "./helpers/error";
+import { handleApiError, getLoadingState } from "./helpers";
 import i18n from "~/src/locales/i18n";
 
 const hopsApi = getHopsApi();
@@ -104,6 +104,32 @@ export const studentStudyActivityQueryAtom = atomWithQuery((get) => {
   };
 });
 
+//LOADING ATOMS
+/**
+ * Loading atom for student course matrix
+ */
+export const studentCourseMatrixLoadingAtom = atom((get) => {
+  const query = get(studentCourseMatrixAtomWithQuery);
+  return getLoadingState(query);
+});
+
+/**
+ * Loading atom for workspace suggestions
+ */
+export const wokspaceSuggestionsLoadingAtom = atom((get) => {
+  const query = get(wokspaceSuggestionsQueryAtom);
+  return getLoadingState(query);
+});
+
+/**
+ * Loading atom for student study activity
+ */
+export const studentStudyActivityLoadingAtom = atom((get) => {
+  const query = get(studentStudyActivityQueryAtom);
+  return getLoadingState(query);
+});
+
+//DATA ATOMS
 /**
  * Data atom for student course matrix for components
  */

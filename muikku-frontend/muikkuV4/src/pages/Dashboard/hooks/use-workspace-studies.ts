@@ -1,0 +1,59 @@
+import { useAtomValue } from "jotai";
+import {
+  lastWorkspacesDataAtom,
+  userWorkspacesDataAtom,
+  lastWorkspacesLoadingAtom,
+  userWorkspacesLoadingAtom,
+} from "src/atoms/user";
+import type { WorkspaceData } from "~/src/components/Workspace";
+import { useTranslation } from "react-i18next";
+
+const useWorkspaceStudies = () => {
+  const { t } = useTranslation(["workspaces", "common"]);
+
+  const lastWorkspaces: WorkspaceData[] = useAtomValue(
+    lastWorkspacesDataAtom
+  ).map((workspace) => ({
+    id: workspace.workspaceId,
+    name: workspace.workspaceName,
+    variant: "active",
+    url: workspace.url,
+    urlLabel: t("labels.continueStudies", {
+      location: workspace.workspaceName,
+    }),
+  }));
+
+  const userWorkspaces: WorkspaceData[] = useAtomValue(userWorkspacesDataAtom)
+    // Filter out workspaces that are already in the last workspaces
+    .filter(
+      (workspace) =>
+        !lastWorkspaces.some(
+          (lastWorkspace) => lastWorkspace.id === workspace.id
+        )
+    )
+    .map((workspace) => ({
+      id: workspace.id,
+      name: workspace.name,
+      url: `/workspace/${workspace.urlName}`,
+      urlLabel: t("labels.goToWorkspace", {
+        location: workspace.name,
+      }),
+    }));
+
+  const userWorkspacesLoading = useAtomValue(userWorkspacesLoadingAtom);
+  const lastWorkspacesLoading = useAtomValue(lastWorkspacesLoadingAtom);
+
+  const loadingState =
+    lastWorkspacesLoading === "loading" || userWorkspacesLoading === "loading"
+      ? "loading"
+      : "ready";
+
+  const allWorkspaces: WorkspaceData[] = [...lastWorkspaces, ...userWorkspaces];
+
+  return {
+    allWorkspaces,
+    loadingState,
+  };
+};
+
+export default useWorkspaceStudies;

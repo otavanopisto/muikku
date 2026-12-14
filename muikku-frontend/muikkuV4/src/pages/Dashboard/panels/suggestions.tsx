@@ -1,4 +1,4 @@
-import { Stack, Button, Group } from "@mantine/core";
+import { Stack, Button, Group, Center, Loader } from "@mantine/core";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
@@ -21,7 +21,8 @@ export default function Suggestions() {
   const { t } = useTranslation("workspaces");
 
   const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
-  const { nextCourseSuggestions, signUpForCourse } = useNextCourseSuggestions();
+  const { nextCourseSuggestions, signUpForCourse, loadingState } =
+    useNextCourseSuggestions();
 
   /**
    * Handle sign up for course
@@ -31,6 +32,14 @@ export default function Suggestions() {
     void signUpForCourse(courseId, "");
     setSelectedCourseId(null);
   };
+
+  if (loadingState === "loading") {
+    return (
+      <Center>
+        <Loader type="dots" />
+      </Center>
+    );
+  }
 
   if (
     nextCourseSuggestions === undefined ||
@@ -45,7 +54,7 @@ export default function Suggestions() {
   }
 
   return (
-    <Panel title={t("label")}>
+    <Panel title={t("label_suggestions")}>
       <Stack>
         {nextCourseSuggestions?.map((suggestion) => (
           <Panel.Item

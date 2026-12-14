@@ -5,7 +5,7 @@ import type { ActivityLogEntry, ActivityLogHash } from "~/generated/client";
 import { localize } from "~/src/locales/i18n";
 import { userAtom } from "./auth";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers/error";
+import { handleApiError } from "./helpers";
 
 const activitylogsApi = getActivitylogsApi();
 const { t } = i18n;

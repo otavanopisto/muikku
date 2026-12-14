@@ -3,7 +3,7 @@ import { atomWithQuery } from "jotai-tanstack-query";
 import { getCommunicatorApi } from "~/api";
 import type { GetCommunicatorThreadsRequest } from "~/generated/client";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers/error";
+import { handleApiError, getLoadingState } from "./helpers";
 
 const communicatorApi = getCommunicatorApi();
 const { t } = i18n;
@@ -29,6 +29,16 @@ export const frontpageCommunicatorThreadsQueryAtom = atomWithQuery(() => {
   };
 });
 
+// LOADING ATOMS
+/**
+ * Loading atom for frontpage communicator threads
+ */
+export const frontpageCommunicatorThreadsLoadingAtom = atom((get) => {
+  const query = get(frontpageCommunicatorThreadsQueryAtom);
+  return getLoadingState(query);
+});
+
+// DATA ATOMS
 /**
  * Data atom for frontpage communicator threads for components
  */

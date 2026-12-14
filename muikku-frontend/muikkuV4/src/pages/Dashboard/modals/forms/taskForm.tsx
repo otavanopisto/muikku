@@ -9,12 +9,13 @@ import {
 import { useForm } from "@tanstack/react-form";
 import { MuikkuSelect } from "~/src/components/MuikkuSelect";
 import { DateInput } from "@mantine/dates";
-import type { Note, NotePriorityType } from "~/generated/client";
+import type {
+  Note,
+  NotePriorityType,
+  NoteCreationType,
+} from "~/generated/client";
 import { useTranslation } from "react-i18next";
-import {
-  isPriority,
-  type TaskForm as TaskFormValues,
-} from "../../hooks/use-task-modal";
+
 import styles from "./taskForm.module.css";
 import { taskSchema } from "~/src/schemas/TaskSchema";
 
@@ -26,6 +27,26 @@ const PRIORITIES = [
   "NORMAL",
   "HIGH",
 ] as const satisfies readonly NotePriorityType[];
+
+/**
+ * Task form fields shared by the new and edit task modals
+ */
+export type TaskFormValues = {
+  title: string;
+  description: string;
+  priority: NotePriorityType;
+  startDate: string;
+  dueDate: string | null;
+  type: NoteCreationType;
+};
+
+/**
+ * Checks if a value is a priority
+ * @param value - Value
+ * @returns True if value is a priority, false otherwise
+ */
+const isPriority = (value: string | null): value is NotePriorityType =>
+  value === "LOW" || value === "NORMAL" || value === "HIGH" || value === "OWN";
 
 /**
  * Task form props

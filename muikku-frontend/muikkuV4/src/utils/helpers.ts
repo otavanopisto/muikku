@@ -35,3 +35,15 @@ export function htmlToPlainText(html: string) {
     .textContent;
   return (text ?? "").replace(/\n{3,}/g, "\n\n").trim();
 }
+
+/**
+ * Converts a packed RGB integer into a CSS hex color.
+ * @param color - Packed RGB integer from the API
+ * @returns Hex color string
+ */
+export function colorIntToHex(color: number) {
+  const channel = (shift: number) =>
+    ((color >> shift) & 255).toString(16).padStart(2, "0");
+
+  return `#${channel(16)}${channel(8)}${channel(0)}`;
+}

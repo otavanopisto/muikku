@@ -7,7 +7,7 @@ import {
   FRONTPAGE_ANNOUNCEMENTS_QUERY_KEY,
 } from "src/queryClient";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers/error";
+import { handleApiError } from "./helpers";
 
 const announcerApi = getAnnouncerApi();
 const { t } = i18n;

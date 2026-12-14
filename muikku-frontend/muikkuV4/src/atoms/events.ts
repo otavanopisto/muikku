@@ -5,7 +5,7 @@ import { getEventsApi } from "~/api";
 import { ListEventsTypeEnum } from "~/generated/client";
 import { FRONTPAGE_ABSENCES_QUERY_KEY } from "~/src/queryClient";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers/error";
+import { handleApiError } from "./helpers";
 
 const eventsApi = getEventsApi();
 const { t } = i18n;

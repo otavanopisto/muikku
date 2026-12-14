@@ -3,7 +3,7 @@ import type { Note, UpdateNoteRequest } from "~/generated/client";
 import { useTranslation } from "react-i18next";
 import { TaskForm } from "../forms/taskForm";
 import styles from "./EditTask.module.css";
-import { type TaskForm as TaskFormValues } from "../../hooks/use-task-modal";
+import { type TaskFormValues } from "../forms/taskForm";
 
 /**
  * Edit task props

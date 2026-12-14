@@ -2,7 +2,7 @@ import { atom } from "jotai";
 import { atomWithQuery } from "jotai-tanstack-query";
 import { getUserApi, getWorkspaceApi } from "~/api";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers/error";
+import { handleApiError, getLoadingState } from "./helpers";
 import { userAtom } from "./auth";
 import {
   type ActivityLogEntry,
@@ -172,6 +172,24 @@ export const userWorkspacesQueryAtom = atomWithQuery((get) => ({
   staleTime: Infinity,
 }));
 
+// LOADING ATOMS
+/**
+ * Loading atom for last visited workspaces
+ */
+export const lastWorkspacesLoadingAtom = atom((get) => {
+  const query = get(lastWorkspacesQueryAtom);
+  return getLoadingState(query);
+});
+
+/**
+ * Loading atom for user workspaces
+ */
+export const userWorkspacesLoadingAtom = atom((get) => {
+  const query = get(userWorkspacesQueryAtom);
+  return getLoadingState(query);
+});
+
+// DATA ATOMS
 /**
  * Data atom for last visited workspaces for components
  */

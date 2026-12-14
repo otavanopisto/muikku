@@ -1,9 +1,12 @@
 import { useCallback, useMemo } from "react";
 import { useAtomValue } from "jotai";
-import { studentStudyActivityDataAtom } from "~/src/atoms/hops";
+import {
+  studentStudyActivityDataAtom,
+  studentStudyActivityLoadingAtom,
+} from "~/src/atoms/hops";
 import { type StudyActivityItem } from "~/generated/client";
 import { getCoursepickerApi } from "~/api";
-import { handleApiError } from "~/src/atoms/helpers/error";
+import { handleApiError } from "~/src/atoms/helpers";
 import { notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
 
@@ -26,6 +29,9 @@ const coursepickerApi = getCoursepickerApi();
  */
 export function useNextCourseSuggestions() {
   const studentStudyActivity = useAtomValue(studentStudyActivityDataAtom);
+  const studentStudyActivityLoading = useAtomValue(
+    studentStudyActivityLoadingAtom
+  );
   /**
    * Sign up for a course.
    * @param courseId - The ID of the course to sign up for.
@@ -61,5 +67,9 @@ export function useNextCourseSuggestions() {
     return studentStudyActivity.items.filter(isNextCourseSuggestion);
   }, [studentStudyActivity]);
 
-  return { nextCourseSuggestions, signUpForCourse };
+  return {
+    nextCourseSuggestions,
+    signUpForCourse,
+    loadingState: studentStudyActivityLoading,
+  };
 }

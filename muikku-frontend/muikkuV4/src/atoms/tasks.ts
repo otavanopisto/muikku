@@ -11,7 +11,7 @@ import type {
 } from "~/generated/client";
 import { FRONTPAGE_TASKS_QUERY_KEY, queryClient } from "~/src/queryClient";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers/error";
+import { handleApiError, getLoadingState } from "./helpers";
 
 const { t } = i18n;
 const notesApi = getNotesApi();
@@ -175,6 +175,19 @@ export const createFrontpageTaskAtom = atom(
     }
   }
 );
+
+// LOADING ATOMS
+/**
+ * Loading atom for frontpage tasks by recipient
+ */
+export const frontpageTasksRecipientLoadingAtom = atom((get) => {
+  const query = get(frontpageTasksRecipientQueryAtom);
+  return getLoadingState(query);
+});
+
+/**
+ * Loading atom for frontpage tasks by recipient
+ */
 
 // DATA ATOMS
 /**

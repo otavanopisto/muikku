@@ -1,52 +1,29 @@
-import { Stack } from "@mantine/core";
-import { useAtomValue } from "jotai";
-import { lastWorkspacesDataAtom, userWorkspacesDataAtom } from "src/atoms/user";
+import { Center, Stack, Loader } from "@mantine/core";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
-import Workspace, { type WorkspaceData } from "~/src/components/Workspace";
-
+import Workspace from "~/src/components/Workspace";
+import useWorkspaceStudies from "../hooks/use-workspace-studies";
 /**
  * Studies panel
  * @returns Studies panel component
  */
 export default function Workspaces() {
   const { t } = useTranslation(["workspaces", "common"]);
+  const { allWorkspaces, loadingState } = useWorkspaceStudies();
 
-  const lastWorkspaces: WorkspaceData[] = useAtomValue(
-    lastWorkspacesDataAtom
-  ).map((workspace) => ({
-    id: workspace.workspaceId,
-    name: workspace.workspaceName,
-    variant: "active",
-    url: workspace.url,
-    urlLabel: t("labels.continueStudies", {
-      location: workspace.workspaceName,
-    }),
-  }));
-
-  const userWorkspaces: WorkspaceData[] = useAtomValue(userWorkspacesDataAtom)
-    // Filter out workspaces that are already in the last workspaces
-    .filter(
-      (workspace) =>
-        !lastWorkspaces.some(
-          (lastWorkspace) => lastWorkspace.id === workspace.id
-        )
-    )
-    .map((workspace) => ({
-      id: workspace.id,
-      name: workspace.name,
-      url: `/workspace/${workspace.urlName}`,
-      urlLabel: t("labels.goToWorkspace", {
-        location: workspace.name,
-      }),
-    }));
-
-  const allWorkspaces: WorkspaceData[] = [...lastWorkspaces, ...userWorkspaces];
+  if (loadingState === "loading") {
+    return (
+      <Center>
+        <Loader type="dots" />
+      </Center>
+    );
+  }
 
   if (allWorkspaces.length === 0) {
     return <Empty title={t("labels.empty")} description={t("content.empty")} />;
   }
+
   return (
     <Panel title={t("labels.studies")}>
       <Stack>
