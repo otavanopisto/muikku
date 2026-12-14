@@ -16,9 +16,8 @@ export function PagePreview(props: {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
-  active: boolean;
 }) {
-  const { page, folder, workspace, active } = props;
+  const { page, folder, workspace } = props;
 
   return (
     <MaterialLoader
@@ -26,7 +25,6 @@ export function PagePreview(props: {
       workspace={workspace}
       folder={folder ?? undefined}
       config={SAVED_PAGE_CONFIG}
-      flash={active}
     />
   );
 }

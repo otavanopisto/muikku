@@ -50,24 +50,38 @@ export function WorkspaceMaterials() {
     );
   }, [asyncState, splat, workspaceUrlName, location.defaultPath, navigate]);
 
-  const toc =
-    asyncState === "loading" ? (
-      <Text size="sm" c="dimmed">
-        Ladataan...
-      </Text>
-    ) : asyncState === "error" ? (
-      <Text size="sm" c="red">
-        Sisällysluettelon lataus epäonnistui.
-      </Text>
-    ) : (
-      <Toc nodes={nodes} />
-    );
+  const treePending = asyncState === "idle" || asyncState === "loading";
+
+  const toc = treePending ? (
+    <Text size="sm" c="dimmed">
+      Ladataan...
+    </Text>
+  ) : asyncState === "error" ? (
+    <Text size="sm" c="red">
+      Sisällysluettelon lataus epäonnistui.
+    </Text>
+  ) : (
+    <Toc nodes={nodes} />
+  );
 
   let main: React.ReactNode;
-  if (asyncState === "loading" || location.status === "empty") {
+
+  if (treePending || (location.status === "empty" && location.defaultPath)) {
     main = (
       <Text size="sm" c="dimmed">
         Ladataan...
+      </Text>
+    );
+  } else if (asyncState === "error") {
+    main = (
+      <Text size="sm" c="red">
+        Materiaalien lataus epäonnistui.
+      </Text>
+    );
+  } else if (location.status === "empty") {
+    main = (
+      <Text size="sm" c="dimmed">
+        Ei näytettäviä materiaaleja.
       </Text>
     );
   } else if (location.status === "not-found") {

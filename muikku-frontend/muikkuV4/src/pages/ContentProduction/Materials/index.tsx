@@ -1,4 +1,4 @@
-import { Text } from "@mantine/core";
+import { Box, Text } from "@mantine/core";
 import { useAtomValue, useSetAtom } from "jotai";
 import { useEffect, useMemo } from "react";
 import { useNavigate, useOutletContext, useParams } from "react-router";
@@ -59,35 +59,65 @@ export function ContentProductionMaterials() {
     );
   }, [asyncState, splat, workspaceUrlName, location.defaultPath, navigate]);
 
-  const toc =
-    asyncState === "loading" ? (
-      <Text size="sm" c="dimmed">
-        Ladataan...
-      </Text>
-    ) : asyncState === "error" ? (
-      <Text size="sm" c="red">
-        Sisällysluettelon lataus epäonnistui.
-      </Text>
-    ) : (
-      <ProductionMaterialsToc nodes={nodes} />
-    );
+  const treePending = asyncState === "idle" || asyncState === "loading";
+
+  const toc = treePending ? (
+    <Text size="sm" c="dimmed">
+      Ladataan...
+    </Text>
+  ) : asyncState === "error" ? (
+    <Text size="sm" c="red">
+      Sisällysluettelon lataus epäonnistui.
+    </Text>
+  ) : (
+    <ProductionMaterialsToc nodes={nodes} />
+  );
 
   const workspace = workspaceInfo
     ? { id: workspaceInfo.id, urlName: workspaceInfo.urlName }
     : null;
 
   let main: React.ReactNode;
-  if (asyncState === "loading" || location.status === "empty") {
+
+  if (treePending || (location.status === "empty" && location.defaultPath)) {
     main = (
-      <Text size="sm" c="dimmed">
-        Ladataan...
-      </Text>
+      <Box p="md">
+        <Text size="sm" c="dimmed">
+          Ladataan...
+        </Text>
+      </Box>
+    );
+  } else if (asyncState === "error") {
+    main = (
+      <Box p="md">
+        <Text size="sm" c="red">
+          Materiaalien lataus epäonnistui.
+        </Text>
+      </Box>
+    );
+  } else if (location.status === "empty") {
+    main = (
+      <Box p="md">
+        <Text size="sm" c="dimmed">
+          Ei näytettäviä materiaaleja.
+        </Text>
+      </Box>
+    );
+  } else if (location.status === "not-found") {
+    main = (
+      <Box p="md">
+        <Text size="sm" c="red">
+          Sivua ei löytynyt.
+        </Text>
+      </Box>
     );
   } else if (!workspace) {
     main = (
-      <Text size="sm" c="dimmed">
-        Ladataan...
-      </Text>
+      <Box p="md">
+        <Text size="sm" c="dimmed">
+          Ladataan...
+        </Text>
+      </Box>
     );
   } else {
     main = (

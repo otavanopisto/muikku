@@ -42,7 +42,6 @@ export interface MaterialLoaderProps {
   className?: string;
   style?: CSSProperties;
   /** Student TOC highlight. */
-  flash?: boolean;
   config?: Partial<MaterialLoaderConfig>;
   editing?: {
     config?: Partial<MaterialEditingConfig>;

@@ -1,5 +1,12 @@
-import { ActionIcon, Menu, Tabs, Tooltip, UnstyledButton } from "@mantine/core";
-import { IconPlus } from "@tabler/icons-react";
+import {
+  ActionIcon,
+  EmptyState,
+  Menu,
+  Tabs,
+  Tooltip,
+  UnstyledButton,
+} from "@mantine/core";
+import { IconFileText, IconPlus } from "@tabler/icons-react";
 import type { MaterialContentNode } from "~/generated/client";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
 import { PageEditor } from "./PageEditor";
@@ -12,11 +19,12 @@ import {
   pasteMaterialPageAtom,
 } from "~/src/atoms/createMaterialPage";
 import { useNavigate } from "react-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
 import { readMaterialPageClipboard } from "~/src/utils/helpers";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
+import { scrollToElementWhenSettled } from "../../WorkspaceMaterials/scrollElement";
 
 const STACK_DURATION = 0.4;
 /** Keep in sync with `@container (min-width: 80rem)` in the CSS. */
@@ -90,9 +98,20 @@ export function SectionGrid(props: SectionGridProps) {
   }, []);
 
   const sectionTitle = section?.title ?? "Materiaalit";
-  const splitRows = 1 + pages.length * 2;
+  const splitRows = pages.length === 0 ? 2 : 1 + pages.length * 2;
   const backLabel = front === "editor" ? "Esikatselu" : "Muokkaus";
   const handleSide = front === "editor" ? "end" : "start";
+
+  useEffect(() => {
+    const id =
+      page?.workspaceMaterialId != null
+        ? `p-${page.workspaceMaterialId}`
+        : section?.workspaceMaterialId != null
+          ? `s-${section.workspaceMaterialId}`
+          : undefined;
+    if (!id) return;
+    return scrollToElementWhenSettled(() => document.getElementById(id));
+  }, [page?.workspaceMaterialId, section?.workspaceMaterialId]);
 
   return (
     <div ref={splitRef} className={classes.splitWrap}>
@@ -148,18 +167,47 @@ export function SectionGrid(props: SectionGridProps) {
           style={{ originX: 0.9, originY: 1 }}
           inert={isMobile && front !== "editor" ? true : undefined}
         >
-          <div className={classes.header}>
+          <div
+            className={`${classes.header} ${classes.scrollTarget}`}
+            id={
+              section?.workspaceMaterialId != null
+                ? `s-${section.workspaceMaterialId}`
+                : undefined
+            }
+          >
             <SectionHeader sectionTitle={sectionTitle} />
           </div>
-          {pages.map((item, index) => (
-            <EditorPageSlot
-              key={item.workspaceMaterialId ?? item.path}
-              page={item}
-              folder={section}
-              workspace={workspace}
-              nextSibling={pages[index + 1] ?? null}
-            />
-          ))}
+          {pages.length === 0 ? (
+            <div className={`${classes.cell} ${classes.plusRow}`}>
+              <EmptyState
+                icon={<IconFileText />}
+                title="Tässä kansiossa ei ole sivuja"
+              >
+                <EmptyState.Description>
+                  Tässä kansiossa ei ole sivuja. Voit lisätä sivuja +
+                  -painikkeella.
+                </EmptyState.Description>
+                <EmptyState.Actions>
+                  <AddPageMenu
+                    folder={section}
+                    workspace={workspace}
+                    nextSibling={null}
+                  />
+                </EmptyState.Actions>
+              </EmptyState>
+            </div>
+          ) : (
+            pages.map((item, index) => (
+              <EditorPageSlot
+                key={item.workspaceMaterialId ?? item.path}
+                page={item}
+                folder={section}
+                workspace={workspace}
+                nextSibling={pages[index + 1] ?? null}
+                active={item.path === page?.path}
+              />
+            ))
+          )}
         </motion.div>
         <motion.div
           className={`${classes.col} ${classes.colPreview}`}
@@ -170,18 +218,32 @@ export function SectionGrid(props: SectionGridProps) {
           style={{ originX: 0.1, originY: 1 }}
           inert={isMobile && front !== "preview" ? true : undefined}
         >
-          <div className={`${classes.header} ${classes.saved}`}>
+          <div className={`${classes.header}`}>
             <SectionHeader sectionTitle={sectionTitle} />
           </div>
-          {pages.map((item) => (
-            <PreviewPageSlot
-              key={item.workspaceMaterialId ?? item.path}
-              page={item}
-              folder={section}
-              workspace={workspace}
-              active={item.path === page?.path}
-            />
-          ))}
+          {pages.length === 0 ? (
+            <div className={`${classes.cell} ${classes.plusRow}`}>
+              <EmptyState
+                icon={<IconFileText />}
+                title="Tässä kansiossa ei ole sivuja"
+              >
+                <EmptyState.Description>
+                  Tässä kansiossa ei ole sivuja. Voit lisätä sivuja sisällön
+                  muokkauksessa + -painikkeella.
+                </EmptyState.Description>
+              </EmptyState>
+            </div>
+          ) : (
+            pages.map((item) => (
+              <PreviewPageSlot
+                key={item.workspaceMaterialId ?? item.path}
+                page={item}
+                folder={section}
+                workspace={workspace}
+                active={item.path === page?.path}
+              />
+            ))
+          )}
         </motion.div>
       </motion.div>
     </div>
@@ -196,11 +258,20 @@ function EditorPageSlot(props: {
   folder: MaterialContentNode | null;
   workspace: Workspace;
   nextSibling: MaterialContentNode | null;
+  active: boolean;
 }) {
-  const { page, folder, workspace, nextSibling } = props;
+  const { page, folder, workspace, nextSibling, active } = props;
   return (
     <>
-      <div className={classes.cell}>
+      <div
+        className={`${classes.cell} ${classes.scrollTarget}`}
+        id={
+          page.workspaceMaterialId != null
+            ? `p-${page.workspaceMaterialId}`
+            : undefined
+        }
+        data-flash={active || undefined}
+      >
         <PageEditor page={page} folder={folder} workspace={workspace} />
       </div>
       <div className={`${classes.cell} ${classes.plusRow}`}>
@@ -226,17 +297,10 @@ function PreviewPageSlot(props: {
   const { page, folder, workspace, active } = props;
   return (
     <>
-      <div className={`${classes.cell} ${classes.saved}`}>
-        <PagePreview
-          page={page}
-          folder={folder}
-          workspace={workspace}
-          active={active}
-        />
+      <div className={classes.cell} data-flash={active || undefined}>
+        <PagePreview page={page} folder={folder} workspace={workspace} />
       </div>
-      <div
-        className={`${classes.cell} ${classes.extraCell} ${classes.saved}`}
-      />
+      <div className={`${classes.cell} ${classes.extraCell}`} />
     </>
   );
 }
@@ -286,7 +350,8 @@ function AddPageMenu(props: AddPageMenuProps) {
       });
       if (node.path) {
         void navigate(
-          contentProductionHref(workspace.urlName, "materials", node.path)
+          contentProductionHref(workspace.urlName, "materials", node.path),
+          { replace: true }
         );
       }
     } catch (err) {
@@ -322,7 +387,8 @@ function AddPageMenu(props: AddPageMenuProps) {
       });
       if (node.path) {
         void navigate(
-          contentProductionHref(workspace.urlName, "materials", node.path)
+          contentProductionHref(workspace.urlName, "materials", node.path),
+          { replace: true }
         );
       }
     } catch (err) {
