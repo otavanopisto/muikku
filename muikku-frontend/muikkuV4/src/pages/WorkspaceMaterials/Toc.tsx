@@ -8,7 +8,7 @@ import { getTocItemChrome } from "./tocChrome";
 import {
   workspaceMaterialsHref,
   normalizeMaterialPath,
-} from "./materialLoaction";
+} from "~/src/utils/materials/location";
 import {
   buildTocItems,
   groupTocChildren,

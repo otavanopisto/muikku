@@ -13,7 +13,7 @@ import { Toc } from "./Toc";
 import {
   resolveMaterialLocation,
   workspaceMaterialsHref,
-} from "./materialLoaction";
+} from "~/src/utils/materials/location";
 import { SectionView } from "./SectionView";
 import { MaterialsHeaderStart, MaterialsHeaderEnd } from "./MaterialsHeader";
 

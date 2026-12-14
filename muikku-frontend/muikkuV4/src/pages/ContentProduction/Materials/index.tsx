@@ -17,7 +17,7 @@ import {
   contentProductionHref,
 } from "src/layouts/ContentProductionLayout/kinds";
 import { WorkspaceContentLayout } from "src/layouts";
-import { resolveMaterialLocation } from "src/pages/WorkspaceMaterials/materialLoaction";
+import { resolveMaterialLocation } from "~/src/utils/materials/location";
 import { ProductionMaterialsToc } from "./Toc";
 import { SectionGrid } from "./SectionGrid";
 

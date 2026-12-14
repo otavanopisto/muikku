@@ -1,3 +1,5 @@
+import { workspaceMaterialsHref } from "~/src/utils/materials/location";
+
 export const CONTENT_PRODUCTION_KINDS = [
   "materials",
   "exams",
@@ -80,12 +82,9 @@ export function contentProductionReadHref(
   kind: ContentProductionKind,
   path = ""
 ): string {
-  const normalized = normalizeContentPath(path);
   switch (kind) {
-    case "materials": {
-      const base = `/workspace/${workspaceUrlName}/workspaceMaterials`;
-      return normalized ? `${base}/${normalized}` : base;
-    }
+    case "materials":
+      return workspaceMaterialsHref(workspaceUrlName, path);
     case "help":
       return `/workspace/${workspaceUrlName}/workspaceHelp`;
     default:

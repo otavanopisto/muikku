@@ -14,7 +14,7 @@ import {
   tocRepliesByMaterialIdAtom,
   workspaceMaterialContentNodesAtom,
 } from "src/atoms/workspaceContent";
-import { isFolderNode } from "./tocItems";
+import { isFolderNode } from "~/src/utils/materials/node";
 import { useNavigate, useParams } from "react-router";
 import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kinds";
 import { hasWorkspacePermission } from "~/src/services/access";

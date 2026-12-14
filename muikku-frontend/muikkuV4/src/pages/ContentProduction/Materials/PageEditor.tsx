@@ -18,7 +18,7 @@ import {
   contentProductionHref,
   normalizeContentPath,
 } from "~/src/layouts/ContentProductionLayout/kinds";
-import { isFolderNode } from "../../WorkspaceMaterials/tocItems";
+import { isFolderNode } from "~/src/utils/materials/node";
 import { writeMaterialPageClipboard } from "~/src/utils/helpers";
 
 const PRODUCTION_PAGE_CONFIG = {

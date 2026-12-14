@@ -2,6 +2,7 @@ import type {
   MaterialAssigmentType,
   MaterialContentNode,
 } from "~/generated/client";
+import { isFolderNode } from "~/src/utils/materials/node";
 /**
  * Table of contents item.
  */
@@ -17,14 +18,6 @@ export interface TocItem {
 export type TocChildGroup =
   | { type: "pages"; items: TocItem[] }
   | { type: "folder"; item: TocItem };
-
-/**
- * Whether the node is a folder.
- * @param node - Material content node
- */
-export function isFolderNode(node: MaterialContentNode) {
-  return node.type === "folder" || (node.children?.length ?? 0) > 0;
-}
 
 /**
  * Build a TOC tree from material content nodes.
