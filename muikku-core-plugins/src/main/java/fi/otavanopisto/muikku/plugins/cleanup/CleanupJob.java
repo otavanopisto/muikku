@@ -12,8 +12,7 @@ import javax.enterprise.inject.Any;
 import javax.enterprise.inject.Instance;
 import javax.inject.Inject;
 
-import org.apache.commons.lang3.StringUtils;
-
+import fi.otavanopisto.muikku.StringUtils;
 import fi.otavanopisto.muikku.controller.SystemSettingsController;
 import fi.otavanopisto.muikku.dao.users.UserEntityDAO;
 import fi.otavanopisto.muikku.model.users.UserEntity;
@@ -65,6 +64,7 @@ public abstract class CleanupJob {
     if (userEntities.isEmpty()) {
       log(Level.INFO, "End of users reached, restarting from beginning");
       systemSettingsController.setSetting(getUserEntityIdSystemSettingKey(), "0");
+      return null;
     }
     
     // Sort, just in case
@@ -98,7 +98,6 @@ public abstract class CleanupJob {
       // Archived students (removed from Pyramus) are always fair game
       
       if (userEntity.getArchived()) {
-        log(Level.INFO, String.format("Student %d selected for cleanup, is archived", userEntity.getId()));
         systemSettingsController.setSetting(getUserEntityIdSystemSettingKey(), userEntity.getId().toString());
         return userEntity.getId();
       }
@@ -127,11 +126,9 @@ public abstract class CleanupJob {
     
     if (nextUserId == null) {
       Long lastUserId = userEntities.get(userEntities.size() - 1).getId();
-      log(Level.INFO, String.format("No applicable students in this batch. Next batch starts from %d", lastUserId));
       systemSettingsController.setSetting(getUserEntityIdSystemSettingKey(), lastUserId.toString());
     }
     else {
-      log(Level.INFO, String.format("Student %d selected for cleanup, studies ended %s", nextUserId, studyEndDate.toString()));
       systemSettingsController.setSetting(getUserEntityIdSystemSettingKey(), nextUserId.toString());
     }
     

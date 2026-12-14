@@ -11,8 +11,7 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 
-import org.apache.commons.lang3.StringUtils;
-
+import fi.otavanopisto.muikku.StringUtils;
 import fi.otavanopisto.muikku.controller.SystemSettingsController;
 import fi.otavanopisto.muikku.plugins.evaluation.EvaluationDeleteController;
 import fi.otavanopisto.muikku.plugins.evaluation.dao.WorkspaceNodeEvaluationDAO;
@@ -65,7 +64,6 @@ public class CleanupEvaluationsJob extends CleanupJob {
       // Collect evaluation ids of the student. Snapshot of all needed because if the student returns
       // while cleanup is in progress, as unlikely as it is, the new entries remain intact. 
       evaluationIds = workspaceNodeEvaluationDAO.listIdsByUserEntityId(userEntityId); 
-      logger.info(String.format("Student %d has %d evaluations", userEntityId, evaluationIds.size()));
       if (evaluationIds.size() == 0) {
         // Student has no evaluations to clean, next cycle will proceed to someone else
         return;

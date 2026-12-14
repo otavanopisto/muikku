@@ -11,8 +11,7 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 
-import org.apache.commons.lang3.StringUtils;
-
+import fi.otavanopisto.muikku.StringUtils;
 import fi.otavanopisto.muikku.controller.SystemSettingsController;
 import fi.otavanopisto.muikku.plugins.workspace.MaterialDeleteController;
 import fi.otavanopisto.muikku.plugins.workspace.dao.WorkspaceMaterialFieldAnswerDAO;
@@ -70,7 +69,6 @@ public class CleanupAnswersJob extends CleanupJob {
       // Collect reply ids of the student. Snapshot of all needed because if the student returns
       // while cleanup is in progress, as unlikely as it is, the new entries remain intact. 
       replyIds = workspaceMaterialReplyDAO.listIdsByUserEntityId(userEntityId);
-      logger.info(String.format("Student %d has %d replies", userEntityId, replyIds.size()));
       if (replyIds.size() == 0) {
         // Student has no replies to clean, next cycle will proceed to someone else
         return;

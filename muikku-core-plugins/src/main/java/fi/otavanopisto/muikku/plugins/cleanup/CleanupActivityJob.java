@@ -11,8 +11,7 @@ import javax.ejb.TransactionAttribute;
 import javax.ejb.TransactionAttributeType;
 import javax.inject.Inject;
 
-import org.apache.commons.lang3.StringUtils;
-
+import fi.otavanopisto.muikku.StringUtils;
 import fi.otavanopisto.muikku.controller.SystemSettingsController;
 import fi.otavanopisto.muikku.plugins.activitylog.dao.ActivityLogDAO;
 import fi.otavanopisto.muikku.plugins.activitylog.model.ActivityLog;
@@ -61,7 +60,6 @@ public class CleanupActivityJob extends CleanupJob {
       // Collect activity ids of the student. Snapshot of all needed because if the student returns
       // while cleanup is in progress, as unlikely as it is, the new entries remain intact. 
       activityIds = activityLogDAO.listIdsByUserEntityId(userEntityId);
-      logger.info(String.format("Student %d has %d activities", userEntityId, activityIds.size()));
       if (activityIds.size() == 0) {
         // Student has no activities to clean, next cycle will proceed to someone else
         return;
