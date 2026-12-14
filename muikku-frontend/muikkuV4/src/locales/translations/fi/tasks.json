@@ -21,6 +21,7 @@
   },
   "labels": {
     "beginDate": "Alkuaika",
+    "created": "Luotu: {{date}}",
     "description": "Kuvaus",
     "edit": "Muokkaa opintotehtävää",
     "empty": "Ei opintotehtäviä",

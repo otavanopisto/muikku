@@ -19,6 +19,7 @@
     "goToWorkspace": "Siirry kurssille",
     "hideStudyDetails": "Piilota opintotiedot",
     "lastWorkspaces": "Viimeisimmät kurssit",
+    "progressCount": "{{done}}/{{total}}",
     "showStudyDetails": "Näytä opintotiedot",
     "signUpPrompt": "Ilmoittaudu kurssille",
     "studyDetails": "Opintotiedot",

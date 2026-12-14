@@ -27,6 +27,9 @@ const PRIORITIES = [
   "HIGH",
 ] as const satisfies readonly NotePriorityType[];
 
+/**
+ * Task form props
+ */
 interface TaskFormProps {
   task?: Note | null;
   onClose: () => void;
@@ -166,6 +169,7 @@ export function TaskForm({ task, onClose, onFormSubmit }: TaskFormProps) {
         {(field) => (
           <DateInput
             label={t("labels.endDate")}
+            clearable
             locale={i18n.language}
             valueFormat="DD.MM.YYYY"
             value={field.state.value}

@@ -1,4 +1,4 @@
-import { Text, Button, Stack, Alert } from "@mantine/core";
+import { Text, Button, Stack, Alert, Box } from "@mantine/core";
 
 import { useAtomValue, useSetAtom } from "jotai";
 import { Empty } from "~/src/components/Empty/empty";
@@ -42,6 +42,10 @@ export default function Tasks() {
   const [newTaskOpened, setNewTaskOpened] = useState<boolean>(false);
   const { t } = useTranslation("tasks");
 
+  /**
+   * H
+   * @param request
+   */
   const handleCreateTask = (request: CreateNoteRequest) => {
     void createTask(request);
     setNewTaskOpened(false);
@@ -81,7 +85,7 @@ export default function Tasks() {
 
   const generateTaskDates = (task: Note) => (
     <Group>
-      <Text>{localize.date(task.created, "DD.MM.YYYY")}</Text>
+      <Text>{localize.date(task.startDate, "DD.MM.YYYY")}</Text>
       {task.dueDate && (
         <>
           <IconArrowNarrowRight color="gray" />
@@ -176,7 +180,14 @@ export default function Tasks() {
             key={task.id ?? index}
             badges={getTaskStates(task)}
           >
-            <Text>{htmlToPlainText(task.description ?? "")}</Text>
+            <Box component="article">
+              <Text>{htmlToPlainText(task.description ?? "")}</Text>
+              <Text>
+                {t("labels.created", {
+                  date: localize.date(task.created, "DD.MM.YYYY"),
+                })}
+              </Text>
+            </Box>
 
             <Group>
               <Button onClick={() => handleUpdateTaskStatus(task)}>
