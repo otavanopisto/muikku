@@ -1,13 +1,8 @@
 import { Box, Text } from "@mantine/core";
-import { useAtomValue, useSetAtom } from "jotai";
-import { useEffect, useMemo } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router";
+import { useAtomValue } from "jotai";
+import { useOutletContext } from "react-router";
 import { workspaceInfoAtom } from "src/atoms/workspace";
-import {
-  workspaceMaterialContentNodesAsyncStateAtom,
-  workspaceMaterialContentNodesAtom,
-  workspaceMaterialContentNodesEnabledAtom,
-} from "src/atoms/workspaceContent";
+import { workspaceMaterialContentNodesAtom } from "src/atoms/workspaceContent";
 import {
   ContentProductionHeaderEnd,
   ContentProductionHeaderStart,
@@ -17,49 +12,35 @@ import {
   contentProductionHref,
 } from "src/layouts/ContentProductionLayout/kinds";
 import { WorkspaceContentLayout } from "src/layouts";
-import { resolveMaterialLocation } from "~/src/utils/materials/location";
 import { ProductionMaterialsToc } from "./Toc";
 import { SectionGrid } from "./SectionGrid";
+import { useMaterialSection } from "~/src/utils/materials/useMaterialSection";
+
+/**
+ * Editor URL for a material path. Component specific helper function.
+ * @param workspaceUrlName - Workspace urlName
+ * @param path - Material path
+ */
+function contentProductionMaterialsHref(
+  workspaceUrlName: string,
+  path: string
+) {
+  return contentProductionHref(workspaceUrlName, "materials", path);
+}
 
 /**
  * Content-production materials kind. Editor/preview come in a later slice;
  * this reuses the existing read tree so routing and chrome can be verified.
  */
 export function ContentProductionMaterials() {
-  const { workspaceUrlName, "*": splat = "" } = useParams();
-  const navigate = useNavigate();
+  const nodes = useAtomValue(workspaceMaterialContentNodesAtom);
   const { onClose } = useOutletContext<{ onClose: () => void }>();
   const workspaceInfo = useAtomValue(workspaceInfoAtom);
-  const setMaterialsEnabled = useSetAtom(
-    workspaceMaterialContentNodesEnabledAtom
-  );
-  const nodes = useAtomValue(workspaceMaterialContentNodesAtom);
-  const asyncState = useAtomValue(workspaceMaterialContentNodesAsyncStateAtom);
-
-  const location = useMemo(
-    () => resolveMaterialLocation(nodes, splat),
-    [nodes, splat]
-  );
-
-  useEffect(() => {
-    setMaterialsEnabled(true);
-  }, [setMaterialsEnabled]);
-
-  useEffect(() => {
-    if (asyncState !== "ready") return;
-    if (splat !== "") return;
-    if (!workspaceUrlName || !location.defaultPath) return;
-    void navigate(
-      contentProductionHref(
-        workspaceUrlName,
-        "materials",
-        location.defaultPath
-      ),
-      { replace: true }
-    );
-  }, [asyncState, splat, workspaceUrlName, location.defaultPath, navigate]);
-
-  const treePending = asyncState === "idle" || asyncState === "loading";
+  const { workspaceUrlName, asyncState, location, treePending, phase } =
+    useMaterialSection({
+      nodes,
+      href: contentProductionMaterialsHref,
+    });
 
   const toc = treePending ? (
     <Text size="sm" c="dimmed">
@@ -79,7 +60,7 @@ export function ContentProductionMaterials() {
 
   let main: React.ReactNode;
 
-  if (treePending || (location.status === "empty" && location.defaultPath)) {
+  if (phase === "loading") {
     main = (
       <Box p="md">
         <Text size="sm" c="dimmed">
@@ -87,7 +68,7 @@ export function ContentProductionMaterials() {
         </Text>
       </Box>
     );
-  } else if (asyncState === "error") {
+  } else if (phase === "error") {
     main = (
       <Box p="md">
         <Text size="sm" c="red">
@@ -95,7 +76,7 @@ export function ContentProductionMaterials() {
         </Text>
       </Box>
     );
-  } else if (location.status === "empty") {
+  } else if (phase === "empty") {
     main = (
       <Box p="md">
         <Text size="sm" c="dimmed">
@@ -103,7 +84,7 @@ export function ContentProductionMaterials() {
         </Text>
       </Box>
     );
-  } else if (location.status === "not-found") {
+  } else if (phase === "not-found") {
     main = (
       <Box p="md">
         <Text size="sm" c="red">
@@ -138,7 +119,6 @@ export function ContentProductionMaterials() {
       headerStart={<ContentProductionHeaderStart />}
       headerEnd={<ContentProductionHeaderEnd />}
       toc={toc}
-      asideTitle="Esikatselu"
     >
       {main}
     </WorkspaceContentLayout>

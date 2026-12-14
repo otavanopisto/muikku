@@ -1,56 +1,24 @@
 import { Box, Text, Textarea } from "@mantine/core";
-import { useEffect, useMemo } from "react";
-import { useNavigate, useOutletContext, useParams } from "react-router";
-import { useAtomValue, useSetAtom } from "jotai";
+import { useOutletContext } from "react-router";
+import { useAtomValue } from "jotai";
 import { workspaceInfoAtom } from "src/atoms/workspace";
 import { WorkspaceContentLayout } from "src/layouts";
-import {
-  workspaceMaterialContentNodesAsyncStateAtom,
-  workspaceMaterialContentNodesEnabledAtom,
-  workspaceVisibleMaterialContentNodesAtom,
-} from "src/atoms/workspaceContent";
+import { workspaceVisibleMaterialContentNodesAtom } from "src/atoms/workspaceContent";
 import { Toc } from "./Toc";
-import {
-  resolveMaterialLocation,
-  workspaceMaterialsHref,
-} from "~/src/utils/materials/location";
+import { workspaceMaterialsHref } from "~/src/utils/materials/location";
 import { SectionView } from "./SectionView";
 import { MaterialsHeaderStart, MaterialsHeaderEnd } from "./MaterialsHeader";
+import { useMaterialSection } from "~/src/utils/materials/useMaterialSection";
 
 /**
  * WorkspaceMaterials - Materials dialog content.
  */
 export function WorkspaceMaterials() {
-  const { workspaceUrlName, "*": splat = "" } = useParams();
-  const navigate = useNavigate();
+  const nodes = useAtomValue(workspaceVisibleMaterialContentNodesAtom);
   const { onClose } = useOutletContext<{ onClose: () => void }>();
   const workspaceInfo = useAtomValue(workspaceInfoAtom);
-  const setMaterialsEnabled = useSetAtom(
-    workspaceMaterialContentNodesEnabledAtom
-  );
-  const nodes = useAtomValue(workspaceVisibleMaterialContentNodesAtom);
-  const asyncState = useAtomValue(workspaceMaterialContentNodesAsyncStateAtom);
-
-  const location = useMemo(
-    () => resolveMaterialLocation(nodes, splat),
-    [nodes, splat]
-  );
-
-  useEffect(() => {
-    setMaterialsEnabled(true);
-  }, [setMaterialsEnabled]);
-
-  useEffect(() => {
-    if (asyncState !== "ready") return;
-    if (splat !== "") return;
-    if (!workspaceUrlName || !location.defaultPath) return;
-    void navigate(
-      workspaceMaterialsHref(workspaceUrlName, location.defaultPath),
-      { replace: true }
-    );
-  }, [asyncState, splat, workspaceUrlName, location.defaultPath, navigate]);
-
-  const treePending = asyncState === "idle" || asyncState === "loading";
+  const { workspaceUrlName, asyncState, location, treePending, phase } =
+    useMaterialSection({ nodes, href: workspaceMaterialsHref });
 
   const toc = treePending ? (
     <Text size="sm" c="dimmed">
@@ -66,25 +34,25 @@ export function WorkspaceMaterials() {
 
   let main: React.ReactNode;
 
-  if (treePending || (location.status === "empty" && location.defaultPath)) {
+  if (phase === "loading") {
     main = (
       <Text size="sm" c="dimmed">
         Ladataan...
       </Text>
     );
-  } else if (asyncState === "error") {
+  } else if (phase === "error") {
     main = (
       <Text size="sm" c="red">
         Materiaalien lataus epäonnistui.
       </Text>
     );
-  } else if (location.status === "empty") {
+  } else if (phase === "empty") {
     main = (
       <Text size="sm" c="dimmed">
         Ei näytettäviä materiaaleja.
       </Text>
     );
-  } else if (location.status === "not-found") {
+  } else if (phase === "not-found") {
     main = (
       <Text size="sm" c="red">
         Sivua ei löytynyt.
