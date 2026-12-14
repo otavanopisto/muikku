@@ -9,6 +9,7 @@ import {
   CONTENT_PRODUCTION_KIND_LABEL,
   contentProductionHref,
   contentProductionReadHref,
+  isContentProductionKind,
   type ContentProductionKind,
 } from "./kinds";
 
@@ -119,24 +120,11 @@ function KindSelect() {
       allowDeselect={false}
       w={{ base: "100%", sm: 220 }}
       onChange={(value) => {
-        if (!workspaceUrlName || !isKind(value)) return;
+        if (!workspaceUrlName || !isContentProductionKind(value)) return;
         void navigate(contentProductionHref(workspaceUrlName, value), {
           replace: true,
         });
       }}
     />
-  );
-}
-
-/**
- * Narrow select value to a kind.
- * @param value - Select value
- */
-function isKind(value: string | null): value is ContentProductionKind {
-  return (
-    value === "materials" ||
-    value === "exams" ||
-    value === "description" ||
-    value === "help"
   );
 }

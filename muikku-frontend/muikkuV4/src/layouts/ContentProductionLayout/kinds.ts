@@ -42,14 +42,9 @@ export function normalizeContentPath(path: string | undefined): string {
  * @param value - Route segment
  */
 export function isContentProductionKind(
-  value: string | undefined
+  value: string | null | undefined
 ): value is ContentProductionKind {
-  return (
-    value === "materials" ||
-    value === "exams" ||
-    value === "description" ||
-    value === "help"
-  );
+  return CONTENT_PRODUCTION_KINDS.some((kind) => kind === value);
 }
 
 /**
