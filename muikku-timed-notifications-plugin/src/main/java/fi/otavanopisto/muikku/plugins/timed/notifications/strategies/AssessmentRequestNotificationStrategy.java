@@ -95,7 +95,6 @@ public class AssessmentRequestNotificationStrategy extends AbstractTimedNotifica
     
     Date since = Date.from(OffsetDateTime.now().minusDays(NOTIFICATION_THRESHOLD_DAYS).toInstant());
     SearchResult searchResult = assesmentRequestNotificationController.searchActiveStudents(getActiveOrganizations(), groups, FIRST_RESULT + offset, MAX_RESULTS, studentIdentifiersAlreadyNotified, since);
-    logger.log(Level.INFO, String.format("%s processing %d/%d", getClass().getSimpleName(), offset, searchResult.getTotalHitCount()));
 
     if ((offset + MAX_RESULTS) > searchResult.getTotalHitCount()) {
       offset = 0;
@@ -150,7 +149,7 @@ public class AssessmentRequestNotificationStrategy extends AbstractTimedNotifica
     Collection<Long> groups = new ArrayList<>();
     String[] groupSplit = groupsString.split(",");
     for (String group : groupSplit) {
-      if (NumberUtils.isNumber(group)) {
+      if (NumberUtils.isCreatable(group)) {
         groups.add(NumberUtils.createLong(group));
       }
     }
@@ -189,7 +188,6 @@ public class AssessmentRequestNotificationStrategy extends AbstractTimedNotifica
 
       OffsetDateTime thresholdDateTime = OffsetDateTime.now().minusDays(NOTIFICATION_THRESHOLD_DAYS);
       if (fromDateToOffsetDateTime(studyStartDate).isAfter(thresholdDateTime)) {
-        logger.severe(String.format("Skipping student id %s that just started studies", studentId));
         continue;
       }
 

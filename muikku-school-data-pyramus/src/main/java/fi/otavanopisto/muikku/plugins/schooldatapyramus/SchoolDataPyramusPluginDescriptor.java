@@ -15,9 +15,6 @@ public class SchoolDataPyramusPluginDescriptor implements PluginDescriptor {
   @Inject
   private SchoolDataController schoolDataController;
 
-  @Inject
-  private SystemOauthController systemOauthController;
-  
   @Override
   public void init() {
     /**
@@ -28,8 +25,6 @@ public class SchoolDataPyramusPluginDescriptor implements PluginDescriptor {
     if (schoolDataSource == null) {
       schoolDataController.createSchoolDataSource(SCHOOL_DATA_SOURCE);
     }
-    
-    systemOauthController.deleteSystemAccessTokens();
   }
   
   @Override

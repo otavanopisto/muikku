@@ -209,17 +209,22 @@ public class SmowlRESTService extends AbstractRESTService {
     }
     
     Client client = ClientBuilder.newClient();
-    
-    Response smowlResponse = client.target(smowlUrl)
-        .request(MediaType.APPLICATION_JSON_TYPE)
-        .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
-        .post(Entity.entity(entityBody, MediaType.APPLICATION_FORM_URLENCODED_TYPE));
-    
-    if (smowlResponse.hasEntity()) {
-      return Response.status(smowlResponse.getStatus()).entity(smowlResponse.getEntity()).build();
+    try {
+      try (Response smowlResponse = client.target(smowlUrl)
+          .request(MediaType.APPLICATION_JSON_TYPE)
+          .header(HttpHeaders.AUTHORIZATION, "Basic " + authString)
+          .post(Entity.entity(entityBody, MediaType.APPLICATION_FORM_URLENCODED_TYPE))) {
+
+        if (smowlResponse.hasEntity()) {
+          return Response.status(smowlResponse.getStatus()).entity(smowlResponse.readEntity(byte[].class)).type(smowlResponse.getMediaType()).build();
+        }
+        else {
+          return Response.status(smowlResponse.getStatus()).build();
+        }
+      }
     }
-    else {
-      return Response.status(smowlResponse.getStatus()).build();
+    finally {
+      client.close();
     }
   }
 }

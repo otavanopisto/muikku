@@ -1,5 +1,7 @@
 package fi.otavanopisto.muikku.schooldata;
 
+import java.util.Objects;
+
 import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 
@@ -14,8 +16,8 @@ public class SchoolDataIdentifier {
   @Override
   public boolean equals(Object o) {
     return o instanceof SchoolDataIdentifier &&
-        StringUtils.equals(identifier, ((SchoolDataIdentifier) o).identifier) &&
-        StringUtils.equals(dataSource, ((SchoolDataIdentifier) o).dataSource);
+        Objects.equals(identifier, ((SchoolDataIdentifier) o).identifier) &&
+        Objects.equals(dataSource, ((SchoolDataIdentifier) o).dataSource);
   }
   
   @Override
