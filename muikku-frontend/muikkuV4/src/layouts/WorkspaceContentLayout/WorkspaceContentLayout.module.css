@@ -1,7 +1,6 @@
 .shell {
   --z-rail: 2;
   --z-reopen: 10;
-  --z-scrim: 19;
   --z-drawer: 20;
   --z-toggle: 21;
   --panel-duration: 200ms;
@@ -61,12 +60,21 @@
   pointer-events: none;
   transition:
     transform var(--panel-duration) ease,
-    width var(--panel-duration) ease;
+    width var(--panel-duration) ease,
+    box-shadow var(--panel-duration) ease;
 }
 
 .panel[data-visible],
 .panel[data-side="toc"] {
   pointer-events: auto;
+}
+
+.panel[data-side="toc"][data-peek],
+.panel[data-mode="overlay"][data-side="toc"][data-expanded] {
+  box-shadow: 8px 0 24px rgb(0 0 0 / 0.16);
+}
+.panel[data-mode="overlay"][data-side="aside"][data-visible] {
+  box-shadow: -8px 0 24px rgb(0 0 0 / 0.16);
 }
 
 .panel[data-mode="overlay"],
@@ -107,24 +115,6 @@
   min-width: var(--toc-width);
 }
 
-.scrim {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-scrim);
-  background: rgb(0 0 0 / 0.35);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--panel-duration) ease;
-}
-
-.scrim[data-visible] {
-  opacity: 1;
-}
-
-.scrim[data-visible]:not([data-passive]) {
-  pointer-events: auto;
-}
-
 .panelToggle,
 .reopenToggle {
   position: absolute;
@@ -147,13 +137,6 @@
 
 .reopenToggle {
   z-index: var(--z-reopen);
-}
-
-.reopenToggle[data-side="toc"] {
-  inset-inline-start: var(--mantine-spacing-xs);
-}
-
-.reopenToggle[data-side="aside"] {
   inset-inline-end: var(--mantine-spacing-xs);
 }
 
@@ -179,8 +162,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .panel,
-  .mainContent,
-  .scrim {
+  .mainContent {
     transition: none;
   }
 }

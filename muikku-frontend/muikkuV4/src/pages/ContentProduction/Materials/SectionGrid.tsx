@@ -28,7 +28,7 @@ import { contentProductionHref } from "~/src/layouts/ContentProductionLayout/kin
 import { readMaterialPageClipboard } from "~/src/utils/helpers";
 import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { useElementSize, useMediaQuery } from "@mantine/hooks";
-import { scrollToElementWhenSettled } from "../../WorkspaceMaterials/scrollElement";
+import { scrollToElementWhenSettled } from "~/src/utils/materials/scrollElement";
 import { useWorkspaceCover } from "~/src/hooks/useWorkspaceCover";
 
 const STACK_DURATION = 0.4;

@@ -10,7 +10,6 @@ export interface WorkspaceContentLayoutContextValue {
   tocOpened: boolean;
   asideOpened: boolean;
   hasAside: boolean;
-  openToc: () => void;
   closeToc: () => void;
   toggleToc: () => void;
   openAside: () => void;

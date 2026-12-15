@@ -4,7 +4,7 @@ import type { MaterialContentNode } from "~/generated/client";
 import { MaterialLoader } from "src/RichContentLoader/";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
 import classes from "./SectionView.module.css";
-import { scrollToElementWhenSettled } from "./scrollElement";
+import { scrollToElementWhenSettled } from "~/src/utils/materials/scrollElement";
 import { useAtomValue } from "jotai";
 import {
   workspaceCompositeRepliesAsyncStateAtom,

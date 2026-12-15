@@ -29,8 +29,8 @@ function contentProductionMaterialsHref(
 }
 
 /**
- * Content-production materials kind. Editor/preview come in a later slice;
- * this reuses the existing read tree so routing and chrome can be verified.
+ * Content-production materials kind.
+ * Renders the section editor and its preview for the current material path.
  */
 export function ContentProductionMaterials() {
   const nodes = useAtomValue(workspaceMaterialContentNodesAtom);
