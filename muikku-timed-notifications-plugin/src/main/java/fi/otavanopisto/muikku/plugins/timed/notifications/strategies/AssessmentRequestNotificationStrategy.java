@@ -149,7 +149,7 @@ public class AssessmentRequestNotificationStrategy extends AbstractTimedNotifica
     Collection<Long> groups = new ArrayList<>();
     String[] groupSplit = groupsString.split(",");
     for (String group : groupSplit) {
-      if (NumberUtils.isNumber(group)) {
+      if (NumberUtils.isCreatable(group)) {
         groups.add(NumberUtils.createLong(group));
       }
     }

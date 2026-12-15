@@ -2,16 +2,12 @@ package fi.otavanopisto.muikku.plugins.schooldatapyramus.rest;
 
 import java.security.KeyManagementException;
 import java.security.NoSuchAlgorithmException;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.annotation.PostConstruct;
 import javax.annotation.PreDestroy;
-import javax.ejb.Lock;
-import javax.ejb.LockType;
-import javax.ejb.Singleton;
 import javax.enterprise.context.ApplicationScoped;
 import javax.inject.Inject;
 import javax.net.ssl.HostnameVerifier;
@@ -23,68 +19,52 @@ import javax.ws.rs.client.Client;
 import javax.ws.rs.client.ClientBuilder;
 import javax.ws.rs.ext.ContextResolver;
 
+import org.jboss.resteasy.client.jaxrs.ResteasyClientBuilder;
 import org.jboss.resteasy.client.jaxrs.cache.BrowserCacheFeature;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 @ApplicationScoped
-@Singleton
-@Lock(LockType.WRITE)
-public class ClientPool {
-
+public class ClientProvider {
+  
   @Inject
   private Logger logger;
   
   @PostConstruct
   public void init() {
-    pooledClients = new ArrayList<>();
-  }
-
-  @PreDestroy
-  public void deinit() {
-    for (Client pooledClient : pooledClients) {
-      pooledClient.close();
-    }
-  }
-
-  @Lock(LockType.WRITE)
-  public Client obtainClient() {
-    if (pooledClients.isEmpty()) {
-      return buildClient();
-    }
-    
-    return pooledClients.remove(pooledClients.size() - 1);
-  }
-
-  @Lock(LockType.WRITE)
-  public void releaseClient(Client client) {
-    pooledClients.add(client);
-  }
-  
-  private Client buildClient() {
-    ClientBuilder clientBuilder = ClientBuilder.newBuilder();
-    
+    ResteasyClientBuilder builder = (ResteasyClientBuilder) ClientBuilder.newBuilder();
     // Trust all only on development environment
     if ("development".equals(System.getProperties().getProperty("system.environment"))) {
-      clientBuilder = trustSelfSignedCerts(clientBuilder);
+      builder = trustSelfSignedCerts(builder);
     }
-    ClientBuilder builder = clientBuilder
+    client = builder
+        .connectionPoolSize(50)                           // Max total connections across all hosts
+        .maxPooledPerRoute(50)                            // Max concurrent connections to your single target host
+        .connectionTTL(5, TimeUnit.MINUTES)               // Max lifetime of a connection before forced recycle
         .register(new JacksonConfigurator())
-        .register(new BrowserCacheFeature());
-    
-    return builder.build();
+        .register(new BrowserCacheFeature())
+        .build();
+  }
+
+  public Client getClient() {
+    return client;
   }
   
-  private ClientBuilder trustSelfSignedCerts(ClientBuilder clientBuilder) {
+  @PreDestroy
+  public void destroy() {
+    if (client != null) {
+      client.close();
+    }
+  }  
+  
+  private ResteasyClientBuilder trustSelfSignedCerts(ResteasyClientBuilder builder) {
     TrustManager[] trustAllCerts = new TrustManager[] { new X509TrustManager() {
       public java.security.cert.X509Certificate[] getAcceptedIssuers() {
         return null;
       }
-
       public void checkClientTrusted(java.security.cert.X509Certificate[] certs, String authType) {
       }
-
       public void checkServerTrusted(java.security.cert.X509Certificate[] certs, String authType) {
       }
     } };
@@ -104,19 +84,17 @@ public class ClientPool {
       }
     };
     
-    return clientBuilder.sslContext(sslContext).hostnameVerifier(fakeHostnameVerifier);
+    return builder.sslContext(sslContext).hostnameVerifier(fakeHostnameVerifier);
   }
 
-  private List<Client> pooledClients;
-
-  private class JacksonConfigurator implements ContextResolver<ObjectMapper> {
-
+  private static class JacksonConfigurator implements ContextResolver<ObjectMapper> {
+    private final ObjectMapper mapper = new ObjectMapper().registerModule(new JavaTimeModule());
     @Override
     public ObjectMapper getContext(Class<?> type) {
-      ObjectMapper objectMapper = new ObjectMapper();
-      objectMapper.registerModule(new JavaTimeModule());
-      
-      return objectMapper;
+      return mapper;
     }
   }
+
+  private Client client;
+
 }

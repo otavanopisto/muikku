@@ -31,7 +31,7 @@ class UserPyramusClient implements PyramusClient, Serializable {
   private Logger logger;
   
   @Inject
-  private ClientPool clientPool;
+  private ClientProvider clientProvider;
 
   @Inject
   private UserEntityCache entityCache;
@@ -45,120 +45,75 @@ class UserPyramusClient implements PyramusClient, Serializable {
 
   @Override
   public <T> T post(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.post(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.post(client, getAccessToken(client), path, entity, type);
   }
 
   @Override
   public <T> T post(String path, T entity) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.post(client, getAccessToken(client), path, entity);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.post(client, getAccessToken(client), path, entity);
   }
 
   @Override
   public <T> T put(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.put(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.put(client, getAccessToken(client), path, entity, type);
   }
 
   @Override
   public <T> T put(String path, T entity) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.put(client, getAccessToken(client), path, entity);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.put(client, getAccessToken(client), path, entity);
   }
 
   @Override
   public <T> T get(String path, Class<T> type) {
-    Client client = obtainClient();
-    try {
-      CachedEntity<T> cachedEntity = entityCache.get(path, type);
-      if (cachedEntity != null) {
-        return cachedEntity.getData();
-      }
-
-      restClient.setLocale(sessionController.getLocale());
-      T result = restClient.get(client, getAccessToken(client), path, type);
-      if (result != null) {
-        entityCache.put(path, result);
-      }
-
-      return result;
+    CachedEntity<T> cachedEntity = entityCache.get(path, type);
+    if (cachedEntity != null) {
+      return cachedEntity.getData();
     }
-    finally {
-      releaseClient(client);
+
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    T result = restClient.get(client, getAccessToken(client), path, type);
+    if (result != null) {
+      entityCache.put(path, result);
     }
+
+    return result;
   }
 
   @Override
   public void delete(String path) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      restClient.delete(client, getAccessToken(client), path);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    restClient.delete(client, getAccessToken(client), path);
   }
 
   @Override
   public <T> BridgeResponse<T> responseGet(String path, Class<T> type) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.responseGet(client, getAccessToken(client), path, type);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.responseGet(client, getAccessToken(client), path, type);
   }
 
   @Override
   public <T> BridgeResponse<T> responsePut(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.responsePut(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.responsePut(client, getAccessToken(client), path, entity, type);
   }
 
   @Override
   public <T> BridgeResponse<T> responsePost(String path, Entity<?> entity, Class<T> type) {
-    Client client = obtainClient();
-    try {
-      restClient.setLocale(sessionController.getLocale());
-      return restClient.responsePost(client, getAccessToken(client), path, entity, type);
-    }
-    finally {
-      releaseClient(client);
-    }
+    Client client = clientProvider.getClient();
+    restClient.setLocale(sessionController.getLocale());
+    return restClient.responsePost(client, getAccessToken(client), path, entity, type);
   }
 
   private String getAccessToken(Client client) {
@@ -198,14 +153,6 @@ class UserPyramusClient implements PyramusClient, Serializable {
       }
     }
     return accessToken.getToken();
-  }
-
-  private Client obtainClient() {
-    return clientPool.obtainClient();
-  }
-
-  private void releaseClient(Client client) {
-    clientPool.releaseClient(client);
   }
 
 }
