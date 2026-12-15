@@ -16,11 +16,12 @@ import {
   type ProductionTocChildGroup,
   type ProductionTocItem,
 } from "./tocItems";
+import { useCallback, useMemo } from "react";
 
 /**
  * Props for the content-production materials TOC.
  */
-interface ProductionTocProps {
+interface TocProps {
   nodes: MaterialContentNode[];
 }
 
@@ -32,24 +33,30 @@ function useProductionTocNavigate() {
   const { workspaceUrlName } = useParams();
   const { closeToc } = useWorkspaceContentLayout();
 
-  return (path: string) => {
-    if (!workspaceUrlName || !path) return;
-    void navigate(contentProductionHref(workspaceUrlName, "materials", path), {
-      replace: true,
-    });
-    closeToc();
-  };
+  return useCallback(
+    (path: string) => {
+      if (!workspaceUrlName || !path) return;
+      void navigate(
+        contentProductionHref(workspaceUrlName, "materials", path),
+        { replace: true }
+      );
+      closeToc();
+    },
+    [navigate, workspaceUrlName, closeToc]
+  );
 }
 
 /**
  * Authoring table of contents. Hidden pages stay visible; locks replace student ticks.
  * Must render inside WorkspaceContentLayout.
+ * @param props - The props for the content-production materials TOC.
  */
-export function ProductionMaterialsToc(props: ProductionTocProps) {
+export function Toc(props: TocProps) {
   const { nodes } = props;
   const { "*": splat = "" } = useParams();
   const activePath = normalizeContentPath(splat);
-  const items = buildProductionTocItems(nodes);
+  const items = useMemo(() => buildProductionTocItems(nodes), [nodes]);
+  const go = useProductionTocNavigate();
 
   if (items.length === 0) {
     return (
@@ -63,18 +70,26 @@ export function ProductionMaterialsToc(props: ProductionTocProps) {
     <TocGroupList
       groups={groupProductionTocChildren(items)}
       activePath={activePath}
+      go={go}
     />
   );
 }
 
 /**
- * Render grouped folders and page rails.
+ * Props for a list of grouped TOC children.
  */
-function TocGroupList(props: {
+interface TocGroupListProps {
   groups: ProductionTocChildGroup[];
   activePath: string;
-}) {
-  const { groups, activePath } = props;
+  go: (path: string) => void;
+}
+
+/**
+ * Render grouped folders and page rails.
+ * @param props - The props for the list of grouped TOC children.
+ */
+function TocGroupList(props: TocGroupListProps) {
+  const { groups, activePath, go } = props;
 
   return (
     <>
@@ -84,12 +99,14 @@ function TocGroupList(props: {
             key={group.item.id}
             item={group.item}
             activePath={activePath}
+            go={go}
           />
         ) : (
           <TocPageRail
             key={group.items[0]?.id}
             items={group.items}
             activePath={activePath}
+            go={go}
           />
         )
       )}
@@ -98,12 +115,21 @@ function TocGroupList(props: {
 }
 
 /**
- * Collapsible folder. Title navigates; chevron only toggles.
+ * Props for a collapsible folder.
  */
-function TocFolder(props: { item: ProductionTocItem; activePath: string }) {
-  const { item, activePath } = props;
+interface TocFolderProps {
+  item: ProductionTocItem;
+  activePath: string;
+  go: (path: string) => void;
+}
+
+/**
+ * Collapsible folder. Title navigates; chevron only toggles.
+ * @param props - The props for the collapsible folder.
+ */
+function TocFolder(props: TocFolderProps) {
+  const { item, activePath, go } = props;
   const [opened, { toggle }] = useDisclosure(true);
-  const go = useProductionTocNavigate();
   const chrome = getProductionTocItemChrome(item);
   const isActive =
     activePath === item.path || activePath.startsWith(`${item.path}/`);
@@ -136,6 +162,7 @@ function TocFolder(props: { item: ProductionTocItem; activePath: string }) {
           <TocGroupList
             groups={groupProductionTocChildren(item.children)}
             activePath={activePath}
+            go={go}
           />
         </Box>
       </Collapse>
@@ -144,14 +171,20 @@ function TocFolder(props: { item: ProductionTocItem; activePath: string }) {
 }
 
 /**
- * Rail of pages. Lock bullet when hidden or view-restricted.
+ * Props for a rail of pages.
  */
-function TocPageRail(props: {
+interface TocPageRailProps {
   items: ProductionTocItem[];
   activePath: string;
-}) {
-  const { items, activePath } = props;
-  const go = useProductionTocNavigate();
+  go: (path: string) => void;
+}
+
+/**
+ * Rail of pages. Lock bullet when hidden or view-restricted.
+ * @param props - The props for the rail of pages.
+ */
+function TocPageRail(props: TocPageRailProps) {
+  const { items, activePath, go } = props;
 
   return (
     <Rail>

@@ -9,13 +9,14 @@ import { workspaceMaterialsHref } from "~/src/utils/materials/location";
 import { SectionView } from "./SectionView";
 import { MaterialsHeaderStart, MaterialsHeaderEnd } from "./MaterialsHeader";
 import { useMaterialSection } from "~/src/utils/materials/useMaterialSection";
+import type { WorkspaceOverlayContextValue } from "~/src/layouts/WorkspaceOverlayLayout";
 
 /**
  * WorkspaceMaterials - Materials dialog content.
  */
 export function WorkspaceMaterials() {
   const nodes = useAtomValue(workspaceVisibleMaterialContentNodesAtom);
-  const { onClose } = useOutletContext<{ onClose: () => void }>();
+  const { onClose } = useOutletContext<WorkspaceOverlayContextValue>();
   const workspaceInfo = useAtomValue(workspaceInfoAtom);
   const { workspaceUrlName, asyncState, location, treePending, phase } =
     useMaterialSection({ nodes, href: workspaceMaterialsHref });

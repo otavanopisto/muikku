@@ -20,6 +20,7 @@ import {
 } from "~/src/layouts/ContentProductionLayout/kinds";
 import { isFolderNode } from "~/src/utils/materials/node";
 import { writeMaterialPageClipboard } from "~/src/utils/helpers";
+import type { MaterialEditingActionContext } from "~/src/RichContentLoader/coreMaterial/types";
 
 const PRODUCTION_PAGE_CONFIG = {
   enableButtons: false,
@@ -102,7 +103,7 @@ export function PageEditor(props: PageEditorProps) {
    * @param removeAnswers - Wipe student answers if the API required it
    */
   const handleDelete = useCallback(
-    async (_ctx: unknown, removeAnswers?: boolean) => {
+    async (_ctx: MaterialEditingActionContext, removeAnswers?: boolean) => {
       const siblings = (folder?.children ?? []).filter(
         (child) => !isFolderNode(child)
       );

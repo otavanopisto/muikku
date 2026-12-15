@@ -1,6 +1,6 @@
 import { Box, Text } from "@mantine/core";
 import { useAtomValue } from "jotai";
-import { useOutletContext, useParams } from "react-router";
+import { useParams } from "react-router";
 import { workspaceInfoAtom } from "src/atoms/workspace";
 import {
   ContentProductionHeaderEnd,
@@ -18,15 +18,19 @@ import { WorkspaceContentLayout } from "src/layouts";
  */
 export function ContentProductionPlaceholder() {
   const { workspaceUrlName } = useParams();
-  const { onClose } = useOutletContext<{ onClose: () => void }>();
-  const { kind } = useContentProductionLayout();
+  const { onClose, kind } = useContentProductionLayout();
   const workspaceInfo = useAtomValue(workspaceInfoAtom);
-  const resolvedKind = kind ?? "materials";
+
+  if (kind == null) {
+    return null;
+  }
+
+  const kindLabel = CONTENT_PRODUCTION_KIND_LABEL[kind];
 
   return (
     <WorkspaceContentLayout
-      title={`${workspaceInfo?.name ?? workspaceUrlName} – ${CONTENT_PRODUCTION_KIND_LABEL[resolvedKind]}`}
-      closeLabel={CONTENT_PRODUCTION_CLOSE_LABEL[resolvedKind]}
+      title={`${workspaceInfo?.name ?? workspaceUrlName} – ${kindLabel}`}
+      closeLabel={CONTENT_PRODUCTION_CLOSE_LABEL[kind]}
       onClose={onClose}
       headerStart={<ContentProductionHeaderStart />}
       headerEnd={<ContentProductionHeaderEnd />}
@@ -38,8 +42,7 @@ export function ContentProductionPlaceholder() {
     >
       <Box p="md">
         <Text size="sm" c="dimmed">
-          {CONTENT_PRODUCTION_KIND_LABEL[resolvedKind]} – sisältö kytketään
-          myöhemmin.
+          {kindLabel} – sisältö kytketään myöhemmin.
         </Text>
       </Box>
     </WorkspaceContentLayout>

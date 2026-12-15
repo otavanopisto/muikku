@@ -39,22 +39,21 @@ export function SectionView(props: SectionViewProps) {
   const repliesReady =
     useAtomValue(workspaceCompositeRepliesAsyncStateAtom) === "ready";
 
+  const workspaceId = workspace?.id ?? null;
+  const pageMaterialId = page?.workspaceMaterialId ?? null;
+  const sectionMaterialId = section?.workspaceMaterialId ?? null;
+
   useEffect(() => {
-    if (!workspace || !repliesReady) return;
+    if (!workspaceId || !repliesReady) return;
     const id =
-      page?.workspaceMaterialId != null
-        ? `p-${page.workspaceMaterialId}`
-        : section?.workspaceMaterialId != null
-          ? `s-${section.workspaceMaterialId}`
+      pageMaterialId != null
+        ? `p-${pageMaterialId}`
+        : sectionMaterialId != null
+          ? `s-${sectionMaterialId}`
           : undefined;
     if (!id) return;
     return scrollToElementWhenSettled(() => document.getElementById(id));
-  }, [
-    page?.workspaceMaterialId,
-    section?.workspaceMaterialId,
-    workspace,
-    repliesReady,
-  ]);
+  }, [pageMaterialId, sectionMaterialId, workspaceId, repliesReady]);
 
   return (
     <Stack gap="lg">

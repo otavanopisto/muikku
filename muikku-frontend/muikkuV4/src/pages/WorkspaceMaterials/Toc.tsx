@@ -21,13 +21,7 @@ import {
   tocRepliesByMaterialIdAtom,
   type TocReplyChrome,
 } from "~/src/atoms/workspaceContent";
-
-/**
- * Props for the materials TOC.
- */
-interface TocProps {
-  nodes: MaterialContentNode[];
-}
+import { useCallback, useMemo } from "react";
 
 /**
  * Navigate to a path without stacking history inside the overlay.
@@ -36,13 +30,24 @@ function useTocNavigate() {
   const navigate = useNavigate();
   const { workspaceUrlName } = useParams();
   const { closeToc } = useWorkspaceContentLayout();
-  return (path: string) => {
-    if (!workspaceUrlName || !path) return;
-    void navigate(workspaceMaterialsHref(workspaceUrlName, path), {
-      replace: true,
-    });
-    closeToc();
-  };
+
+  return useCallback(
+    (path: string) => {
+      if (!workspaceUrlName || !path) return;
+      void navigate(workspaceMaterialsHref(workspaceUrlName, path), {
+        replace: true,
+      });
+      closeToc();
+    },
+    [navigate, workspaceUrlName, closeToc]
+  );
+}
+
+/**
+ * Props for the materials TOC.
+ */
+interface TocProps {
+  nodes: MaterialContentNode[];
 }
 
 /**
@@ -55,7 +60,8 @@ export function Toc(props: TocProps) {
   const { "*": splat = "" } = useParams();
   const repliesByWorkspaceMaterialId = useAtomValue(tocRepliesByMaterialIdAtom);
   const activePath = normalizeMaterialPath(splat);
-  const items = buildTocItems(nodes);
+  const items = useMemo(() => buildTocItems(nodes), [nodes]);
+  const go = useTocNavigate();
 
   if (items.length === 0) {
     return (
@@ -70,19 +76,26 @@ export function Toc(props: TocProps) {
       groups={groupTocChildren(items)}
       repliesByWorkspaceMaterialId={repliesByWorkspaceMaterialId}
       activePath={activePath}
+      go={go}
     />
   );
 }
 
 /**
- * Render grouped folders and page rails.
+ * Props for a list of grouped TOC children.
  */
-function TocGroupList(props: {
+interface TocGroupListProps {
   groups: TocChildGroup[];
   repliesByWorkspaceMaterialId?: Record<number, TocReplyChrome>;
   activePath: string;
-}) {
-  const { groups, repliesByWorkspaceMaterialId, activePath } = props;
+  go: (path: string) => void;
+}
+
+/**
+ * Render grouped folders and page rails.
+ */
+function TocGroupList(props: TocGroupListProps) {
+  const { groups, repliesByWorkspaceMaterialId, activePath, go } = props;
 
   return (
     <>
@@ -93,6 +106,7 @@ function TocGroupList(props: {
             item={group.item}
             repliesByWorkspaceMaterialId={repliesByWorkspaceMaterialId}
             activePath={activePath}
+            go={go}
           />
         ) : (
           <TocPageRail
@@ -100,6 +114,7 @@ function TocGroupList(props: {
             items={group.items}
             repliesByWorkspaceMaterialId={repliesByWorkspaceMaterialId}
             activePath={activePath}
+            go={go}
           />
         )
       )}
@@ -108,16 +123,21 @@ function TocGroupList(props: {
 }
 
 /**
- * Collapsible folder. Title navigates; chevron only toggles.
+ * Props for a collapsible folder.
  */
-function TocFolder(props: {
+interface TocFolderProps {
   item: TocItem;
   repliesByWorkspaceMaterialId?: Record<number, TocReplyChrome>;
   activePath: string;
-}) {
-  const { item, repliesByWorkspaceMaterialId, activePath } = props;
+  go: (path: string) => void;
+}
+
+/**
+ * Collapsible folder. Title navigates; chevron only toggles.
+ */
+function TocFolder(props: TocFolderProps) {
+  const { item, repliesByWorkspaceMaterialId, activePath, go } = props;
   const [opened, { toggle }] = useDisclosure(true);
-  const go = useTocNavigate();
   const isActive =
     activePath === item.path || activePath.startsWith(`${item.path}/`);
 
@@ -149,6 +169,7 @@ function TocFolder(props: {
             groups={groupTocChildren(item.children)}
             repliesByWorkspaceMaterialId={repliesByWorkspaceMaterialId}
             activePath={activePath}
+            go={go}
           />
         </Box>
       </Collapse>
@@ -157,15 +178,20 @@ function TocFolder(props: {
 }
 
 /**
- * Rail of pages only.
+ * Props for a rail of pages.
  */
-export function TocPageRail(props: {
+interface TocPageRailProps {
   items: TocItem[];
   repliesByWorkspaceMaterialId?: Record<number, TocReplyChrome>;
   activePath: string;
-}) {
-  const { items, repliesByWorkspaceMaterialId, activePath } = props;
-  const go = useTocNavigate();
+  go: (path: string) => void;
+}
+
+/**
+ * Rail of pages only.
+ */
+export function TocPageRail(props: TocPageRailProps) {
+  const { items, repliesByWorkspaceMaterialId, activePath, go } = props;
 
   return (
     <Rail>

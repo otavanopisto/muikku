@@ -173,7 +173,7 @@ export function SectionGrid(props: SectionGridProps) {
           inert={isMobile && front !== "editor" ? true : undefined}
         >
           <div
-            className={`${classes.header} ${classes.scrollTarget}`}
+            className={`${classes.scrollTarget}`}
             id={
               section?.workspaceMaterialId != null
                 ? `s-${section.workspaceMaterialId}`
@@ -266,15 +266,20 @@ export function SectionGrid(props: SectionGridProps) {
 }
 
 /**
- * Editor page + plus row. Fragment so both cells sit on the column subgrid.
+ * Props for one editor page and its plus row.
  */
-function EditorPageSlot(props: {
+interface EditorPageSlotProps {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
   nextSibling: MaterialContentNode | null;
   active: boolean;
-}) {
+}
+
+/**
+ * Editor page + plus row. Fragment so both cells sit on the column subgrid.
+ */
+function EditorPageSlot(props: EditorPageSlotProps) {
   const { page, folder, workspace, nextSibling, active } = props;
   return (
     <>
@@ -301,21 +306,26 @@ function EditorPageSlot(props: {
 }
 
 /**
- * Preview page + spacer (same row as the plus). Fragment for the subgrid.
+ * Props for one preview page and its spacer row.
  */
-function PreviewPageSlot(props: {
+interface PreviewPageSlotProps {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
   active: boolean;
-}) {
+}
+
+/**
+ * Preview page + spacer (same row as the plus). Fragment for the subgrid.
+ */
+function PreviewPageSlot(props: PreviewPageSlotProps) {
   const { page, folder, workspace, active } = props;
   return (
     <>
       <div className={classes.cell} data-flash={active || undefined}>
         <PagePreview page={page} folder={folder} workspace={workspace} />
       </div>
-      <div className={`${classes.cell} ${classes.extraCell}`} />
+      <div className={`${classes.cell}`} />
     </>
   );
 }
@@ -461,7 +471,7 @@ function WorkspaceIdentity() {
     return null;
   }
   return (
-    <Group gap="sm" wrap="nowrap" className={classes.workspace}>
+    <Group gap="sm" wrap="nowrap">
       {cover.coverFailed ? (
         <Avatar size={36} radius="sm" color="gray">
           {cover.initials}

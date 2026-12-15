@@ -103,7 +103,13 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
       : "overlay";
 
   const [tocOpened, tocHandlers] = useDisclosure(panelMode === "overlay");
+  const { close: closeTocPanel, toggle: toggleTocPanel } = tocHandlers;
   const [asideOpened, asideHandlers] = useDisclosure(false);
+  const {
+    open: openAsidePanel,
+    close: closeAsidePanel,
+    toggle: toggleAsidePanel,
+  } = asideHandlers;
 
   /**
    * Desktop only: swap reserved padding (docked) with overlay chrome.
@@ -131,33 +137,33 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
         if (panelMode === "docked") {
           return;
         }
-        tocHandlers.close();
+        closeTocPanel();
       },
       toggleToc: () => {
         if (panelMode !== "docked" && !tocOpened) {
-          asideHandlers.close();
+          closeAsidePanel();
         }
-        tocHandlers.toggle();
+        toggleTocPanel();
       },
       openAside: () => {
         if (!hasAside) return;
         if (panelMode !== "docked") {
           tocHandlers.close();
         }
-        asideHandlers.open();
+        openAsidePanel();
       },
       closeAside: () => {
         if (panelMode === "docked") {
           return;
         }
-        asideHandlers.close();
+        closeAsidePanel();
       },
       toggleAside: () => {
         if (!hasAside) return;
         if (panelMode !== "docked" && !asideOpened) {
           tocHandlers.close();
         }
-        asideHandlers.toggle();
+        toggleAsidePanel();
       },
     }),
     [
@@ -165,10 +171,14 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
       tocVisible,
       asideVisible,
       hasAside,
+      closeTocPanel,
       tocOpened,
-      asideOpened,
+      toggleTocPanel,
+      closeAsidePanel,
+      openAsidePanel,
       tocHandlers,
-      asideHandlers,
+      asideOpened,
+      toggleAsidePanel,
     ]
   );
 

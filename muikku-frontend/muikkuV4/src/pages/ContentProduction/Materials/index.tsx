@@ -1,6 +1,5 @@
 import { Box, Text } from "@mantine/core";
 import { useAtomValue } from "jotai";
-import { useOutletContext } from "react-router";
 import { workspaceInfoAtom } from "src/atoms/workspace";
 import { workspaceMaterialContentNodesAtom } from "src/atoms/workspaceContent";
 import {
@@ -12,9 +11,10 @@ import {
   contentProductionHref,
 } from "src/layouts/ContentProductionLayout/kinds";
 import { WorkspaceContentLayout } from "src/layouts";
-import { ProductionMaterialsToc } from "./Toc";
+import { Toc } from "./Toc";
 import { SectionGrid } from "./SectionGrid";
 import { useMaterialSection } from "~/src/utils/materials/useMaterialSection";
+import { useContentProductionLayout } from "~/src/layouts/ContentProductionLayout/ContentProductionLayoutContext";
 
 /**
  * Editor URL for a material path. Component specific helper function.
@@ -34,7 +34,7 @@ function contentProductionMaterialsHref(
  */
 export function ContentProductionMaterials() {
   const nodes = useAtomValue(workspaceMaterialContentNodesAtom);
-  const { onClose } = useOutletContext<{ onClose: () => void }>();
+  const { onClose } = useContentProductionLayout();
   const workspaceInfo = useAtomValue(workspaceInfoAtom);
   const { workspaceUrlName, asyncState, location, treePending, phase } =
     useMaterialSection({
@@ -51,7 +51,7 @@ export function ContentProductionMaterials() {
       Sisällysluettelon lataus epäonnistui.
     </Text>
   ) : (
-    <ProductionMaterialsToc nodes={nodes} />
+    <Toc nodes={nodes} />
   );
 
   const workspace = workspaceInfo

@@ -10,13 +10,18 @@ const SAVED_PAGE_CONFIG = {
 } as const;
 
 /**
- * Last saved rendering of one page. Static html only — no drafts.
+ * Props for the saved-page preview.
  */
-export function PagePreview(props: {
+interface PagePreviewProps {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
-}) {
+}
+
+/**
+ * Last saved rendering of one page. Static html only — no drafts.
+ */
+export function PagePreview(props: PagePreviewProps) {
   const { page, folder, workspace } = props;
 
   return (

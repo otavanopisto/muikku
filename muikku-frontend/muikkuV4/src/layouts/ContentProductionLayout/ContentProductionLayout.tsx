@@ -4,6 +4,8 @@ import {
   ContentProductionLayoutProvider,
   type ContentProductionLayoutContextValue,
 } from "./ContentProductionLayoutContext";
+import { useMemo } from "react";
+import type { WorkspaceOverlayContextValue } from "../WorkspaceOverlayLayout";
 
 /**
  * Resolve the content-production kind from the URL.
@@ -25,14 +27,17 @@ function useContentProductionKind(): ContentProductionKind | null {
  * available to header + kind pages.
  */
 export function ContentProductionLayout() {
-  const { onClose } = useOutletContext<{ onClose: () => void }>();
+  const { onClose } = useOutletContext<WorkspaceOverlayContextValue>();
   const kind = useContentProductionKind();
 
-  const value: ContentProductionLayoutContextValue = { onClose, kind };
+  const value = useMemo<ContentProductionLayoutContextValue>(
+    () => ({ onClose, kind }),
+    [onClose, kind]
+  );
 
   return (
     <ContentProductionLayoutProvider value={value}>
-      <Outlet context={{ onClose }} />
+      <Outlet />
     </ContentProductionLayoutProvider>
   );
 }
