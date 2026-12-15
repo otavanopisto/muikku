@@ -267,6 +267,7 @@ export const permissionMiddlewares = {
     workspacePermissions: ["WORKSPACE_USERS_VISIBLE"],
   }),
 
+  // Content production view
   contentProductionView: createPermissionMiddleware({
     requireAuth: true,
     workspacePermissionsAny: [
@@ -274,6 +275,24 @@ export const permissionMiddlewares = {
       "WORKSPACE_MANAGE_WORKSPACE_HELP",
       "WORKSPACE_MANAGE_WORKSPACE_FRONTPAGE",
     ],
+  }),
+
+  // Content production views
+  contentProductionMaterials: createPermissionMiddleware({
+    requireAuth: true,
+    workspacePermissions: ["WORKSPACE_MANAGE_WORKSPACE_MATERIALS"],
+  }),
+  contentProductionExams: createPermissionMiddleware({
+    requireAuth: true,
+    workspacePermissions: ["WORKSPACE_MANAGE_WORKSPACE_MATERIALS"],
+  }),
+  contentProductionDescription: createPermissionMiddleware({
+    requireAuth: true,
+    workspacePermissions: ["WORKSPACE_MANAGE_WORKSPACE_FRONTPAGE"],
+  }),
+  contentProductionHelp: createPermissionMiddleware({
+    requireAuth: true,
+    workspacePermissions: ["WORKSPACE_MANAGE_WORKSPACE_HELP"],
   }),
 
   // Custom permission checker

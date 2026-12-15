@@ -1,4 +1,16 @@
+import { hasWorkspacePermission } from "~/src/services/access";
+import type { WorkspacePermissions } from "~/src/services/permissions";
 import { workspaceMaterialsHref } from "~/src/utils/materials/location";
+
+export const CONTENT_PRODUCTION_KIND_PERMISSION: Record<
+  ContentProductionKind,
+  keyof WorkspacePermissions
+> = {
+  materials: "WORKSPACE_MANAGE_WORKSPACE_MATERIALS",
+  exams: "WORKSPACE_MANAGE_WORKSPACE_MATERIALS",
+  description: "WORKSPACE_MANAGE_WORKSPACE_FRONTPAGE",
+  help: "WORKSPACE_MANAGE_WORKSPACE_HELP",
+};
 
 export const CONTENT_PRODUCTION_KINDS = [
   "materials",
@@ -28,6 +40,23 @@ export const CONTENT_PRODUCTION_CLOSE_LABEL: Record<
   description: "Poistu kuvauksesta",
   help: "Poistu ohjeista",
 };
+
+/**
+ * First kind this user may edit, in CONTENT_PRODUCTION_KINDS order.
+ * @param permissions - Workspace permissions, if loaded
+ */
+export function firstContentProductionKind(
+  permissions: WorkspacePermissions | null | undefined
+): ContentProductionKind | null {
+  return (
+    CONTENT_PRODUCTION_KINDS.find((kind) =>
+      hasWorkspacePermission(
+        CONTENT_PRODUCTION_KIND_PERMISSION[kind],
+        permissions
+      )
+    ) ?? null
+  );
+}
 
 /**
  * Strip leading/trailing slashes.

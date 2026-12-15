@@ -7,10 +7,11 @@ import { hasWorkspacePermission } from "src/services/access";
 import { useContentProductionLayout } from "./ContentProductionLayoutContext";
 import {
   CONTENT_PRODUCTION_KIND_LABEL,
+  CONTENT_PRODUCTION_KIND_PERMISSION,
+  CONTENT_PRODUCTION_KINDS,
   contentProductionHref,
   contentProductionReadHref,
   isContentProductionKind,
-  type ContentProductionKind,
 } from "./kinds";
 
 /**
@@ -84,33 +85,15 @@ function KindSelect() {
   const { kind } = useContentProductionLayout();
   const permissions = useAtomValue(workspacePermissionsAtom);
 
-  const data: { value: ContentProductionKind; label: string }[] = [];
-  if (
-    hasWorkspacePermission("WORKSPACE_MANAGE_WORKSPACE_MATERIALS", permissions)
-  ) {
-    data.push({
-      value: "materials",
-      label: CONTENT_PRODUCTION_KIND_LABEL.materials,
-    });
-    data.push({
-      value: "exams",
-      label: CONTENT_PRODUCTION_KIND_LABEL.exams,
-    });
-  }
-  if (
-    hasWorkspacePermission("WORKSPACE_MANAGE_WORKSPACE_FRONTPAGE", permissions)
-  ) {
-    data.push({
-      value: "description",
-      label: CONTENT_PRODUCTION_KIND_LABEL.description,
-    });
-  }
-  if (hasWorkspacePermission("WORKSPACE_MANAGE_WORKSPACE_HELP", permissions)) {
-    data.push({
-      value: "help",
-      label: CONTENT_PRODUCTION_KIND_LABEL.help,
-    });
-  }
+  const data = CONTENT_PRODUCTION_KINDS.filter((value) =>
+    hasWorkspacePermission(
+      CONTENT_PRODUCTION_KIND_PERMISSION[value],
+      permissions
+    )
+  ).map((value) => ({
+    value,
+    label: CONTENT_PRODUCTION_KIND_LABEL[value],
+  }));
 
   return (
     <Select
