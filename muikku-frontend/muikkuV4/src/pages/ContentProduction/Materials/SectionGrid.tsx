@@ -16,7 +16,7 @@ import type { MaterialContentNode } from "~/generated/client";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
 import { PageEditor } from "./PageEditor";
 import { PagePreview } from "./PagePreview";
-import classes from "./MaterialsWorkspace.module.css";
+import classes from "./SectionGrid.module.css";
 import { useSetAtom } from "jotai";
 import {
   createMaterialPageAtom,
