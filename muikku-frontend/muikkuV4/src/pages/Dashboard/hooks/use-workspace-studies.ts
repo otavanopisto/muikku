@@ -8,9 +8,20 @@ import {
 import type { WorkspaceData } from "~/src/components/Workspace";
 import { useTranslation } from "react-i18next";
 import type { AsyncState } from "~/src/types/AsyncState";
+import { queryClient } from "~/src/queryClient";
 
+/**
+ * useWorkspaceStudies hook
+ * @returns Last workspaces and user workspaces
+ */
 const useWorkspaceStudies = () => {
   const { t } = useTranslation(["workspaces", "common"]);
+
+  const refetchWorkspaces = () => {
+    void queryClient.refetchQueries({
+      queryKey: ["studiesPanel"],
+    });
+  };
 
   const lastWorkspaces: WorkspaceData[] = useAtomValue(
     lastWorkspacesDataAtom
@@ -57,6 +68,7 @@ const useWorkspaceStudies = () => {
   return {
     allWorkspaces,
     loadingState,
+    refetchWorkspaces,
   };
 };
 

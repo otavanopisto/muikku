@@ -2,6 +2,11 @@ import { panels, type Panel } from "~/src/pages/Dashboard/catalog/panels";
 import { useAtomValue } from "jotai";
 import { userAtom } from "~/src/atoms/auth";
 
+/**
+ * useActionBarItems hook
+ * @param filterValue
+ * @returns Mandatory items, optional items and filtered items
+ */
 const useActionBarItems = (filterValue: string) => {
   const user = useAtomValue(userAtom);
   const mandatoryItems: Panel[] = [];

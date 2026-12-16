@@ -4,24 +4,18 @@ import Panel from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
 import Workspace from "~/src/components/Workspace";
 import useWorkspaceStudies from "../hooks/use-workspace-studies";
-import { queryClient, USER_WORKSPACES_QUERY_KEY } from "~/src/queryClient";
 /**
  * Studies panel
  * @returns Studies panel component
  */
 export default function Workspaces() {
   const { t } = useTranslation(["workspaces", "common"]);
-  const { allWorkspaces, loadingState } = useWorkspaceStudies();
+  const { allWorkspaces, loadingState, refetchWorkspaces } =
+    useWorkspaceStudies();
 
   const empty = (
     <Empty title={t("labels.empty")} description={t("content.empty")} />
   );
-
-  const refetchWorkspaces = () => {
-    void queryClient.refetchQueries({
-      queryKey: [...USER_WORKSPACES_QUERY_KEY],
-    });
-  };
 
   return (
     <Panel title={t("labels.studies")}>

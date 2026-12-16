@@ -19,40 +19,35 @@ export const USER_ACTIVITY_LOGS_QUERY_KEY = ["activityLogs"] as const;
 
 // Announcements query keys
 export const FRONTPAGE_ANNOUNCEMENTS_QUERY_KEY = [
-  "frontpage",
-  "announcements",
+  "announcementsPanel",
 ] as const;
 // Absences query keys
 export const ABSENCES_QUERY_KEY = ["absences"] as const;
 
 // Hops query keys
-export const STUDENT_COURSE_MATRIX_QUERY_KEY = [
-  "hops",
-  "studentCourseMatrix",
-] as const;
+export const STUDENT_COURSE_MATRIX_QUERY_KEY = ["studentCourseMatrix"] as const;
 export const WORKSPACE_SUGGESTIONS_QUERY_KEY = [
-  "hops",
   "workspaceSuggestions",
 ] as const;
 export const STUDENT_STUDY_ACTIVITY_QUERY_KEY = [
-  "hops",
   "studentStudyActivity",
 ] as const;
 
 // Messages query keys
 export const FRONTPAGE_COMMUNICATOR_THREADS_QUERY_KEY = [
-  "frontpage",
-  "messages",
+  "messagesPanel",
 ] as const;
 
 // Tasks query keys
-export const FRONTPAGE_TASKS_QUERY_KEY = ["frontpage", "tasks"] as const;
-export const CREATOR_TASKS_QUERY_KEY = ["creator", "tasks"] as const;
-export const RECIPIENT_TASKS_QUERY_KEY = ["recipient", "tasks"] as const;
+export const FRONTPAGE_TASKS_QUERY_KEY = ["tasksPanel", "tasks"] as const;
 
-export const USER_WORKSPACES_QUERY_KEY = ["user", "workspaces"] as const;
+// Studies panel query keys
+export const USER_WORKSPACES_QUERY_KEY = [
+  "studiesPanel",
+  "workspaces",
+] as const;
 export const USER_LAST_WORKSPACES_QUERY_KEY = [
-  "user",
+  "studiesPanel",
   "lastWorkspaces",
 ] as const;
 

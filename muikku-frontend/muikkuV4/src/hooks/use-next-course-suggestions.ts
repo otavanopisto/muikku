@@ -33,6 +33,16 @@ export function useNextCourseSuggestions() {
     studentStudyActivityLoadingAtom
   );
   const { t } = useTranslation(["workspaces", "common"]);
+
+  /**
+   * Refetch suggestions function in case loading state is error
+   */
+  const refetchSuggestions = () => {
+    void queryClient.refetchQueries({
+      queryKey: [...STUDENT_STUDY_ACTIVITY_QUERY_KEY],
+    });
+  };
+
   /**
    * Sign up for a course.
    * @param courseId - The ID of the course to sign up for.
@@ -77,5 +87,6 @@ export function useNextCourseSuggestions() {
     nextCourseSuggestions,
     signUpForCourse,
     loadingState: studentStudyActivityLoading,
+    refetchSuggestions,
   };
 }

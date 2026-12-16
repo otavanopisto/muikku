@@ -30,8 +30,12 @@ export default function Suggestions() {
   const [selectedCourse, setSelectedCourse] =
     useState<NextCourseSuggestion | null>(null);
 
-  const { nextCourseSuggestions, signUpForCourse, loadingState } =
-    useNextCourseSuggestions();
+  const {
+    nextCourseSuggestions,
+    signUpForCourse,
+    loadingState,
+    refetchSuggestions,
+  } = useNextCourseSuggestions();
 
   /**
    * Handle sign up for course
@@ -43,15 +47,6 @@ export default function Suggestions() {
     // because the signup is just a prompt: "Yes" or "No"
     void signUpForCourse(suggestion.courseId, "", suggestion.courseName);
     setSelectedCourse(null);
-  };
-
-  /**
-   * Refetch suggestions function in case loading state is error
-   */
-  const refetchSuggestions = () => {
-    void queryClient.refetchQueries({
-      queryKey: [...STUDENT_STUDY_ACTIVITY_QUERY_KEY],
-    });
   };
 
   const empty = (

@@ -57,7 +57,7 @@ export default function Tasks() {
    */
   const refetchTasks = () => {
     void queryClient.refetchQueries({
-      queryKey: [...FRONTPAGE_TASKS_QUERY_KEY, userId],
+      queryKey: [...FRONTPAGE_TASKS_QUERY_KEY],
     });
   };
 
