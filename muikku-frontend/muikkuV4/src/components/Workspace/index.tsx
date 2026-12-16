@@ -6,7 +6,6 @@ import {
   Group,
   Stack,
   Progress,
-  Tooltip,
   Collapse,
   UnstyledButton,
   VisuallyHidden,

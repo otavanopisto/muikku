@@ -1,4 +1,4 @@
-import { Text, Button, Stack, Alert, Box, Loader, Center } from "@mantine/core";
+import { Text, Button, Stack, Alert, Box } from "@mantine/core";
 
 import { useAtomValue, useSetAtom } from "jotai";
 import { Empty } from "~/src/components/Empty/empty";

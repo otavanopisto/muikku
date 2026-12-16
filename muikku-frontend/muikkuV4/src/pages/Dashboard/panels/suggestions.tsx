@@ -1,4 +1,4 @@
-import { Stack, Button, Group, Center, Loader } from "@mantine/core";
+import { Stack, Button, Group } from "@mantine/core";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";

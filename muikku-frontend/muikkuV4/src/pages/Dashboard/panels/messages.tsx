@@ -1,4 +1,4 @@
-import { Center, Stack, Loader } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { useAtomValue } from "jotai";
 import { frontpageCommunicatorThreadsDataAtom } from "src/atoms/communicator";
 import { Empty } from "~/src/components/Empty/empty";

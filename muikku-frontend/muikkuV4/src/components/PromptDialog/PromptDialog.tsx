@@ -1,4 +1,3 @@
-import styles from "./PromptDialog.module.css";
 import { useTranslation } from "react-i18next";
 import { Modal, Text, Button, Group } from "@mantine/core";
 

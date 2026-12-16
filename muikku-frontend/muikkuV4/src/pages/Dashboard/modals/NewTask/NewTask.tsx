@@ -1,4 +1,4 @@
-import { Modal, Alert } from "@mantine/core";
+import { Modal } from "@mantine/core";
 import { useTranslation } from "react-i18next";
 
 import { TaskForm, type TaskFormValues } from "../forms/taskForm";

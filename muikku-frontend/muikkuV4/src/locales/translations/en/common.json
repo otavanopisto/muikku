@@ -8,13 +8,19 @@
     "userIdentifierRequired": "User identifier is missing. Please try again later."
   },
   "labels": {
+    "absences": "Absences",
+    "activities": "Activities",
+    "announcements": "Announcements",
     "continueStudies": "Continue studies: {{location}}",
     "dashboardActions": "Actions",
+    "messages": "Messages",
     "pinned": "Pinned",
     "pinnedToSelf": "Pinned for you",
     "searchPanels": "Search panels",
     "selectPlaceholder": "Select",
-    "studies": "Studies"
+    "studies": "Studies",
+    "suggestions": "Suggestions",
+    "tasks": "Study tasks"
   },
   "validation": {
     "description": "Description is required",
