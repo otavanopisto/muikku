@@ -20,7 +20,8 @@ import { frontpageAnnouncementsLoadingAtom } from "~/src/atoms/announcements";
  */
 export default function Announcements() {
   const { t } = useTranslation(["announcements", "common"]);
-  const { announcements, setToggleRead, setPinned } = useAnnouncementList();
+  const { announcements, setToggleRead, setPinned, refetchAnnouncements } =
+    useAnnouncementList();
   const loadingState = useAtomValue(frontpageAnnouncementsLoadingAtom);
 
   const empty = (
@@ -41,12 +42,6 @@ export default function Announcements() {
    */
   const handleSetPinned = (announcementId: number) => {
     void setPinned(announcementId);
-  };
-
-  const refetchAnnouncements = () => {
-    void queryClient.refetchQueries({
-      queryKey: [...FRONTPAGE_ANNOUNCEMENTS_QUERY_KEY],
-    });
   };
 
   /**

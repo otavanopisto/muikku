@@ -148,18 +148,13 @@ const getBulletByEntryType = (type: ActivityLogType) => {
   }
 };
 
-const refetchEvents = () => {
-  void queryClient.refetchQueries({
-    queryKey: [...USER_ACTIVITY_LOGS_QUERY_KEY],
-  });
-};
-
 /**
  * Dashboard activity log list
  * @returns Activity panel
  */
 export default function Activities() {
-  const { events, filters, setFilters, loadingState } = useTimelineEvents();
+  const { events, filters, setFilters, loadingState, refetchEvents } =
+    useTimelineEvents();
   const { t } = useTranslation("activityLogs");
   const [pageIndex, setPageIndex] = useState(1);
 

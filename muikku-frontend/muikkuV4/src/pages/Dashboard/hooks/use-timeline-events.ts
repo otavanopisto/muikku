@@ -11,7 +11,7 @@ import { ActivityLogType } from "~/generated/client";
 import { localize } from "~/src/locales/i18n";
 import { useTranslation } from "react-i18next";
 import { useMemo, useState } from "react";
-
+import { queryClient, USER_ACTIVITY_LOGS_QUERY_KEY } from "~/src/queryClient";
 /**
  * Timeline event
  */
@@ -191,6 +191,12 @@ const useTimelineEvents = () => {
     return filterActivityLogs(activities, filters);
   }, [activities, filters]);
 
+  const refetchEvents = () => {
+    void queryClient.refetchQueries({
+      queryKey: [...USER_ACTIVITY_LOGS_QUERY_KEY],
+    });
+  };
+
   const events = useMemo(() => {
     if (!filteredLogs) {
       return [];
@@ -210,6 +216,7 @@ const useTimelineEvents = () => {
     filters,
     setFilters,
     loadingState,
+    refetchEvents,
   };
 };
 
