@@ -68,12 +68,18 @@ function parseLicense(value: string): {
 }
 
 /**
- * V3-compatible license editor. Value is a URL, custom text, or empty.
+ * Props for the license selector.
  */
-export function LicenseSelector(props: {
+interface LicenseSelectorProps {
   value: string;
   onChange: (license: string) => void;
-}) {
+}
+
+/**
+ * License selector for Creative Commons licenses.
+ * @param props - The props for the license selector.
+ */
+export function LicenseSelector(props: LicenseSelectorProps) {
   const { value, onChange } = props;
   const parsed = parseLicense(value);
 
@@ -101,6 +107,8 @@ export function LicenseSelector(props: {
 
   /**
    * Rebuild the CC URL when a radio changes.
+   * @param commercialUse - The commercial use option.
+   * @param allowModifications - The allow modifications option.
    */
   function handleCcChange(
     commercialUse: CommercialUse,
