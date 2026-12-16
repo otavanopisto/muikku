@@ -81,14 +81,12 @@ export default function Tasks() {
           </Button>
         }
       ></Empty>
-      {userId ? (
+      {userId && (
         <NewTask
           opened={newTaskOpened}
           onClose={() => setNewTaskOpened(false)}
           onSave={handleCreateTask}
         />
-      ) : (
-        <Alert color="red">{t("errors.userIdRequired")}</Alert>
       )}
     </>
   );

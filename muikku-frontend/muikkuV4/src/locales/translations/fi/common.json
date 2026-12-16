@@ -1,7 +1,8 @@
 {
   "actions": {
     "cancel": "Peruuta",
-    "confirm": "Tallenna"
+    "confirm": "Tallenna",
+    "retry": "Yritä uudelleen"
   },
   "errors": {
     "userIdentifierRequired": "Käyttäjän tunniste puuttuu. Yritä uudelleen myöhemmin."

@@ -1,5 +1,6 @@
 {
   "errors": {
+    "loadUserWorkspaces": "Käyttäjän kurssien lataus epäonnistui. Yritä uudelleen.",
     "loadUserProperty": "Käyttäjäominaisuuden lataus epäonnistui. Yritä uudelleen.",
     "notValidUserProperty": "Käyttäjäominaisuus ei ole kelvollinen. Yritä uudelleen.",
     "unrecognizedUserProperty": "Tunnistamaton käyttäjäominaisuus. Yritä uudelleen."

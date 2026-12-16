@@ -92,9 +92,7 @@ export const studentStudyActivityQueryAtom = atomWithQuery((get) => {
     queryFn: async () => {
       try {
         if (!studentIdentifier) {
-          throw new Error(
-            t("errors.studentIdentifierRequired", { ns: "common" })
-          );
+          throw new Error(t("errors.userIdentifierRequired", { ns: "common" }));
         }
         return hopsApi.getStudyActivity({ studentIdentifier });
       } catch (error) {

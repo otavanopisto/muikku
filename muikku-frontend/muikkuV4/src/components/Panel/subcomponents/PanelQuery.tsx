@@ -1,6 +1,6 @@
 import { Alert, Button, Center, Loader } from "@mantine/core";
 import type { AsyncState } from "~/src/types/AsyncState";
-import type { UseQueryResult } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 
 /**
  * PanelQueryStatusProps interface for the PanelQueryState component
@@ -28,6 +28,7 @@ interface PanelQueryStatusProps {
  */
 export default function PanelQueryState(props: PanelQueryStatusProps) {
   const { state, isEmpty, emptyComponent, error, onRetry, children } = props;
+  const { t } = useTranslation(["common"]);
   if (state === "loading") {
     return (
       <Center>
@@ -39,7 +40,7 @@ export default function PanelQueryState(props: PanelQueryStatusProps) {
     return (
       <Alert color="error">
         {error}
-        <Button onClick={onRetry}>Retry</Button>
+        <Button onClick={onRetry}>{t("actions.retry")}</Button>
       </Alert>
     );
   }

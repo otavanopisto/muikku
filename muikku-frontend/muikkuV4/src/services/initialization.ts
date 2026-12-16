@@ -138,7 +138,7 @@ async function ensureWorkspacePermissions(workspaceId: number) {
 }
 
 /**
- * Fill workspace can-signup cache (same key as workspaceCanSignupQueryAtom).
+ * Fill workspace can-sign up cache (same key as workspaceCanSignupQueryAtom).
  * @param workspaceId - The workspace ID
  */
 async function ensureWorkspaceCanSignup(workspaceId: number) {

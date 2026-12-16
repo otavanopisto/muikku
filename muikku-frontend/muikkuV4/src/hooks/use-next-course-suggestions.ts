@@ -55,15 +55,15 @@ export function useNextCourseSuggestions() {
         queryKey: STUDENT_STUDY_ACTIVITY_QUERY_KEY,
       });
       notifications.show({
-        title: t("labels.signupSuccess"),
-        message: t("content.signupSuccess", { courseName }),
+        title: t("labels.signUpSuccess"),
+        message: t("content.signUpSuccess", { courseName }),
         color: "success",
       });
     } catch (error) {
-      handleApiError(error, t("errors.signupFailed"));
+      handleApiError(error, t("labels.signUpFailed"));
       notifications.show({
-        title: t("labels.signupFailed"),
-        message: t("content.signupFailed", { courseName }),
+        title: t("labels.signUpFailed"),
+        message: t("content.signUpFailed", { courseName }),
         color: "error",
       });
     }

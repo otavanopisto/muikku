@@ -1,7 +1,8 @@
 {
   "actions": {
     "cancel": "Cancel",
-    "confirm": "Save"
+    "confirm": "Save",
+    "retry": "Retry"
   },
   "errors": {
     "userIdentifierRequired": "User identifier is missing. Please try again later."

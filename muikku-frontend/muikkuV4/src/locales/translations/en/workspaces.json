@@ -6,7 +6,13 @@
   "content": {
     "empty": "No courses were found",
     "empty_suggestions": "No suggestion from a counsellor or teacher for the next course was found",
-    "signUpPrompt": "Do you want to sign up for this course?"
+    "signUpPrompt": "Do you want to sign up for this course?",
+    "signUpFailed": "Signing up for the course failed.",
+    "signUpSuccess": "You have successfully signed up for {{courseName}}."
+  },
+  "errors": {
+    "load": "Failed to load courses. Please try again.",
+    "load_suggestions": "Failed to load suggestions. Please try again."
   },
   "label": "Courses",
   "label_suggestions": "Suggested courses",
@@ -22,6 +28,8 @@
     "progressCount": "{{done}} of {{total}}",
     "showStudyDetails": "Show study details",
     "signUpPrompt": "Sign up for the course",
+    "signUpFailed": "Sign-up failed",
+    "signUpSuccess": "Sign-up successful",
     "studyDetails": "Study details",
     "undoneCount": "Assignments not done",
     "yourWorkspaces": "All your courses"

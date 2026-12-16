@@ -78,7 +78,7 @@ export const workspaceCanSignupQueryAtom = atomWithQuery((get) => {
   };
 });
 
-/** Can user signup to workspace atom */
+/** Can user sign up to workspace atom */
 export const canUserSignupToWorkspaceAtom = atom(
   (get) => get(workspaceCanSignupQueryAtom).data ?? null
 );
