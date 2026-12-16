@@ -5,6 +5,10 @@ import * as ReactDOM from "react-dom";
 import App from "~/containers/app";
 import { initApp } from "~/run/init";
 import { getStore } from "~/reducers/store";
+import "~/sass/accessibility/index.scss"
+import "./de-aria";
+
+
 
 const store = getStore();
 
