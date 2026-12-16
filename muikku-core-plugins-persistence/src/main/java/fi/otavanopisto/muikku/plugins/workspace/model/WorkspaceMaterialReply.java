@@ -9,6 +9,7 @@ import javax.persistence.Enumerated;
 import javax.persistence.GeneratedValue;
 import javax.persistence.GenerationType;
 import javax.persistence.Id;
+import javax.persistence.Index;
 import javax.persistence.ManyToOne;
 import javax.persistence.Table;
 import javax.persistence.Temporal;
@@ -20,7 +21,10 @@ import javax.validation.constraints.NotNull;
 @Table (
   uniqueConstraints = {
       @UniqueConstraint (columnNames = { "workspaceMaterial_id", "userEntityId" })
-  }    
+  },    
+  indexes = {
+      @Index ( columnList = "userEntityId" )
+    }
 )
 public class WorkspaceMaterialReply  {
 
