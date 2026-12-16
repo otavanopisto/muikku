@@ -7,7 +7,7 @@ import {
   FRONTPAGE_ANNOUNCEMENTS_QUERY_KEY,
 } from "src/queryClient";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers";
+import { handleApiError, getLoadingState } from "./helpers";
 
 const announcerApi = getAnnouncerApi();
 const { t } = i18n;
@@ -106,6 +106,16 @@ export const toggleAnnouncementPinnedAtom = atom(
   }
 );
 
+// LOADING ATOMS
+/**
+ * Loading atom for frontpage announcements
+ */
+export const frontpageAnnouncementsLoadingAtom = atom((get) => {
+  const query = get(frontpageAnnouncementsQueryAtom);
+  return getLoadingState(query);
+});
+
+// DATA ATOMS
 /**
  * Data atom for frontpage announcements for components
  */

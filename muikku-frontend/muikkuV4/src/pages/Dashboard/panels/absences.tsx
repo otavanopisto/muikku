@@ -1,6 +1,9 @@
 import { Text, Stack } from "@mantine/core";
 import { useAtomValue } from "jotai";
-import { unresolvedAbsencesDataAtom } from "~/src/atoms/events";
+import {
+  unresolvedAbsencesDataAtom,
+  absencesLoadingAtom,
+} from "~/src/atoms/events";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel, { type PanelItemBadge } from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
@@ -8,22 +11,28 @@ import type { MuikkuEvent } from "~/generated/client";
 import { localize } from "~/src/locales/i18n";
 import { Group } from "@mantine/core";
 import { IconArrowNarrowRight } from "@tabler/icons-react";
+import { queryClient, ABSENCES_QUERY_KEY } from "~/src/queryClient";
 /**
  * Absences panel
  * @returns Absences panel component
  */
 export default function Absences() {
   const absences = useAtomValue(unresolvedAbsencesDataAtom);
+  const loadingState = useAtomValue(absencesLoadingAtom);
   const { t } = useTranslation("events");
 
-  if (absences === undefined || absences.length === 0) {
-    return (
-      <Empty
-        title={t("labels.empty", { context: "absences" })}
-        description={t("content.empty", { context: "absences" })}
-      />
-    );
-  }
+  const refetchAbsences = () => {
+    void queryClient.refetchQueries({
+      queryKey: [...ABSENCES_QUERY_KEY],
+    });
+  };
+
+  const empty = (
+    <Empty
+      title={t("labels.empty", { context: "absences" })}
+      description={t("content.empty", { context: "absences" })}
+    />
+  );
 
   /**
    * Generate absence dates
@@ -49,26 +58,30 @@ export default function Absences() {
         ?.value ?? "NO_REASON";
 
     return {
-      label: t(`reasons.${reason}`, { ns: "events" }),
+      label: t(`reasons.${reason}`),
       state: reason === "NO_REASON" ? "warning" : "success",
     };
   };
   return (
-    <Panel title={t("label", { ns: "events", context: "absences" })}>
+    <Panel title={t("label", { context: "absences" })}>
       <Stack>
-        {absences.map((absence) => (
-          <Panel.Item
-            title={
-              t(`types.${absence.title}`, { ns: "events" }) +
-              "-" +
-              absence.containerName
-            }
-            date={generateAbsenceDates(absence)}
-            itemId={absence.id ?? 0}
-            key={absence.id}
-            badges={getAbsenceState(absence)}
-          />
-        ))}
+        <Panel.QueryState
+          state={loadingState}
+          error={t("errors.load")}
+          isEmpty={absences?.length === 0}
+          onRetry={refetchAbsences}
+          emptyComponent={empty}
+        >
+          {absences?.map((absence) => (
+            <Panel.Item
+              title={t(`types.${absence.title}`) + "-" + absence.containerName}
+              date={generateAbsenceDates(absence)}
+              itemId={absence.id ?? 0}
+              key={absence.id}
+              badges={getAbsenceState(absence)}
+            />
+          ))}
+        </Panel.QueryState>
       </Stack>
     </Panel>
   );

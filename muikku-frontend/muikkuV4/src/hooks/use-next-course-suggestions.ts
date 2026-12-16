@@ -1,4 +1,3 @@
-import { useCallback, useMemo } from "react";
 import { useAtomValue } from "jotai";
 import {
   studentStudyActivityDataAtom,
@@ -9,13 +8,14 @@ import { getCoursepickerApi } from "~/api";
 import { handleApiError } from "~/src/atoms/helpers";
 import { notifications } from "@mantine/notifications";
 import "@mantine/notifications/styles.css";
+import { useTranslation } from "react-i18next";
 
 import {
   queryClient,
   STUDENT_STUDY_ACTIVITY_QUERY_KEY,
 } from "~/src/queryClient";
 
-type NextCourseSuggestion = StudyActivityItem & { courseId: number };
+export type NextCourseSuggestion = StudyActivityItem & { courseId: number };
 
 const isNextCourseSuggestion = (
   activity: StudyActivityItem
@@ -32,40 +32,46 @@ export function useNextCourseSuggestions() {
   const studentStudyActivityLoading = useAtomValue(
     studentStudyActivityLoadingAtom
   );
+  const { t } = useTranslation(["workspaces", "common"]);
   /**
    * Sign up for a course.
    * @param courseId - The ID of the course to sign up for.
    * @param message - The message to send to the course.
    * @param onSuccess - The function to call when the course is signed up for.
    */
-  const signUpForCourse = useCallback(
-    async (courseId: number, message: string) => {
-      try {
-        await coursepickerApi.workspaceSignUp({
-          workspaceId: courseId,
-          workspaceSignUpRequest: {
-            message,
-          },
-        });
-        await queryClient.invalidateQueries({
-          queryKey: STUDENT_STUDY_ACTIVITY_QUERY_KEY,
-        });
-        notifications.show({
-          title: "Course signed up successfully",
-          message: "You have been signed up for the course",
-          color: "green",
-        });
-      } catch (error) {
-        handleApiError(error, "Failed to sign up for course");
-      }
-    },
-    []
-  );
+  const signUpForCourse = async (
+    courseId: number,
+    message: string,
+    courseName: string
+  ) => {
+    try {
+      await coursepickerApi.workspaceSignUp({
+        workspaceId: courseId,
+        workspaceSignUpRequest: {
+          message,
+        },
+      });
+      await queryClient.invalidateQueries({
+        queryKey: STUDENT_STUDY_ACTIVITY_QUERY_KEY,
+      });
+      notifications.show({
+        title: t("labels.signupSuccess"),
+        message: t("content.signupSuccess", { courseName }),
+        color: "success",
+      });
+    } catch (error) {
+      handleApiError(error, t("errors.signupFailed"));
+      notifications.show({
+        title: t("labels.signupFailed"),
+        message: t("content.signupFailed", { courseName }),
+        color: "error",
+      });
+    }
+  };
 
-  const nextCourseSuggestions = useMemo(() => {
-    if (!studentStudyActivity) return [];
-    return studentStudyActivity.items.filter(isNextCourseSuggestion);
-  }, [studentStudyActivity]);
+  const nextCourseSuggestions = studentStudyActivity
+    ? studentStudyActivity.items.filter(isNextCourseSuggestion)
+    : [];
 
   return {
     nextCourseSuggestions,

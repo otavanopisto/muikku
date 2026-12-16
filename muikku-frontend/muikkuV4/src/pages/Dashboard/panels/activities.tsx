@@ -1,11 +1,10 @@
 // activities panel uses Panel component and uses userActivityLogsDataAtom as data source
 import Panel from "~/src/components/Panel/Panel";
-import { Empty } from "~/src/components/Empty/empty";
 import { useTranslation } from "react-i18next";
 import useTimelineEvents from "~/src/pages/Dashboard/hooks/use-timeline-events";
 import { ActivityLogType } from "~/generated/client";
 import styles from "./panels.module.css";
-import { Box } from "@mantine/core";
+import { Box, Stack } from "@mantine/core";
 import {
   IconBell,
   IconCalendarTime,
@@ -26,6 +25,8 @@ import {
 } from "@tabler/icons-react";
 import { ThemeIcon, Pagination, Menu } from "@mantine/core";
 import { useState } from "react";
+import { queryClient, USER_ACTIVITY_LOGS_QUERY_KEY } from "~/src/queryClient";
+import { Empty } from "~/src/components/Empty/empty";
 
 const activityLogTypes = Object.values(ActivityLogType);
 const iconSize = 18;
@@ -147,12 +148,18 @@ const getBulletByEntryType = (type: ActivityLogType) => {
   }
 };
 
+const refetchEvents = () => {
+  void queryClient.refetchQueries({
+    queryKey: [...USER_ACTIVITY_LOGS_QUERY_KEY],
+  });
+};
+
 /**
  * Dashboard activity log list
  * @returns Activity panel
  */
 export default function Activities() {
-  const { events, filters, setFilters } = useTimelineEvents();
+  const { events, filters, setFilters, loadingState } = useTimelineEvents();
   const { t } = useTranslation("activityLogs");
   const [pageIndex, setPageIndex] = useState(1);
 
@@ -163,17 +170,21 @@ export default function Activities() {
     pageIndex * maxItems
   );
 
+  const empty = (
+    <Empty title={t("labels.empty")} description={t("content.empty")} />
+  );
+
+  const handleFilterChange = (value: string[]) => {
+    setFilters(
+      value.filter((type): type is ActivityLogType =>
+        activityLogTypes.includes(type as ActivityLogType)
+      )
+    );
+    setPageIndex(1);
+  };
+
   const dropdownActions = (
-    <Menu.CheckboxGroup
-      value={filters}
-      onChange={(value) =>
-        setFilters(
-          value.filter((type): type is ActivityLogType =>
-            activityLogTypes.includes(type as ActivityLogType)
-          )
-        )
-      }
-    >
+    <Menu.CheckboxGroup value={filters} onChange={handleFilterChange}>
       {activityLogTypes.map((type) => (
         <Menu.CheckboxItem key={type} value={type}>
           {t(`types.${type}`)}
@@ -184,10 +195,14 @@ export default function Activities() {
 
   return (
     <Panel panelDropdownActions={dropdownActions} title={t("label")}>
-      {events.length === 0 ? (
-        <Empty title={t("labels.empty")} description={t("content.empty")} />
-      ) : (
-        <>
+      <Panel.QueryState
+        state={loadingState}
+        error={t("errors.load")}
+        isEmpty={events.length === 0}
+        onRetry={refetchEvents}
+        emptyComponent={empty}
+      >
+        <Stack>
           <Panel.Timeline
             items={pageItems.map((event) => ({
               title: event.title,
@@ -206,8 +221,8 @@ export default function Activities() {
               onChange={setPageIndex}
             />
           </Box>
-        </>
-      )}
+        </Stack>
+      </Panel.QueryState>
     </Panel>
   );
 }

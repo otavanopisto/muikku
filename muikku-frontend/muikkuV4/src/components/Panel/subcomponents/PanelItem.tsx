@@ -1,6 +1,6 @@
 import { Box, Paper } from "@mantine/core";
 import styles from "./Subcomponents.module.css";
-import { PanelItemHeader } from "./PanelItemHeader";
+import PanelItemHeader from "./PanelItemHeader";
 import { panelItemTextColors } from "./util/";
 import type { PanelItemProps } from "./types";
 
@@ -9,7 +9,7 @@ import type { PanelItemProps } from "./types";
  * @param props - PanelItemProps
  * @returns - PanelItem component
  */
-export function PanelItem(props: PanelItemProps) {
+export default function PanelItem(props: PanelItemProps) {
   const {
     children,
     title,

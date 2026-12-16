@@ -5,8 +5,8 @@ import type { ActivityLogEntry, ActivityLogHash } from "~/generated/client";
 import { localize } from "~/src/locales/i18n";
 import { userAtom } from "./auth";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers";
-
+import { handleApiError, getLoadingState } from "./helpers";
+import { USER_ACTIVITY_LOGS_QUERY_KEY } from "~/src/queryClient";
 const activitylogsApi = getActivitylogsApi();
 const { t } = i18n;
 
@@ -76,10 +76,11 @@ const getCurrentWeekRange = () => {
  */
 export const userActivityLogsQueryAtom = atomWithQuery((get) => {
   const userIdentifier = get(userAtom)?.identifier;
+  // Yeah, this isn't ideal. Refactor this later when we load activitylogs elsewhere.
   const { from, to } = getCurrentWeekRange();
   return {
     queryKey: [
-      "userActivityLogs",
+      ...USER_ACTIVITY_LOGS_QUERY_KEY,
       userIdentifier,
       from.toISOString(),
       to.toISOString(),
@@ -104,6 +105,20 @@ export const userActivityLogsQueryAtom = atomWithQuery((get) => {
   };
 });
 
+// LOADING ATOMS
+/**
+ * Loading atom for user activity logs for commponents
+ */
+export const userActivityLogsLoadingAtom = atom((get) => {
+  const query = get(userActivityLogsQueryAtom);
+  return getLoadingState(query);
+});
+
+/**
+ * Error atom for user activity logs for commponents
+ */
+
+// DATA ATOMS
 /**
  * Data atom for user activity logs for commponents
  */

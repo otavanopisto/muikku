@@ -118,7 +118,14 @@ export const updateFrontpageTaskStatusAtom = atom(
  */
 export const updateFrontpageTaskAtom = atom(
   null,
-  async (_get, _set, taskId: number, request: UpdateNoteRequest) => {
+  async (
+    _get,
+    _set,
+    taskId: number,
+    request: UpdateNoteRequest,
+    onSuccess?: () => void,
+    onError?: (error: string) => void
+  ) => {
     try {
       const userId = _get(userAtom)?.id;
 
@@ -138,8 +145,10 @@ export const updateFrontpageTaskAtom = atom(
           return tasks.map((t) => (t.id === taskId ? task : t));
         }
       );
+      onSuccess?.();
     } catch (error) {
       handleApiError(error, t("errors.updateTask", { ns: "tasks" }));
+      onError?.(t("errors.updateTask", { ns: "tasks" }));
     }
   }
 );
@@ -149,7 +158,13 @@ export const updateFrontpageTaskAtom = atom(
  */
 export const createFrontpageTaskAtom = atom(
   null,
-  async (_get, _set, request: CreateNoteRequest) => {
+  async (
+    _get,
+    _set,
+    request: CreateNoteRequest,
+    onSuccess?: () => void,
+    onError?: (error: string) => void
+  ) => {
     try {
       const userId = _get(userAtom)?.id;
 
@@ -160,6 +175,8 @@ export const createFrontpageTaskAtom = atom(
       const task = await notesApi.createNote({
         createNoteRequest: request,
       });
+
+      onSuccess?.();
 
       queryClient.setQueryData(
         [...FRONTPAGE_TASKS_QUERY_KEY, userId],
@@ -172,6 +189,7 @@ export const createFrontpageTaskAtom = atom(
       return task;
     } catch (error) {
       handleApiError(error, t("errors.createTask", { ns: "tasks" }));
+      onError?.(t("errors.createTask", { ns: "tasks" }));
     }
   }
 );

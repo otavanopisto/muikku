@@ -9,9 +9,10 @@ import {
 } from "@mantine/core";
 import { IconDotsVertical } from "@tabler/icons-react";
 import styles from "./Panel.module.css";
-import { PanelItem } from "./subcomponents/PanelItem";
-import { PanelTimeline } from "./subcomponents/PanelTimeline";
-import { PanelCollapseItem } from "./subcomponents/PanelCollapseItem";
+import PanelItem from "./subcomponents/PanelItem";
+import PanelTimeline from "./subcomponents/PanelTimeline";
+import PanelCollapseItem from "./subcomponents/PanelCollapseItem";
+import PanelQueryState from "./subcomponents/PanelQuery";
 
 export type {
   PanelItemBadge,
@@ -30,6 +31,8 @@ interface PanelProps {
   countIndicator?: number;
   indicatorTooltip?: string;
   children: React.ReactNode;
+  loadingState?: "loading" | "error" | "success";
+  isEmpty?: boolean;
 }
 
 /**
@@ -74,3 +77,4 @@ export default function Panel(props: PanelProps) {
 Panel.Item = PanelItem;
 Panel.CollapseItem = PanelCollapseItem;
 Panel.Timeline = PanelTimeline;
+Panel.QueryState = PanelQueryState;

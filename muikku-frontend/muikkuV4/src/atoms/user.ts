@@ -28,6 +28,10 @@ import {
 const { t } = i18n;
 const userApi = getUserApi();
 const workspaceApi = getWorkspaceApi();
+import {
+  USER_LAST_WORKSPACES_QUERY_KEY,
+  USER_WORKSPACES_QUERY_KEY,
+} from "~/src/queryClient";
 /**
  * WorkspaceMaterialReferenceType
  */
@@ -126,7 +130,7 @@ const isWorkspaceMaterialReference = (
  * Query atom for user last workspaces, do not useAtomValue in components
  */
 export const lastWorkspacesQueryAtom = atomWithQuery(() => ({
-  queryKey: ["lastWorkspaces"],
+  queryKey: USER_LAST_WORKSPACES_QUERY_KEY,
   queryFn: async () => {
     try {
       const property = (await userApi.getUserProperty({
@@ -154,7 +158,7 @@ export const lastWorkspacesQueryAtom = atomWithQuery(() => ({
  * Server cache for user workspaces, do not useAtomValue in components
  */
 export const userWorkspacesQueryAtom = atomWithQuery((get) => ({
-  queryKey: ["userWorkspaces"],
+  queryKey: USER_WORKSPACES_QUERY_KEY,
   queryFn: async () => {
     const userId = get(userAtom)?.id;
     if (!userId) {

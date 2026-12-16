@@ -1,10 +1,11 @@
 import { type AtomWithQueryResult } from "jotai-tanstack-query";
 import { isMApiError, isResponseError } from "~/api";
+import type { AsyncState } from "~/src/types/AsyncState";
 
 /** Get the loading state of a query */
 export const getLoadingState = (
   query: AtomWithQueryResult<unknown, unknown>
-) => {
+): AsyncState => {
   if (query.isLoading) return "loading";
   if (query.isError) return "error";
   if (query.data) return "ready";

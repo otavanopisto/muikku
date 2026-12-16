@@ -4,6 +4,7 @@ import { getCommunicatorApi } from "~/api";
 import type { GetCommunicatorThreadsRequest } from "~/generated/client";
 import i18n from "~/src/locales/i18n";
 import { handleApiError, getLoadingState } from "./helpers";
+import { FRONTPAGE_COMMUNICATOR_THREADS_QUERY_KEY } from "~/src/queryClient";
 
 const communicatorApi = getCommunicatorApi();
 const { t } = i18n;
@@ -18,7 +19,7 @@ export const frontpageCommunicatorThreadsQueryAtom = atomWithQuery(() => {
   };
 
   return {
-    queryKey: ["frontpage", "messages"],
+    queryKey: FRONTPAGE_COMMUNICATOR_THREADS_QUERY_KEY,
     queryFn: async () => {
       try {
         return await communicatorApi.getCommunicatorThreads(params);

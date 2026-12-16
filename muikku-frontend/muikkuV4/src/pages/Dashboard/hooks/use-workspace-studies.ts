@@ -7,6 +7,7 @@ import {
 } from "src/atoms/user";
 import type { WorkspaceData } from "~/src/components/Workspace";
 import { useTranslation } from "react-i18next";
+import type { AsyncState } from "~/src/types/AsyncState";
 
 const useWorkspaceStudies = () => {
   const { t } = useTranslation(["workspaces", "common"]);
@@ -43,7 +44,7 @@ const useWorkspaceStudies = () => {
   const userWorkspacesLoading = useAtomValue(userWorkspacesLoadingAtom);
   const lastWorkspacesLoading = useAtomValue(lastWorkspacesLoadingAtom);
 
-  const loadingState =
+  const loadingState: AsyncState =
     lastWorkspacesLoading === "loading" || userWorkspacesLoading === "loading"
       ? "loading"
       : "ready";

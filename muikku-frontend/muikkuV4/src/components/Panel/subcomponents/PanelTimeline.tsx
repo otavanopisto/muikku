@@ -47,7 +47,7 @@ function TimelineEntry({
  * @param props - PanelTimelineProps
  * @returns - PanelTimeline component
  */
-export function PanelTimeline(props: PanelTimelineProps) {
+export default function PanelTimeline(props: PanelTimelineProps) {
   const { items } = props;
 
   return (

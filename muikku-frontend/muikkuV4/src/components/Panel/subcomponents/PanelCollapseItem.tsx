@@ -1,6 +1,6 @@
 import { Collapse, Box, Paper } from "@mantine/core";
 import styles from "./Subcomponents.module.css";
-import { PanelItemHeader } from "./PanelItemHeader";
+import PanelItemHeader from "./PanelItemHeader";
 import { panelItemTextColors } from "./util";
 import type { PanelItemProps } from "./types";
 import { useState } from "react";
@@ -9,7 +9,7 @@ import { useState } from "react";
  * @param props - PanelItemProps
  * @returns - PanelAccordionItem component
  */
-export function PanelCollapseItem(props: PanelItemProps) {
+export default function PanelCollapseItem(props: PanelItemProps) {
   const { title, date, variant, itemId, unseen, badges, icons, children } =
     props;
   const [expanded, setExpanded] = useState(false);

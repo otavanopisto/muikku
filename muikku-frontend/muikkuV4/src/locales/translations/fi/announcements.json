@@ -9,7 +9,7 @@
     "empty": "Tiedotteita ei löytynyt"
   },
   "errors": {
-    "load": "Tiedotteiden lataus epäonnistui. Yritä uudelleen myöhemmin.",
+    "load": "Tiedotteiden lataus epäonnistui. Yritä uudelleen.",
     "togglePin": "Tiedotteen kiinnityksen vaihtaminen epäonnistui. Yritä uudelleen myöhemmin.",
     "toggleRead": "Tiedotteen luettavuuden vaihtaminen epäonnistui. Yritä uudelleen myöhemmin."
   },

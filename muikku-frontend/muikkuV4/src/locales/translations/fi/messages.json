@@ -3,7 +3,7 @@
     "empty": "Viestejä ei löytynyt"
   },
   "errors": {
-    "load": "Viestien lataus epäonnistui. Yritä uudelleen myöhemmin."
+    "load": "Viestien lataaminen epäonnistui. Yritä uudelleen."
   },
   "label": "Viestit",
   "labels": {

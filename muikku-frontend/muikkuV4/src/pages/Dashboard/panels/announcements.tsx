@@ -8,6 +8,12 @@ import type { Announcement } from "~/generated/client";
 import { useTranslation } from "react-i18next";
 import { colorIntToHex } from "~/src/utils/helpers";
 import { useAnnouncementList } from "../hooks/use-annoucement-list";
+import { useAtomValue } from "jotai";
+import {
+  queryClient,
+  FRONTPAGE_ANNOUNCEMENTS_QUERY_KEY,
+} from "~/src/queryClient";
+import { frontpageAnnouncementsLoadingAtom } from "~/src/atoms/announcements";
 /**
  * Announcements panel
  * @returns Announcements panel component
@@ -15,12 +21,11 @@ import { useAnnouncementList } from "../hooks/use-annoucement-list";
 export default function Announcements() {
   const { t } = useTranslation(["announcements", "common"]);
   const { announcements, setToggleRead, setPinned } = useAnnouncementList();
-  if (
-    !announcements?.announcements ||
-    announcements.announcements.length === 0
-  ) {
-    return <Empty title={t("labels.empty")} description={t("content.empty")} />;
-  }
+  const loadingState = useAtomValue(frontpageAnnouncementsLoadingAtom);
+
+  const empty = (
+    <Empty title={t("labels.empty")} description={t("content.empty")} />
+  );
 
   /**
    * Handle mark as read toggle
@@ -36,6 +41,12 @@ export default function Announcements() {
    */
   const handleSetPinned = (announcementId: number) => {
     void setPinned(announcementId);
+  };
+
+  const refetchAnnouncements = () => {
+    void queryClient.refetchQueries({
+      queryKey: [...FRONTPAGE_ANNOUNCEMENTS_QUERY_KEY],
+    });
   };
 
   /**
@@ -88,15 +99,11 @@ export default function Announcements() {
     const readState = announcement.unread ? "setRead" : "setUnread";
     return [
       {
-        label: t(`actions.${pinnedState}`, {
-          ns: "announcements",
-        }),
+        label: t(`actions.${pinnedState}`),
         action: () => handleSetPinned(announcement.id),
       },
       {
-        label: t(`actions.${readState}`, {
-          ns: "announcements",
-        }),
+        label: t(`actions.${readState}`),
         action: () => handleMarkAsReadToggle(announcement.id),
       },
     ];
@@ -109,22 +116,30 @@ export default function Announcements() {
       title={t("label")}
     >
       <Stack>
-        {announcements?.announcements.map((announcement) => (
-          <Panel.Item
-            itemId={announcement.id}
-            key={announcement.id}
-            title={announcement.caption}
-            badges={generateAnnouncementBadges(announcement)}
-            date={localize.date(announcement.created, "DD.MM.YYYY")}
-            unseen={announcement.unread}
-            icons={
-              announcement.pinned || announcement.pinnedToSelf
-                ? generateAnnouncementIcons(announcement)
-                : undefined
-            }
-            itemActions={generateAnnouncementActions(announcement)}
-          />
-        ))}
+        <Panel.QueryState
+          state={loadingState}
+          error={t("errors.load")}
+          isEmpty={announcements?.announcements.length === 0}
+          onRetry={refetchAnnouncements}
+          emptyComponent={empty}
+        >
+          {announcements?.announcements.map((announcement) => (
+            <Panel.Item
+              itemId={announcement.id}
+              key={announcement.id}
+              title={announcement.caption}
+              badges={generateAnnouncementBadges(announcement)}
+              date={localize.date(announcement.created, "DD.MM.YYYY")}
+              unseen={announcement.unread}
+              icons={
+                announcement.pinned || announcement.pinnedToSelf
+                  ? generateAnnouncementIcons(announcement)
+                  : undefined
+              }
+              itemActions={generateAnnouncementActions(announcement)}
+            />
+          ))}
+        </Panel.QueryState>
       </Stack>
     </Panel>
   );

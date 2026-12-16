@@ -28,6 +28,7 @@ import { useState } from "react";
 import { EditTask } from "../modals/EditTask/EditTask";
 import { NewTask } from "../modals/NewTask/NewTask";
 import { htmlToPlainText } from "src/utils/helpers";
+import { queryClient, FRONTPAGE_TASKS_QUERY_KEY } from "~/src/queryClient";
 
 /**
  * Tasks panel
@@ -42,10 +43,26 @@ export default function Tasks() {
   const loadingState = useAtomValue(frontpageTasksRecipientLoadingAtom);
   const [editingTask, setEditingTask] = useState<Note | null>(null);
   const [newTaskOpened, setNewTaskOpened] = useState<boolean>(false);
-  const { t } = useTranslation("tasks");
+  const { t } = useTranslation(["tasks", "common"]);
+
+  if (userId === undefined || userId === null) {
+    return (
+      <Panel title={t("label")}>
+        <Alert color="error">{t("errors.userIdentifierRequired")}</Alert>
+      </Panel>
+    );
+  }
+  /**
+   * Refetch tasks function in case loading state is error
+   */
+  const refetchTasks = () => {
+    void queryClient.refetchQueries({
+      queryKey: [...FRONTPAGE_TASKS_QUERY_KEY, userId],
+    });
+  };
 
   /**
-   * H
+   * Handle create task
    * @param request
    */
   const handleCreateTask = (request: CreateNoteRequest) => {
@@ -53,45 +70,41 @@ export default function Tasks() {
     setNewTaskOpened(false);
   };
 
-  if (loadingState === "loading") {
-    return (
-      <Center>
-        <Loader type="dots" />
-      </Center>
-    );
-  }
-  if (
-    tasks === undefined ||
-    tasks.length === 0 ||
-    userId === undefined ||
-    userId === null
-  ) {
-    return (
-      <>
-        <Empty
-          title={t("labels.empty")}
-          description={t("content.empty")}
-          actions={
-            <Button onClick={() => setNewTaskOpened(true)}>
-              {t("actions.create")}
-            </Button>
-          }
-        ></Empty>
-        {userId ? (
-          <NewTask
-            opened={newTaskOpened}
-            onClose={() => setNewTaskOpened(false)}
-            onSave={handleCreateTask}
-          />
-        ) : (
-          <Alert color="red">{t("errors.userIdRequired")}</Alert>
-        )}
-      </>
-    );
-  }
+  const empty = (
+    <>
+      <Empty
+        title={t("labels.empty")}
+        description={t("content.empty")}
+        actions={
+          <Button onClick={() => setNewTaskOpened(true)}>
+            {t("actions.create")}
+          </Button>
+        }
+      ></Empty>
+      {userId ? (
+        <NewTask
+          opened={newTaskOpened}
+          onClose={() => setNewTaskOpened(false)}
+          onSave={handleCreateTask}
+        />
+      ) : (
+        <Alert color="red">{t("errors.userIdRequired")}</Alert>
+      )}
+    </>
+  );
 
+  /**
+   * Check if the user is the creator of the task
+   * @param creatorId - Creator ID
+   * @returns True if the user is the creator of the task, false otherwise
+   */
   const isCreator = (creatorId: number) => creatorId === userId;
 
+  /**
+   * Generate task dates
+   * @param task - Task
+   * @returns Task dates
+   */
   const generateTaskDates = (task: Note) => (
     <Group>
       <Text>{localize.date(task.startDate, "DD.MM.YYYY")}</Text>
@@ -104,6 +117,11 @@ export default function Tasks() {
     </Group>
   );
 
+  /**
+   * Get task states
+   * @param task - Task
+   * @returns Task states
+   */
   const getTaskStates = (task: Note): PanelItemBadge[] | undefined => {
     const currentRecipient = task.recipients.find(
       (recipient) => recipient.recipientId === userId
@@ -144,9 +162,19 @@ export default function Tasks() {
 
     return badges;
   };
+
+  /**
+   * Get status update locale
+   * @param task - Task
+   * @returns Status update locale
+   */
   const getStatusUpdateLocale = (task: Note) =>
     isCreator(task.creator) ? t("actions.approve") : t("actions.send");
 
+  /**
+   * Handle update task status
+   * @param task - Task
+   */
   const handleUpdateTaskStatus = (task: Note) => {
     if (isCreator(task.creator)) {
       void setUpdateTaskStatus(userId, task, "APPROVED");
@@ -155,6 +183,12 @@ export default function Tasks() {
     }
   };
 
+  /**
+   * Handle edit task
+   * @param taskId - Task ID
+   * @param request - Update note request
+   * @param onClose - Callback function to close the edit task modal
+   */
   const handleEditTask = (
     taskId: number,
     request: UpdateNoteRequest,
@@ -164,6 +198,11 @@ export default function Tasks() {
     onClose();
   };
 
+  /**
+   * Get task variant
+   * @param task - Task
+   * @returns Task variant
+   */
   const getTaskVariant = (task: Note): PanelItemVariant | undefined => {
     switch (task.priority) {
       case "HIGH":
@@ -180,42 +219,50 @@ export default function Tasks() {
   return (
     <Panel title={t("label")}>
       <Stack>
-        {tasks.map((task, index) => (
-          <Panel.CollapseItem
-            variant={getTaskVariant(task)}
-            title={task.title}
-            date={generateTaskDates(task)}
-            itemId={task.id ?? index}
-            key={task.id ?? index}
-            badges={getTaskStates(task)}
-          >
-            <Box component="article">
-              <Text>{htmlToPlainText(task.description ?? "")}</Text>
-              <Text>
-                {t("labels.created", {
-                  date: localize.date(task.created, "DD.MM.YYYY"),
-                })}
-              </Text>
-            </Box>
+        <Panel.QueryState
+          state={loadingState}
+          error={t("errors.load")}
+          isEmpty={tasks?.length === 0}
+          onRetry={refetchTasks}
+          emptyComponent={empty}
+        >
+          {tasks?.map((task, index) => (
+            <Panel.CollapseItem
+              variant={getTaskVariant(task)}
+              title={task.title}
+              date={generateTaskDates(task)}
+              itemId={task.id ?? index}
+              key={task.id ?? index}
+              badges={getTaskStates(task)}
+            >
+              <Box component="article">
+                <Text>{htmlToPlainText(task.description ?? "")}</Text>
+                <Text>
+                  {t("labels.created", {
+                    date: localize.date(task.created, "DD.MM.YYYY"),
+                  })}
+                </Text>
+              </Box>
 
-            <Group>
-              <Button onClick={() => handleUpdateTaskStatus(task)}>
-                {getStatusUpdateLocale(task)}
-              </Button>
-              {isCreator(task.creator) && (
-                <Button onClick={() => setEditingTask(task)}>
-                  {t("actions.edit")}
+              <Group>
+                <Button onClick={() => handleUpdateTaskStatus(task)}>
+                  {getStatusUpdateLocale(task)}
                 </Button>
-              )}
-            </Group>
-          </Panel.CollapseItem>
-        ))}
-        <EditTask
-          task={editingTask}
-          opened={editingTask !== null}
-          onClose={() => setEditingTask(null)}
-          onSave={handleEditTask}
-        />
+                {isCreator(task.creator) && (
+                  <Button onClick={() => setEditingTask(task)}>
+                    {t("actions.edit")}
+                  </Button>
+                )}
+              </Group>
+            </Panel.CollapseItem>
+          ))}
+          <EditTask
+            task={editingTask}
+            opened={editingTask !== null}
+            onClose={() => setEditingTask(null)}
+            onSave={handleEditTask}
+          />
+        </Panel.QueryState>
       </Stack>
     </Panel>
   );

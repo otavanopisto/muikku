@@ -6,7 +6,13 @@
   "content": {
     "empty": "Kursseja ei löytynyt",
     "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt",
-    "signUpPrompt": "Haluatko ilmoittautua tälle kurssille?"
+    "signUpPrompt": "Haluatko ilmoittautua tälle kurssille?",
+    "signupSuccess": "Olet ilmoittautunut kurssille {{courseName}} onnistuneesti.",
+    "signupFailed": "Ilmoittautuminen kurssille epäonnistui."
+  },
+  "errors": {
+    "load": "Kurssien lataaminen epäonnistui. Yritä uudelleen.",
+    "load_suggestions": "Ehdotusten lataaminen epäonnistui. Yritä uudelleen."
   },
   "label": "Kurssit",
   "label_suggestions": "Ehdotetut kurssit",
@@ -22,10 +28,13 @@
     "progressCount": "{{done}}/{{total}}",
     "showStudyDetails": "Näytä opintotiedot",
     "signUpPrompt": "Ilmoittaudu kurssille",
+    "signupSuccess": "Ilmoittautuminen onnistui",
+    "signupFailed": "Ilmoittautuminen epäonnistui",
     "studyDetails": "Opintotiedot",
     "undoneCount": "Tehtäviä tekemättä ",
     "yourWorkspaces": "Kaikki kurssisi"
   },
+
   "states": {
     "GRADED": "Suoritettu",
     "INTERIM_EVALUATION": "Välipalaute annettu",

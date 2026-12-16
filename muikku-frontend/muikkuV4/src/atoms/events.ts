@@ -3,9 +3,9 @@ import { atomWithQuery } from "jotai-tanstack-query";
 import { userAtom } from "./auth";
 import { getEventsApi } from "~/api";
 import { ListEventsTypeEnum } from "~/generated/client";
-import { FRONTPAGE_ABSENCES_QUERY_KEY } from "~/src/queryClient";
+import { ABSENCES_QUERY_KEY } from "~/src/queryClient";
 import i18n from "~/src/locales/i18n";
-import { handleApiError } from "./helpers";
+import { handleApiError, getLoadingState } from "./helpers";
 
 const eventsApi = getEventsApi();
 const { t } = i18n;
@@ -24,7 +24,7 @@ export const absencesQueryAtom = atomWithQuery((get) => {
     throw new Error("User ID is required");
   }
   return {
-    queryKey: [...FRONTPAGE_ABSENCES_QUERY_KEY, userId],
+    queryKey: [...ABSENCES_QUERY_KEY, userId],
     enabled: typeof userId === "number",
     queryFn: async () => {
       try {
@@ -44,6 +44,15 @@ export const absencesQueryAtom = atomWithQuery((get) => {
   };
 });
 
+// LOADING ATOMS
+/**
+ * Loading atom for absences for components
+ */
+export const absencesLoadingAtom = atom((get) =>
+  getLoadingState(get(absencesQueryAtom))
+);
+
+// DATA ATOMS
 /**
  * Data atom for absences for components
  */

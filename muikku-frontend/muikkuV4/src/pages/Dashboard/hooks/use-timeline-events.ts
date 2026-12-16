@@ -2,7 +2,10 @@ import type {
   DatedActivityLogEntry,
   DatedActivityLogHash,
 } from "~/src/atoms/activitylogs";
-import { userActivityLogsDataAtom } from "~/src/atoms/activitylogs";
+import {
+  userActivityLogsDataAtom,
+  userActivityLogsLoadingAtom,
+} from "~/src/atoms/activitylogs";
 import { useAtomValue } from "jotai";
 import { ActivityLogType } from "~/generated/client";
 import { localize } from "~/src/locales/i18n";
@@ -177,6 +180,7 @@ export const buildTimelineEvents = (
  */
 const useTimelineEvents = () => {
   const activities = useAtomValue(userActivityLogsDataAtom);
+  const loadingState = useAtomValue(userActivityLogsLoadingAtom);
   const { t } = useTranslation("activityLogs");
   const [filters, setFilters] = useState<ActivityLogType[]>([]);
 
@@ -205,6 +209,7 @@ const useTimelineEvents = () => {
     events,
     filters,
     setFilters,
+    loadingState,
   };
 };
 

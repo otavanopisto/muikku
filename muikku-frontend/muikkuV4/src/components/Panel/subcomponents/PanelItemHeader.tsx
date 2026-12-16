@@ -22,7 +22,7 @@ interface PanelItemHeaderProps {
  * @param props - PanelItemHeaderProps
  * @returns - PanelItemHeader component
  */
-export function PanelItemHeader(props: PanelItemHeaderProps) {
+export default function PanelItemHeader(props: PanelItemHeaderProps) {
   const { title, itemId, unseen, itemActions, badges, icons, onClick } = props;
   const actions = (
     <Menu position="bottom-end">

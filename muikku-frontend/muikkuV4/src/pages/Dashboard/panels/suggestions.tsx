@@ -2,9 +2,16 @@ import { Stack, Button, Group, Center, Loader } from "@mantine/core";
 import { Empty } from "~/src/components/Empty/empty";
 import Panel from "~/src/components/Panel/Panel";
 import { useTranslation } from "react-i18next";
-import { useNextCourseSuggestions } from "~/src/hooks/use-next-course-suggestions";
+import {
+  useNextCourseSuggestions,
+  type NextCourseSuggestion,
+} from "~/src/hooks/use-next-course-suggestions";
 import PromptDialog from "~/src/components/PromptDialog/PromptDialog";
 import { useState } from "react";
+import {
+  queryClient,
+  STUDENT_STUDY_ACTIVITY_QUERY_KEY,
+} from "~/src/queryClient";
 /**
  * Suggestions
  *
@@ -18,9 +25,11 @@ import { useState } from "react";
  * @returns Suggestions panel
  */
 export default function Suggestions() {
-  const { t } = useTranslation("workspaces");
+  const { t } = useTranslation(["workspaces", "common"]);
 
-  const [selectedCourseId, setSelectedCourseId] = useState<number | null>(null);
+  const [selectedCourse, setSelectedCourse] =
+    useState<NextCourseSuggestion | null>(null);
+
   const { nextCourseSuggestions, signUpForCourse, loadingState } =
     useNextCourseSuggestions();
 
@@ -28,64 +37,69 @@ export default function Suggestions() {
    * Handle sign up for course
    * @param courseId - Course ID
    */
-  const handleSignUpForCourse = (courseId: number) => {
-    void signUpForCourse(courseId, "");
-    setSelectedCourseId(null);
+  const handleSignUpForCourse = (suggestion: NextCourseSuggestion | null) => {
+    if (!suggestion) return;
+    void signUpForCourse(suggestion.courseId, "", suggestion.courseName);
+    setSelectedCourse(null);
   };
 
-  if (loadingState === "loading") {
-    return (
-      <Center>
-        <Loader type="dots" />
-      </Center>
-    );
-  }
+  /**
+   * Refetch suggestions function in case loading state is error
+   */
+  const refetchSuggestions = () => {
+    void queryClient.refetchQueries({
+      queryKey: [...STUDENT_STUDY_ACTIVITY_QUERY_KEY],
+    });
+  };
 
-  if (
-    nextCourseSuggestions === undefined ||
-    nextCourseSuggestions.length === 0
-  ) {
-    return (
-      <Empty
-        title={t("labels.empty_suggestions")}
-        description={t("content.empty_suggestions")}
-      />
-    );
-  }
+  const empty = (
+    <Empty
+      title={t("labels.empty_suggestions")}
+      description={t("content.empty_suggestions")}
+    />
+  );
 
   return (
     <Panel title={t("label_suggestions")}>
       <Stack>
-        {nextCourseSuggestions?.map((suggestion) => (
-          <Panel.Item
-            title={suggestion.courseName}
-            key={suggestion.courseId}
-            itemId={suggestion.courseId}
-          >
-            <Group>
-              <Button
-                onClick={() => {
-                  setSelectedCourseId(suggestion.courseId);
-                }}
-              >
-                {t("actions.signUp")}
-              </Button>
-              {suggestion?.url && (
-                <Button component="a" href={suggestion.url} target="_blank">
-                  {t("actions.view")}
+        <Panel.QueryState
+          state={loadingState}
+          error={t("errors.load_suggestions")}
+          isEmpty={nextCourseSuggestions?.length === 0}
+          onRetry={refetchSuggestions}
+          emptyComponent={empty}
+        >
+          {nextCourseSuggestions?.map((suggestion) => (
+            <Panel.Item
+              title={suggestion.courseName}
+              key={suggestion.courseId}
+              itemId={suggestion.courseId}
+            >
+              <Group>
+                <Button
+                  onClick={() => {
+                    setSelectedCourse(suggestion);
+                  }}
+                >
+                  {t("actions.signUp")}
                 </Button>
-              )}
-            </Group>
-          </Panel.Item>
-        ))}
+                {suggestion?.url && (
+                  <Button component="a" href={suggestion.url} target="_blank">
+                    {t("actions.view")}
+                  </Button>
+                )}
+              </Group>
+            </Panel.Item>
+          ))}
+        </Panel.QueryState>
       </Stack>
       <PromptDialog
-        opened={selectedCourseId !== null}
-        onConfirm={() => handleSignUpForCourse(selectedCourseId ?? 0)}
+        opened={selectedCourse !== null}
+        onConfirm={() => handleSignUpForCourse(selectedCourse)}
         title={t("labels.signUpPrompt")}
         description={t("content.signUpPrompt")}
-        onCancel={() => setSelectedCourseId(null)}
-        onClose={() => setSelectedCourseId(null)}
+        onCancel={() => setSelectedCourse(null)}
+        onClose={() => setSelectedCourse(null)}
       />
     </Panel>
   );

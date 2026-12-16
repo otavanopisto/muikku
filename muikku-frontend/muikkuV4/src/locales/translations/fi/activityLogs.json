@@ -3,7 +3,7 @@
     "empty": "Opintotapahtumia ei löytynyt"
   },
   "errors": {
-    "load": "Opintotapahtumien lataus epäonnistui. Yritä uudelleen myöhemmin."
+    "load": "Opintotapahtumien lataaminen epäonnistui. Yritä uudelleen."
   },
   "label": "Opintotapahtumat",
   "labels": {
