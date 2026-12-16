@@ -32,7 +32,10 @@ export function Dashboard() {
   const computed = useComputedColorScheme("dark");
   const [localStoragePanelIds, setLocalStoragePanelIds] = useLocalStorage({
     key: "dashboard-panels",
-    defaultValue: "1",
+    defaultValue: panels
+      .filter((panel) => panel.mandatory)
+      .map((panel) => panel.id)
+      .join(","),
   });
 
   if (!user) return null;

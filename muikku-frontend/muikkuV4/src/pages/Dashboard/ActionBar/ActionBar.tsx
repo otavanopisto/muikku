@@ -3,7 +3,7 @@ import { Menu, Group, ActionIcon } from "@mantine/core";
 import classes from "./ActionBar.module.css";
 import type { User } from "~/src/services/auth";
 import useActionBarItems from "./hooks/useActionBarItems";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 /**
@@ -22,16 +22,8 @@ interface DashboardActionsProps {
 export function DashboardActions(props: DashboardActionsProps) {
   const { t } = useTranslation();
   const [filterValue, setFilterValue] = useState("");
-  const items = useActionBarItems();
+  const { mandatoryItems, optionalItems } = useActionBarItems(filterValue);
   const { onItemClick, userPanelIds } = props;
-
-  const filteredItems = useMemo(
-    () =>
-      items.filter((panel) =>
-        panel.title.toLowerCase().includes(filterValue.toLowerCase())
-      ),
-    [items, filterValue]
-  );
 
   return (
     <Group className={classes.actionBar}>
@@ -50,14 +42,24 @@ export function DashboardActions(props: DashboardActionsProps) {
             value={filterValue}
             onChange={(event) => setFilterValue(event.currentTarget.value)}
           />
-          {filteredItems.map((panel) => (
+          {optionalItems.map((panel) => (
             <Menu.CheckboxItem
               checked={userPanelIds.includes(panel.id)}
               className={userPanelIds.includes(panel.id) ? classes.active : ""}
               onClick={() => onItemClick(panel.id)}
               key={panel.id}
             >
-              {panel.title}
+              {panel.label}
+            </Menu.CheckboxItem>
+          ))}
+          {mandatoryItems.map((panel) => (
+            <Menu.CheckboxItem
+              checked={true}
+              disabled={true}
+              className={userPanelIds.includes(panel.id) ? classes.active : ""}
+              key={panel.id}
+            >
+              {panel.label}
             </Menu.CheckboxItem>
           ))}
         </Menu.Dropdown>

@@ -39,6 +39,8 @@ export default function Suggestions() {
    */
   const handleSignUpForCourse = (suggestion: NextCourseSuggestion | null) => {
     if (!suggestion) return;
+    // the signup message is empty at this point,
+    // because the signup is just a prompt: "Yes" or "No"
     void signUpForCourse(suggestion.courseId, "", suggestion.courseName);
     setSelectedCourse(null);
   };

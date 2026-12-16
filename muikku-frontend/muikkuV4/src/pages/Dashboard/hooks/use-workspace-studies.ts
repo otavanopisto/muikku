@@ -47,8 +47,11 @@ const useWorkspaceStudies = () => {
   const loadingState: AsyncState =
     lastWorkspacesLoading === "loading" || userWorkspacesLoading === "loading"
       ? "loading"
-      : "ready";
-
+      : lastWorkspacesLoading === "error" || userWorkspacesLoading === "error"
+        ? "error"
+        : lastWorkspacesLoading === "ready" && userWorkspacesLoading === "ready"
+          ? "ready"
+          : "idle";
   const allWorkspaces: WorkspaceData[] = [...lastWorkspaces, ...userWorkspaces];
 
   return {

@@ -60,12 +60,12 @@ export function useNextCourseSuggestions() {
         color: "success",
       });
     } catch (error) {
-      handleApiError(error, t("labels.signUpFailed"));
       notifications.show({
         title: t("labels.signUpFailed"),
         message: t("content.signUpFailed", { courseName }),
         color: "error",
       });
+      handleApiError(error, t("labels.signUpFailed"));
     }
   };
 

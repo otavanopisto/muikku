@@ -1,18 +1,32 @@
-import { panels } from "~/src/pages/Dashboard/catalog/panels";
+import { panels, type Panel } from "~/src/pages/Dashboard/catalog/panels";
 import { useAtomValue } from "jotai";
 import { userAtom } from "~/src/atoms/auth";
 
-const useActionBarItems = () => {
+const useActionBarItems = (filterValue: string) => {
   const user = useAtomValue(userAtom);
-
+  const mandatoryItems: Panel[] = [];
+  const optionalItems: Panel[] = [];
   if (!user) {
-    return [];
+    return { mandatoryItems: [], optionalItems: [], filteredItems: [] };
   }
 
-  return panels.filter((panel) => {
+  const visibleItems = panels.filter((panel) => {
     if (!panel.access) return true;
     return user.roles.some((role) => panel.access?.includes(role));
   });
+
+  const filteredItems = visibleItems.filter((panel) =>
+    panel.label.toLowerCase().includes(filterValue.toLowerCase())
+  );
+
+  for (const panel of filteredItems) {
+    if (panel.mandatory) {
+      mandatoryItems.push(panel);
+    } else {
+      optionalItems.push(panel);
+    }
+  }
+  return { mandatoryItems, optionalItems, filteredItems };
 };
 
 export default useActionBarItems;
