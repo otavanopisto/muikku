@@ -41,7 +41,9 @@ export function Dashboard() {
   if (!user) return null;
 
   const userPanelIds = localStoragePanelIds
-    ? localStoragePanelIds.split(",").map((id: string) => parseInt(id))
+    ? localStoragePanelIds.split(",").map((id: string) =>
+        id.startsWith("p-") ? id : `p-${id}`
+      )
     : [];
 
   const userPanels = userPanelIds.flatMap((id) => {
@@ -49,7 +51,7 @@ export function Dashboard() {
     return panel ? [panel] : [];
   });
 
-  const handlePanelClick = (panelId: number) => {
+  const handlePanelClick = (panelId: string) => {
     if (userPanelIds.includes(panelId)) {
       setLocalStoragePanelIds(
         userPanelIds.filter((id) => id !== panelId).join(",")

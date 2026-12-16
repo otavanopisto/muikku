@@ -11,8 +11,8 @@ import { useTranslation } from "react-i18next";
  * Dashboard view actions consisting of mantine Group component */
 interface DashboardActionsProps {
   user: User;
-  onItemClick: (panelId: number) => void;
-  userPanelIds: number[];
+  onItemClick: (panelId: string) => void;
+  userPanelIds: string[];
 }
 
 /**

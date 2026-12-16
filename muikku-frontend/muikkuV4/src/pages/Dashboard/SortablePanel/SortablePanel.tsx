@@ -5,7 +5,7 @@ import { Grid } from "@mantine/core";
  * Props for a sortable panel
  */
 export interface SortablePanelProps {
-  id: number;
+  id: string;
   index: number;
   children: React.ReactNode;
 }

@@ -12,7 +12,7 @@ import i18n from "~/src/locales/i18n";
  * Panel interface
  */
 export interface Panel {
-  id: number;
+  id: string;
   label: string;
   mandatory: boolean;
   component: React.ComponentType | null;
@@ -23,47 +23,47 @@ export interface Panel {
 /** Dashboard panels */
 export const panels: Panel[] = [
   {
-    id: 1,
+    id: "p-1",
     label: i18n.t("labels.studies"),
     mandatory: false,
     access: [Role.Student],
     component: Workspaces,
   },
   {
-    id: 2,
+    id: "p-2",
     label: i18n.t("labels.messages"),
     mandatory: false,
     component: Messages,
   },
   {
-    id: 4,
+    id: "p-4",
     label: i18n.t("labels.suggestions"),
     mandatory: false,
     access: [Role.Student],
     component: Suggestions,
   },
   {
-    id: 5,
+    id: "p-5",
     label: i18n.t("labels.announcements"),
     mandatory: true,
     component: Announcements,
   },
   {
-    id: 6,
+    id: "p-6",
     label: i18n.t("labels.absences"),
     mandatory: false,
     access: [Role.Student],
     component: Absences,
   },
   {
-    id: 7,
+    id: "p-7",
     label: i18n.t("labels.tasks"),
     mandatory: false,
     access: [Role.Student],
     component: Tasks,
   },
   {
-    id: 8,
+    id: "p-8",
     label: i18n.t("labels.activities"),
     mandatory: false,
     component: Activities,
