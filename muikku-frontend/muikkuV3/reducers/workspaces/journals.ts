@@ -39,6 +39,7 @@ export interface JournalsState {
   commentsLoaded: number[];
   commentsSaving: number[];
   unreadCommentCount: number;
+  unreadCommentCountByStudent: Record<string, number>;
   filters: WorkspaceJournalFilters;
   state: ReducerStatusType;
 }
@@ -49,6 +50,7 @@ const initialJournalsState: JournalsState = {
   commentsLoaded: [],
   commentsSaving: [],
   unreadCommentCount: 0,
+  unreadCommentCountByStudent: {},
   filters: {
     showMandatory: false,
     showOthers: false,
