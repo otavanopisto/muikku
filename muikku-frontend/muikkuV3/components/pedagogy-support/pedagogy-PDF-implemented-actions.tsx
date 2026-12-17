@@ -82,10 +82,14 @@ const PedagogyPDFImplementedActions = (
   const pageHeader = (
     <View style={styles.header} fixed>
       <View style={styles.headerImageContainer}>
-        <Image
-          src="/gfx/pedagogy_form_logo_header.png"
-          style={styles.headerImage}
-        />
+        {contextType === "upperSecondary" ? (
+          <Image src="/gfx/logo_nettilukio.png" style={styles.headerImage} />
+        ) : (
+          <Image
+            src="/gfx/logo_nettiperuskoulu.png"
+            style={styles.headerImage}
+          />
+        )}
       </View>
       <View style={styles.headerInfoContainer}>
         <View style={styles.headerInfoContainerMain}>
