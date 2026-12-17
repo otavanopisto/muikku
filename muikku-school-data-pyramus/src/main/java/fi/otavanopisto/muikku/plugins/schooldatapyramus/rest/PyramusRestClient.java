@@ -41,6 +41,10 @@ class PyramusRestClient implements Serializable {
   @Inject
   private PluginSettingsController pluginSettingsController;
   
+  // JavaTimeModule required to serialize Java 8 LocalDate
+  private final ObjectMapper objectMapper = new ObjectMapper().registerModule(new JavaTimeModule());
+
+  
   @PostConstruct
   public void clientInit() {
     url = pluginSettingsController.getPluginSetting(SchoolDataPyramusPluginDescriptor.PLUGIN_NAME, "rest.url");
@@ -49,65 +53,53 @@ class PyramusRestClient implements Serializable {
     redirectUrl = pluginSettingsController.getPluginSetting(SchoolDataPyramusPluginDescriptor.PLUGIN_NAME, "rest.redirectUrl");
   }
   
-  public <T> T post(Client client, String accssToken, String path, Entity<?> entity, Class<T> type) {
+  public <T> T post(Client client, String accessToken, String path, Entity<?> entity, Class<T> type) {
     WebTarget target = client.target(url + path);
     Builder request = target.request();
-    request.header("Authorization", "Bearer " + accssToken);
+    request.header("Authorization", "Bearer " + accessToken);
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.post(entity);
-    try {
+    try (Response response = request.post(entity)) {
       return createResponse(response, type, path);
-    } finally {
-      response.close();
     }
   }
 
   @SuppressWarnings("unchecked")
-  public <T> T post(Client client, String accssToken, String path, T entity) {
+  public <T> T post(Client client, String accessToken, String path, T entity) {
     WebTarget target = client.target(url + path);
     Builder request = target.request();
-    request.header("Authorization", "Bearer " + accssToken);
+    request.header("Authorization", "Bearer " + accessToken);
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.post(Entity.entity(entity, MediaType.APPLICATION_JSON));
-    try {
+    try (Response response = request.post(Entity.json(entity))) {
       return (T) createResponse(response, entity.getClass(), path);
-    } finally {
-      response.close();
     }
   }
   
-  public <T> T put(Client client, String accssToken, String path, Entity<?> entity, Class<T> type) {
+  public <T> T put(Client client, String accessToken, String path, Entity<?> entity, Class<T> type) {
     WebTarget target = client.target(url + path);
     Builder request = target.request();
-    request.header("Authorization", "Bearer " + accssToken);
+    request.header("Authorization", "Bearer " + accessToken);
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.put(entity);
-    try {
+    try (Response response = request.put(entity)) {
       return createResponse(response, type, path);
-    } finally {
-      response.close();
     }
   }
 
   @SuppressWarnings("unchecked")
-  public <T> T put(Client client, String accssToken, String path, T entity) {
+  public <T> T put(Client client, String accessToken, String path, T entity) {
     WebTarget target = client.target(url + path);
     Builder request = target.request();
-    request.header("Authorization", "Bearer " + accssToken);
+    request.header("Authorization", "Bearer " + accessToken);
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.put(Entity.entity(entity, MediaType.APPLICATION_JSON));
-    try {
+    try (Response response = request.put(Entity.json(entity))) {
       return (T) createResponse(response, entity.getClass(), path);
-    } finally {
-      response.close();
     }
   }
 
@@ -119,12 +111,8 @@ class PyramusRestClient implements Serializable {
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.get();
-    try {
+    try (Response response = request.get()) {
       return createBridgeResponse(response, path, type);
-    }
-    finally {
-      response.close();
     }
   }
 
@@ -136,12 +124,8 @@ class PyramusRestClient implements Serializable {
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.put(payload);
-    try {
+    try (Response response = request.put(payload)) {
       return createBridgeResponse(response, path, type);
-    }
-    finally {
-      response.close();
     }
   }
   
@@ -153,12 +137,8 @@ class PyramusRestClient implements Serializable {
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.post(payload);
-    try {
+    try (Response response = request.post(payload)) {
       return createBridgeResponse(response, path, type);
-    }
-    finally {
-      response.close();
     }
   }
   
@@ -170,24 +150,19 @@ class PyramusRestClient implements Serializable {
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.get();
-    try {
+    try (Response response = request.get()) {
       return createResponse(response, type, path);
-    } finally {
-      response.close();
     }
   }
 
-  public void delete(Client client, String accssToken, String path) {
+  public void delete(Client client, String accessToken, String path) {
     WebTarget target = client.target(url + path);
     Builder request = target.request();
-    request.header("Authorization", "Bearer " + accssToken);
+    request.header("Authorization", "Bearer " + accessToken);
     if (locale != null) {
       request.header("Accept-Language", locale);
     }
-    Response response = request.delete();
-
-    try {
+    try (Response response = request.delete()) {
       switch (response.getStatus()) {
         case 200:
         case 204:
@@ -204,9 +179,6 @@ class PyramusRestClient implements Serializable {
           logger.warning(String.format("Pyramus DELETE for path %s failed (%d)", path, response.getStatus()));
           throw new SchoolDataBridgeException(response.getStatus(), String.format("Received http error %d (%s) when requesting %s", response.getStatus(), response.getEntity(), path));
       }
-    }
-    finally {
-      response.close();
     }
   }
   
@@ -299,7 +271,7 @@ class PyramusRestClient implements Serializable {
     if (responseContent != null && statusCode >= 200 && statusCode < 300) {
       // ok response with entity 
       try {
-        entity = new ObjectMapper().registerModule(new JavaTimeModule()).readValue(responseContent, type);
+        entity = objectMapper.readValue(responseContent, type);
       }
       catch (Exception e) {
         logger.log(Level.SEVERE, String.format("Failed to deserialize path %s entity %s from %s", path, type.getSimpleName(), responseContent), e);

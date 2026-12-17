@@ -5,7 +5,7 @@
   <parent>
     <groupId>fi.otavanopisto.muikku</groupId>
     <artifactId>parent</artifactId>
-    <version>1.1.293-SNAPSHOT</version>
+    <version>1.1.296-SNAPSHOT</version>
     <relativePath>../pom.xml</relativePath>
   </parent>
 
@@ -18,7 +18,7 @@
     <!-- Selenium -->
     <selenium-java.version>4.1.3</selenium-java.version>
     <wiremock.version>2.6.0</wiremock.version>
-    <mariadb-java-client.version>3.5.0</mariadb-java-client.version>
+    <mariadb-java-client.version>3.5.11</mariadb-java-client.version>
     <wildfly-download-url>https://github.com/wildfly/wildfly/releases/download/26.1.2.Final/wildfly-26.1.2.Final.zip</wildfly-download-url>
   </properties>
 
@@ -90,14 +90,14 @@
     <dependency>
       <groupId>fi.otavanopisto.pyramus</groupId>
       <artifactId>rest-model</artifactId>
-      <version>0.7.278-SNAPSHOT</version>
+      <version>0.7.281-SNAPSHOT</version>
       <scope>test</scope>
     </dependency>
 
     <dependency>
       <groupId>fi.otavanopisto.pyramus</groupId>
       <artifactId>pyramus-webhooks</artifactId>
-      <version>0.7.278-SNAPSHOT</version>
+      <version>0.7.281-SNAPSHOT</version>
       <scope>test</scope>
     </dependency>
 
@@ -154,11 +154,6 @@
     <dependency>
       <groupId>fi.otavanopisto.muikku</groupId>
       <artifactId>core-plugins-persistence</artifactId>
-    </dependency>
-
-    <dependency>
-      <groupId>fi.otavanopisto.muikku</groupId>
-      <artifactId>muikku-school-data-pyramus-persistence</artifactId>
     </dependency>
 
     <dependency>
@@ -320,7 +315,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>2.16</version>
             <configuration>
               <skip>true</skip>
             </configuration>
@@ -330,7 +324,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-failsafe-plugin</artifactId>
-            <version>2.16</version>
             <configuration>
             
               <dependenciesToScan>
@@ -723,7 +716,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>2.16</version>
             <configuration>
               <skip>true</skip>
             </configuration>
@@ -732,7 +724,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-failsafe-plugin</artifactId>
-            <version>2.16</version>
             <configuration>
 
               <dependenciesToScan>
@@ -1053,7 +1044,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-surefire-plugin</artifactId>
-            <version>2.16</version>
             <configuration>
               <skip>true</skip>
             </configuration>
@@ -1062,7 +1052,6 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-failsafe-plugin</artifactId>
-            <version>2.16</version>
             <configuration>
               <includes>
                 <include>fi/otavanopisto/muikku/wcag/${it.package}/*AT.java</include>
