@@ -15,6 +15,12 @@ import { Action, Dispatch } from "redux";
  */
 interface LoginButtonProps extends WithTranslation {
   modifier?: string;
+  /**
+   * If true, the login button will redirect to the current page
+   * If a string, the login button will redirect to the specified URL
+   * @default false
+   */
+  redirectUrl?: string | boolean;
 }
 
 /**
@@ -38,7 +44,15 @@ class LoginButton extends React.Component<LoginButtonProps, LoginButtonState> {
    * render
    */
   render() {
-    const { t } = this.props;
+    const { t, redirectUrl = false } = this.props;
+
+    let href = "/login";
+
+    if (typeof redirectUrl === "string") {
+      href += `?redirectUrl=${redirectUrl}`;
+    } else if (typeof redirectUrl === "boolean" && redirectUrl) {
+      href += `?redirectUrl=${window.location.pathname}`;
+    }
 
     return (
       <Link
@@ -46,7 +60,7 @@ class LoginButton extends React.Component<LoginButtonProps, LoginButtonState> {
         className={`button button--login ${
           this.props.modifier ? "button--" + this.props.modifier : ""
         }`}
-        href={`/login?redirectUrl=${window.location.pathname}`}
+        href={href}
       >
         <span>{t("actions.signIn")}</span>
       </Link>
