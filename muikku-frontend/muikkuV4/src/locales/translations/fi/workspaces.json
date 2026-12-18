@@ -1,0 +1,48 @@
+{
+  "actions": {
+    "signUp": "Ilmoittaudu",
+    "view": "Näytä"
+  },
+  "content": {
+    "empty": "Kursseja ei löytynyt",
+    "empty_suggestions": "Yhtään ohjaajan tai opettajan antamaa ehdotusta seuraavaksi kurssiksi ei löytynyt",
+    "signUpPrompt": "Haluatko ilmoittautua tälle kurssille?",
+    "signUpSuccess": "Olet ilmoittautunut kurssille {{courseName}} onnistuneesti.",
+    "signUpFailed": "Ilmoittautuminen kurssille epäonnistui."
+  },
+  "errors": {
+    "load": "Kurssien lataaminen epäonnistui. Yritä uudelleen.",
+    "load_suggestions": "Ehdotusten lataaminen epäonnistui. Yritä uudelleen."
+  },
+  "label": "Kurssit",
+  "label_suggestions": "Ehdotetut kurssit",
+  "labels": {
+    "assignments": "Tehtävät",
+    "doneCount": "Tehtäviä tehty",
+    "empty": "Ei kursseja",
+    "empty_suggestions": "Ei ehdotuksia",
+    "exercises": "Harjoitustehtävät",
+    "goToWorkspace": "Siirry kurssille",
+    "hideStudyDetails": "Piilota opintotiedot",
+    "lastWorkspaces": "Viimeisimmät kurssit",
+    "progressCount": "{{done}}/{{total}}",
+    "showStudyDetails": "Näytä opintotiedot",
+    "signUpPrompt": "Ilmoittaudu kurssille",
+    "signUpSuccess": "Ilmoittautuminen onnistui",
+    "signUpFailed": "Ilmoittautuminen epäonnistui",
+    "studyDetails": "Opintotiedot",
+    "undoneCount": "Tehtäviä tekemättä ",
+    "yourWorkspaces": "Kaikki kurssisi"
+  },
+
+  "states": {
+    "GRADED": "Suoritettu",
+    "INTERIM_EVALUATION": "Välipalaute annettu",
+    "INTERIM_EVALUATION_REQUEST": "Välipalautepyyntö",
+    "ONGOING": "Kesken",
+    "PENDING": "Odottaa arviointia",
+    "SUGGESTED_NEXT": "Ehdotettu seuraavaksi",
+    "SUPPLEMENTATIONREQUEST": "Täydennettävä",
+    "TRANSFERRED": "Hyväksiluettu"
+  }
+}

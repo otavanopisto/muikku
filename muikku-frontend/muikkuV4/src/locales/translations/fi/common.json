@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "cancel": "Peruuta",
+    "confirm": "Tallenna",
+    "retry": "Yritä uudelleen"
+  },
+  "errors": {
+    "userIdentifierRequired": "Käyttäjän tunniste puuttuu. Yritä uudelleen myöhemmin."
+  },
+  "labels": {
+    "absences": "Poissaolot",
+    "activities": "Tapahtumat",
+    "announcements": "Tiedotteet",
+    "continueStudies": "Jatka opintoja: {{location}}",
+    "dashboardActions": "Toiminnot",
+    "messages": "Viestit",
+    "pinned": "Kiinnitetty",
+    "pinnedToSelf": "Kiinnitetty itselle",
+    "searchPanels": "Hae paneeleja",
+    "selectPlaceholder": "Valitse",
+    "studies": "Opinnot",
+    "suggestions": "Ehdotukset",
+    "tasks": "Opintotehtävät"
+  },
+  "validation": {
+    "description": "Kuvaus on pakollinen tieto",
+    "endDate": "Loppusaika on pakollinen tieto",
+    "startDate": "Aloitusaika on pakollinen tieto",
+    "title": "Otsikko on pakollinen tieto"
+  }
+}

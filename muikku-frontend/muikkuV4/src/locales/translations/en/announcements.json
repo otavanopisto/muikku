@@ -1,0 +1,27 @@
+{
+  "actions": {
+    "pin": "Pin announcement",
+    "setRead": "Mark as read",
+    "setUnread": "Mark as unread",
+    "unpin": "Unpin announcement"
+  },
+  "content": {
+    "empty": "No announcements were found"
+  },
+  "errors": {
+    "load": "Failed to load announcements. Please try again later.",
+    "togglePin": "Failed to change the announcement pin. Please try again later.",
+    "toggleRead": "Failed to change the announcement read state. Please try again later."
+  },
+  "label": "Announcements",
+  "labels": {
+    "empty": "No announcements",
+    "unreadCount": "Unread announcements"
+  },
+  "state": {
+    "PINNED": "Pinned",
+    "READ": "Read",
+    "UNPINNED": "Unpinned",
+    "UNREAD": "Unread"
+  }
+}

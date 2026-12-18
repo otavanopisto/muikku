@@ -7,7 +7,7 @@ import { useTiptapEditorV2 } from "@/hooks/use-tiptap-editor-v2";
 import type { ButtonProps } from "@/components/tiptap-ui-primitive/button";
 import { Button } from "@/components/tiptap-ui-primitive/button";
 
-import { useImageAlign, type UseImageAlignConfig } from "./useImageAlign";
+import { useImageAlign, type UseImageAlignConfig } from "./UseImageAlign";
 
 export type ImageAlignButtonProps = Omit<ButtonProps, "type"> &
   UseImageAlignConfig;

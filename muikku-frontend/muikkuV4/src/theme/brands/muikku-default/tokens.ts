@@ -10,8 +10,9 @@ export const muikkuTokens = {
   }, */
   dark: {
     body: "#0B1120", // from mockup
-    text: "#F8FAFC",
-    dimmed: "#94A3B8",
+    text: "#c9c9c9", // site text primary
+    dimmed: "#a1bccf", // site text secondary
+    link: "#64c1ff", // site link primary
     default: "#1E293B", // elevated panels
     defaultHover: "#334155",
     defaultBorder: "#334155",

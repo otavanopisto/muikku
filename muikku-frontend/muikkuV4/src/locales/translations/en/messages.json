@@ -1,0 +1,12 @@
+{
+  "content": {
+    "empty": "No messages were found"
+  },
+  "errors": {
+    "load": "Failed to load messages. Please try again later."
+  },
+  "label": "Messages",
+  "labels": {
+    "empty": "No messages"
+  }
+}

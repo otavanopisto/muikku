@@ -5,7 +5,7 @@ import {
   NodeViewWrapper,
   type ReactNodeViewProps,
 } from "@tiptap/react";
-import { useImageResize } from "./useImageResize";
+import { useImageResize } from "./UseImageResize";
 import { openImagePropertiesModal } from "./helpers";
 
 /**

@@ -1,0 +1,31 @@
+{
+  "actions": {
+    "cancel": "Cancel",
+    "confirm": "Save",
+    "retry": "Retry"
+  },
+  "errors": {
+    "userIdentifierRequired": "User identifier is missing. Please try again later."
+  },
+  "labels": {
+    "absences": "Absences",
+    "activities": "Activities",
+    "announcements": "Announcements",
+    "continueStudies": "Continue studies: {{location}}",
+    "dashboardActions": "Actions",
+    "messages": "Messages",
+    "pinned": "Pinned",
+    "pinnedToSelf": "Pinned for you",
+    "searchPanels": "Search panels",
+    "selectPlaceholder": "Select",
+    "studies": "Studies",
+    "suggestions": "Suggestions",
+    "tasks": "Study tasks"
+  },
+  "validation": {
+    "description": "Description is required",
+    "endDate": "End date is required",
+    "startDate": "Start date is required",
+    "title": "Title is required"
+  }
+}

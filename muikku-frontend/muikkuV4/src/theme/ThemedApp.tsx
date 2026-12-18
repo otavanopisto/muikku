@@ -3,6 +3,7 @@ import { MantineProvider, useComputedColorScheme } from "@mantine/core";
 import { useAtomValue } from "jotai";
 import { brandIdAtom } from "../atoms/theme";
 import { brandRegistry } from "src/theme/brands";
+import { Notifications } from "@mantine/notifications";
 import { useEffect } from "react";
 
 /**
@@ -32,6 +33,7 @@ export function ThemedApp({ children }: { children: React.ReactNode }) {
       cssVariablesResolver={brand.cssVariablesResolver}
       defaultColorScheme="light"
     >
+      <Notifications />
       <SyncTiptapDarkClass />
       {children}
     </MantineProvider>
