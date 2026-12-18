@@ -57,7 +57,7 @@ export default defineConfig([
       "no-var": "error",
 
       // TypeScript rules from old config
-      "@typescript-eslint/no-unused-vars": "off",
+      "@typescript-eslint/no-unused-vars": "warn",
       "@typescript-eslint/no-explicit-any": "warn",
       "@typescript-eslint/no-empty-interface": "off",
       "@typescript-eslint/no-unsafe-assignment": "warn",
@@ -78,10 +78,15 @@ export default defineConfig([
           contexts: [
             "TSMethodSignature",
             "TSInterfaceDeclaration",
+            "TSTypeAliasDeclaration",
             "ClassDeclaration",
             "ClassExpression",
             "MethodDefinition",
             "FunctionDeclaration",
+            "VariableDeclarator > ArrowFunctionExpression",
+            "VariableDeclarator > FunctionExpression",
+            "ExportDefaultDeclaration > ArrowFunctionExpression",
+            "ExportDefaultDeclaration > FunctionExpression",
           ],
           require: {
             ClassDeclaration: true,
@@ -89,6 +94,12 @@ export default defineConfig([
             MethodDefinition: true,
             FunctionDeclaration: true,
           },
+        },
+      ],
+      "jsdoc/require-param": [
+        "warn",
+        {
+          checkDestructured: false,
         },
       ],
 
