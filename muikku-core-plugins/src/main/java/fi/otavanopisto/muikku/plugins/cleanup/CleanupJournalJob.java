@@ -103,7 +103,7 @@ public class CleanupJournalJob extends CleanupJob {
   }
 
   @Override
-  protected void toggleEnabled(boolean enabled) {
+  public void toggleEnabled(boolean enabled) {
     systemSettingsController.setSetting(SETTING_ENABLED, Boolean.toString(enabled));
 
   }
