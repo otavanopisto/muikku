@@ -2,8 +2,15 @@ import type {
   MaterialAssigmentType,
   MaterialContentNode,
 } from "~/generated/client";
+import {
+  buildTocTree,
+  groupTocChildren as groupTocItems,
+  tocItemBase,
+  type TocChildGroup as TocItemGroup,
+} from "~/src/utils/materials/toc";
+
 /**
- * Table of contents item.
+ * Reading table-of-contents item.
  */
 export interface TocItem {
   id: number;
@@ -14,51 +21,25 @@ export interface TocItem {
   maxPoints?: number;
   children: TocItem[];
 }
-export type TocChildGroup =
-  | { type: "pages"; items: TocItem[] }
-  | { type: "folder"; item: TocItem };
 
-/**
- * Whether the node is a folder.
- * @param node - Material content node
- */
-export function isFolderNode(node: MaterialContentNode) {
-  return node.type === "folder" || (node.children?.length ?? 0) > 0;
-}
+export type TocChildGroup = TocItemGroup<TocItem>;
 
 /**
  * Build a TOC tree from material content nodes.
  * @param nodes - Root material content nodes
  */
 export function buildTocItems(nodes: MaterialContentNode[]): TocItem[] {
-  return nodes.map((node, index) => ({
-    id: node.workspaceMaterialId ?? index,
-    title: node.title,
-    path: node.path ?? "",
-    isFolder: isFolderNode(node),
-    assignmentType: node.assignmentType,
+  return buildTocTree(nodes, (node, index, children) => ({
+    ...tocItemBase(node, index),
     maxPoints: node.maxPoints,
-    children: buildTocItems(node.children ?? []),
+    children,
   }));
 }
+
 /**
  * Group consecutive pages so they can share one rail.
- * Folders stay outside the rail.
- * @param items - Children of a folder (or root)
+ * @param items - Children of a folder, or the root items
  */
 export function groupTocChildren(items: TocItem[]): TocChildGroup[] {
-  const groups: TocChildGroup[] = [];
-  for (const item of items) {
-    if (item.isFolder) {
-      groups.push({ type: "folder", item });
-      continue;
-    }
-    const last = groups.at(-1);
-    if (last?.type === "pages") {
-      last.items.push(item);
-    } else {
-      groups.push({ type: "pages", items: [item] });
-    }
-  }
-  return groups;
+  return groupTocItems(items);
 }

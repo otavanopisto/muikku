@@ -1,5 +1,5 @@
 import type { MaterialContentNode } from "~/generated/client";
-import { isFolderNode } from "./tocItems";
+import { getPageNodes, isFolderNode } from "./node";
 
 /**
  * Absolute materials URL for a node path (or the materials root).
@@ -33,6 +33,9 @@ interface IndexedNode {
 
 /**
  * Index the node tree by path.
+ * @param nodes - Material content nodes
+ * @param parent - Parent node
+ * @param byPath - Map of path to indexed node
  */
 function indexNodes(
   nodes: MaterialContentNode[],
@@ -52,17 +55,20 @@ function indexNodes(
 
 /**
  * Page children of a folder, or root-level pages when section is null.
+ * @param section - Folder or null
+ * @param roots - Root material content nodes
  */
 function pageChildren(
   section: MaterialContentNode | null,
   roots: MaterialContentNode[]
 ): MaterialContentNode[] {
   const list = section ? (section.children ?? []) : roots;
-  return list.filter((child) => !isFolderNode(child));
+  return getPageNodes(list);
 }
 
 /**
  * First folder path, else first root page path.
+ * @param nodes - Root material content nodes
  */
 function firstNavigablePath(nodes: MaterialContentNode[]): string | undefined {
   for (const node of nodes) {
@@ -120,6 +126,23 @@ export function resolveMaterialLocation(
   const hit = byPath.get(normalizedSplat);
 
   if (!hit) {
+    const parentPath = normalizedSplat.includes("/")
+      ? normalizedSplat.slice(0, normalizedSplat.lastIndexOf("/"))
+      : "";
+    const parentHit = parentPath ? byPath.get(parentPath) : undefined;
+    if (parentHit) {
+      const section = isFolderNode(parentHit.node)
+        ? parentHit.node
+        : parentHit.parent;
+      return {
+        status: "ok",
+        splat: normalizedSplat,
+        section,
+        pages: pageChildren(section, nodes),
+        page: null,
+        defaultPath,
+      };
+    }
     return {
       status: "not-found",
       splat: normalizedSplat,

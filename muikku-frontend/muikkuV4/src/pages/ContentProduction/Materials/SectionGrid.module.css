@@ -1,0 +1,207 @@
+.splitWrap {
+  position: relative;
+  min-height: 100%;
+}
+
+.stackHandleSlot {
+  position: sticky;
+  top: 1rem;
+  z-index: 4;
+  display: flex;
+  align-items: flex-start;
+  height: 0;
+  pointer-events: none;
+}
+
+.stackHandleSlot[data-side="end"] {
+  justify-content: flex-end;
+}
+
+.stackHandleSlot[data-side="start"] {
+  justify-content: flex-start;
+}
+
+.stackHandle {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 2.25rem;
+  padding: 0.5rem;
+  color: var(--mantine-color-text);
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  pointer-events: auto;
+}
+
+.stackHandleLabel {
+  display: block;
+  writing-mode: vertical-rl;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  line-height: 1.15;
+}
+
+.stackHandleSlot[data-side="end"] .stackHandle {
+  border-inline-end: none;
+  border-radius: var(--mantine-radius-sm) 0 0 var(--mantine-radius-sm);
+  box-shadow: -6px 0 16px rgb(0 0 0 / 0.28);
+}
+
+.stackHandleSlot[data-side="start"] .stackHandle {
+  border-inline-start: none;
+  border-radius: 0 var(--mantine-radius-sm) var(--mantine-radius-sm) 0;
+  box-shadow: 6px 0 16px rgb(0 0 0 / 0.28);
+}
+
+.split {
+  --split-rows: 1;
+  --split-space: 25px;
+  --split-divider: var(--mantine-color-default-border);
+  --material-column-min: 40rem;
+  --material-column-max: 57.5rem;
+  --split-peek: 2rem;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(calc(var(--split-rows) - 1), auto) minmax(0, 1fr);
+  row-gap: var(--split-space);
+  width: 100%;
+  min-height: 100%;
+}
+
+.columnTabs {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  background: var(--mantine-color-body);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.split[data-mode="tabs"] .col,
+.split[data-mode="tabs"] .colEditor,
+.split[data-mode="tabs"] .colPreview {
+  width: 100%;
+  max-width: none;
+  justify-self: stretch;
+}
+
+.split[data-mode="tabs"] .col::after,
+.split[data-mode="tabs"] .colEditor::after,
+.split[data-mode="tabs"] .colPreview::after {
+  content: none;
+}
+
+.split[data-mode="tabs"][data-front="editor"] .colPreview,
+.split[data-mode="tabs"][data-front="preview"] .colEditor {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.col {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-column: 1;
+  grid-row: 1 / -1;
+  align-items: start;
+  width: min(var(--material-column-min), 100%);
+  min-width: 0;
+  min-height: 100%;
+  padding: var(--split-space);
+  background: var(--mantine-color-body);
+}
+
+.col::after {
+  content: none;
+  position: absolute;
+  inset-block: 0;
+  inset-inline: auto 0;
+  width: 1px;
+  background: var(--split-divider);
+  pointer-events: none;
+}
+
+.split:not([data-front="preview"]) .colEditor::after {
+  content: "";
+}
+
+.split[data-front="preview"] .colPreview::after {
+  content: "";
+  inset-inline: 0 auto;
+}
+
+.colEditor {
+  justify-self: start;
+}
+
+.colPreview {
+  justify-self: end;
+}
+
+.plusRow {
+  display: flex;
+  justify-content: center;
+  align-self: start;
+}
+
+.scrollTarget {
+  scroll-margin-top: var(--mantine-spacing-md);
+}
+
+.split[data-mode="tabs"] .scrollTarget {
+  scroll-margin-top: 3.5rem;
+}
+
+.cell[data-flash] {
+  border-radius: var(--mantine-radius-md);
+  animation: page-flash 1.1s ease-out;
+}
+
+@container workspace-main (max-width: 42rem) {
+  .split:not([data-mode="tabs"]):not([data-front="preview"]) .colEditor {
+    max-width: calc(100% - var(--split-peek));
+  }
+
+  .split:not([data-mode="tabs"])[data-front="preview"] .colPreview {
+    max-width: calc(100% - var(--split-peek));
+  }
+}
+
+@container workspace-main (min-width: 80rem) {
+  .split {
+    width: max(100%, calc(2 * var(--material-column-min)));
+    max-width: calc(2 * var(--material-column-max));
+    grid-template-columns:
+      minmax(var(--material-column-min), 1fr)
+      minmax(var(--material-column-min), 1fr);
+  }
+
+  .col {
+    width: auto;
+    max-width: none;
+    justify-self: stretch;
+  }
+
+  .colEditor {
+    grid-column: 1;
+  }
+
+  .colPreview {
+    grid-column: 2;
+  }
+}
+
+@keyframes page-flash {
+  0% {
+    box-shadow: 0 0 0 3px var(--mantine-color-yellow-4);
+  }
+
+  100% {
+    box-shadow: none;
+  }
+}

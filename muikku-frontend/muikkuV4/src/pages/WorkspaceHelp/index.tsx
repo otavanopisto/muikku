@@ -3,6 +3,7 @@ import { useOutletContext, useParams } from "react-router";
 import { useAtomValue } from "jotai";
 import { workspaceInfoAtom } from "src/atoms/workspace";
 import { WorkspaceContentLayout } from "src/layouts";
+import type { WorkspaceOverlayContextValue } from "~/src/layouts/WorkspaceOverlayLayout";
 
 /**
  * Placeholder help TOC.
@@ -18,7 +19,7 @@ const HELP_TOC = [
 export function WorkspaceHelp() {
   const { workspaceUrlName } = useParams();
   const workspaceInfo = useAtomValue(workspaceInfoAtom);
-  const { onClose } = useOutletContext<{ onClose: () => void }>();
+  const { onClose } = useOutletContext<WorkspaceOverlayContextValue>();
 
   return (
     <WorkspaceContentLayout

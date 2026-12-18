@@ -1,9 +1,12 @@
-import { type LoaderFunction } from "react-router";
+/* eslint-disable @typescript-eslint/only-throw-error */
+import { redirect, type LoaderFunction } from "react-router";
 import {
   currentStudentIdAtom,
   guiderStudentsQueryAtom,
 } from "src/atoms/guider";
-import { setAtomValue } from "src/jotaiStore";
+import { getAtomValue, setAtomValue } from "src/jotaiStore";
+import { firstContentProductionKind } from "../layouts/ContentProductionLayout/kinds";
+import { workspacePermissionsAtom } from "../atoms/permissions";
 
 export const routeLoaders: Record<string, LoaderFunction> = {
   environmentLoader: () => null,
@@ -32,6 +35,17 @@ export const routeLoaders: Record<string, LoaderFunction> = {
     setAtomValue(currentStudentIdAtom, studentId);
 
     return null;
+  },
+  contentProductionIndexLoader: ({ params }) => {
+    const kind = firstContentProductionKind(
+      getAtomValue(workspacePermissionsAtom)
+    );
+    if (!kind || !params.workspaceUrlName) {
+      throw new Response("Not found", { status: 404 });
+    }
+    return redirect(
+      `/workspace/${params.workspaceUrlName}/contentProduction/${kind}`
+    );
   },
   workspaceLoader: () => null,
   workspaceHomeLoader: () => null,
