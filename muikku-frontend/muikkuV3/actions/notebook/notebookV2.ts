@@ -35,7 +35,7 @@ import { NotebookNoteUiMode } from "~/reducers/notebook/notebookV2";
 const workspaceNotesApi = MApi.getWorkspaceNotesApi();
 const userApi = MApi.getUserApi();
 
-// ACTION TYPES
+// ACTION TYPESs
 
 export type NOTEBOOK_V2_UPDATE_STATE = SpecificActionType<
   "NOTEBOOK_V2_UPDATE_STATE",

@@ -6,11 +6,13 @@ import { displayNotification } from "../base/notifications";
 import {
   JournalsState,
   WorkspaceJournalFilters,
+  WorkspaceJournalWithComments,
 } from "~/reducers/workspaces/journals";
 import { Dispatch, Action } from "redux";
 import {
   CreateWorkspaceJournalCommentRequest,
   UpdateWorkspaceJournalCommentRequest,
+  WorkspaceJournalComment,
   WorkspaceJournalEntry,
 } from "~/generated/client";
 import MApi, { isMApiError } from "~/api/api";
@@ -85,6 +87,11 @@ export type JOURNALS_FEEDBACK_LOAD = SpecificActionType<
   JournalActionUpdate
 >;
 
+export type JOURNALS_UPDATE_UNREAD_COMMENT_COUNT = SpecificActionType<
+  "JOURNALS_UPDATE_UNREAD_COMMENT_COUNT",
+  JournalActionUpdate
+>;
+
 // Workspace journal loading triggers
 
 /**
@@ -99,17 +106,6 @@ export interface LoadCurrentWorkspaceJournalsFromServerTriggerType {
  */
 export interface LoadMoreCurrentWorkspaceJournalsFromServerTriggerType {
   (): AnyActionType;
-}
-
-/**
- * LoadWorkspaceJournalCommentsFromServerTriggerType
- */
-export interface LoadWorkspaceJournalCommentsFromServerTriggerType {
-  (data: {
-    workspaceId: number;
-    journalEntryId: number;
-    isCurrent: boolean;
-  }): AnyActionType;
 }
 
 // Workspace journal trigger types
@@ -222,6 +218,13 @@ export interface LoadWorkspaceJournalFeedbackTriggerType {
 }
 
 /**
+ * LoadUnreadJournalCommentsCountTriggerType
+ */
+export interface LoadUnreadJournalCommentsCountTriggerType {
+  (): AnyActionType;
+}
+
+/**
  * loadCurrentWorkspaceJournalsFromServer
  * @param userEntityId userEntityId
  */
@@ -250,69 +253,6 @@ const loadMoreCurrentWorkspaceJournalsFromServer: LoadMoreCurrentWorkspaceJourna
           getState
         )
       );
-    };
-  };
-
-/**
- * loadWorkspaceJournalCommentsFromServer
- * @param data data
- */
-const loadWorkspaceJournalCommentsFromServer: LoadWorkspaceJournalCommentsFromServerTriggerType =
-  function loadWorkspaceJournalCommentsFromServer(data) {
-    return async (
-      dispatch: (arg: AnyActionType) => Dispatch<Action<AnyActionType>>,
-      getState: () => StateType
-    ) => {
-      const workspaceApi = MApi.getWorkspaceApi();
-
-      try {
-        const journalCommentList =
-          await workspaceApi.getWorkspaceJournalComments({
-            workspaceId: data.workspaceId,
-            journalEntryId: data.journalEntryId,
-          });
-
-        const currentJournalsState = getState().journals;
-
-        const index = currentJournalsState.journals.findIndex(
-          (j) => j.id === data.journalEntryId
-        );
-
-        const updatedJournalsList = [...currentJournalsState.journals];
-
-        updatedJournalsList[index].comments = journalCommentList;
-
-        dispatch({
-          type: "JOURNALS_COMMENTS_LOAD",
-          payload: {
-            original: currentJournalsState,
-            updated: {
-              journals: updatedJournalsList,
-              currentJournal: data.isCurrent && {
-                ...updatedJournalsList[index],
-              },
-              hasMore: currentJournalsState.hasMore,
-              userEntityId: currentJournalsState.userEntityId,
-              state: currentJournalsState.state,
-            },
-          },
-        });
-      } catch (err) {
-        if (!isMApiError(err)) {
-          throw err;
-        }
-
-        dispatch(
-          displayNotification(
-            i18n.t("notifications.loadError", {
-              ns: "journal",
-              context: "comments",
-              error: err.message,
-            }),
-            "error"
-          )
-        );
-      }
     };
   };
 
@@ -461,6 +401,9 @@ const deleteWorkspaceJournalInCurrentWorkspace: DeleteWorkspaceJournalInCurrentW
         });
 
         const currentJournalsState = state.journals;
+        const unreadOnEntry =
+          currentJournalsState.journals.find((j) => j.id === data.journal.id)
+            ?.unreadCommentCount || 0;
 
         dispatch({
           type: "JOURNALS_DELETE",
@@ -469,6 +412,10 @@ const deleteWorkspaceJournalInCurrentWorkspace: DeleteWorkspaceJournalInCurrentW
             updated: {
               journals: currentJournalsState.journals.filter(
                 (j) => j.id !== data.journal.id
+              ),
+              unreadCommentCount: Math.max(
+                0,
+                currentJournalsState.unreadCommentCount - unreadOnEntry
               ),
               hasMore: currentJournalsState.hasMore,
               userEntityId: currentJournalsState.userEntityId,
@@ -539,21 +486,20 @@ const setCurrentJournal: SetCurrentJournalTriggerType =
 
             const currentJournalsStateAfter = getState().journals;
 
-            const index = currentJournalsStateAfter.journals.findIndex(
-              (j) => j.id === data.currentJournal.id
+            const readState = applyCommentsReadToJournalsState(
+              currentJournalsStateAfter,
+              data.currentJournal.id,
+              journalCommentList
             );
-
-            const updatedJournalsList = [...currentJournalsStateAfter.journals];
-
-            updatedJournalsList[index].comments = journalCommentList;
 
             dispatch({
               type: "JOURNALS_COMMENTS_LOAD",
               payload: {
                 original: currentJournalsStateAfter,
                 updated: {
-                  journals: updatedJournalsList,
-                  currentJournal: data.currentJournal,
+                  journals: readState.journals,
+                  currentJournal: readState.updatedJournal,
+                  unreadCommentCount: readState.unreadCommentCount,
                   commentsLoaded: [
                     ...currentJournalsStateAfter.commentsLoaded,
                     data.currentJournal.id,
@@ -961,10 +907,104 @@ const loadWorkspaceJournalFeedback: LoadWorkspaceJournalFeedbackTriggerType =
     };
   };
 
+/**
+ * loadUnreadJournalCommentsCount
+ */
+const loadUnreadJournalCommentsCount: LoadUnreadJournalCommentsCountTriggerType =
+  function loadUnreadJournalCommentsCount() {
+    return async (dispatch, getState) => {
+      const state = getState();
+
+      if (!state.status.loggedIn) {
+        return;
+      }
+
+      const workspaceId =
+        state.status.currentWorkspaceId ||
+        state.workspaces.currentWorkspace?.id;
+
+      if (!workspaceId) {
+        return;
+      }
+
+      try {
+        const workspaceApi = MApi.getWorkspaceApi();
+        const count = await workspaceApi.countUnreadJournalCommentsByWorkspace({
+          workspaceId,
+        });
+
+        dispatch({
+          type: "JOURNALS_UPDATE_UNREAD_COMMENT_COUNT",
+          payload: {
+            original: state.journals,
+            updated: {
+              ...state.journals,
+              unreadCommentCount: count || 0,
+            },
+          },
+        });
+      } catch (err) {
+        if (!isMApiError(err)) {
+          throw err;
+        }
+        dispatch(
+          displayNotification(
+            i18n.t("notifications.loadError", {
+              ns: "journal",
+              context: "unreadCommentCount",
+            }),
+            "error"
+          )
+        );
+      }
+    };
+  };
+
+/**
+ * Clears unread comments on one journal and subtracts them from the workspace total.
+ * Backend marks comments as read when they are fetched.
+ * @param journalsState journalsState
+ * @param journalEntryId journalEntryId
+ * @param comments comments
+ */
+function applyCommentsReadToJournalsState(
+  journalsState: JournalsState,
+  journalEntryId: number,
+  comments?: WorkspaceJournalComment[]
+): Pick<JournalsState, "journals" | "unreadCommentCount"> & {
+  updatedJournal?: WorkspaceJournalWithComments;
+} {
+  const unreadOnEntry =
+    journalsState.journals.find((j) => j.id === journalEntryId)
+      ?.unreadCommentCount || 0;
+
+  let updatedJournal: WorkspaceJournalWithComments | undefined;
+
+  const journals = journalsState.journals.map((journal) => {
+    if (journal.id !== journalEntryId) {
+      return journal;
+    }
+    updatedJournal = {
+      ...journal,
+      comments: comments ?? journal.comments,
+      unreadCommentCount: 0,
+    };
+    return updatedJournal;
+  });
+
+  return {
+    journals,
+    updatedJournal,
+    unreadCommentCount: Math.max(
+      0,
+      journalsState.unreadCommentCount - unreadOnEntry
+    ),
+  };
+}
+
 export {
   loadCurrentWorkspaceJournalsFromServer,
   loadMoreCurrentWorkspaceJournalsFromServer,
-  loadWorkspaceJournalCommentsFromServer,
   createWorkspaceJournalForCurrentWorkspace,
   updateWorkspaceJournalInCurrentWorkspace,
   deleteWorkspaceJournalInCurrentWorkspace,
@@ -974,4 +1014,5 @@ export {
   updatedWorkspaceJournalComment,
   deleteWorkspaceJournalComment,
   loadWorkspaceJournalFeedback,
+  loadUnreadJournalCommentsCount,
 };
