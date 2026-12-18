@@ -12143,8 +12143,7 @@ paths:
           content:
             application/json:
               schema:
-                type: integer
-                format: int64
+                $ref: "#/components/schemas/WorkspaceJournalUnreadCommentCount"
         "400":
           description: Invalid request was sent to the server
         "500":
@@ -20505,7 +20504,23 @@ components:
           type: boolean
         archivable:
           type: boolean
-
+    
+    WorkspaceJournalUnreadCommentCount:
+      type: object
+      description: Provides the total number of unread journal comments and the number of unread comments per user.
+      required:
+        - total
+        - byUserEntityId
+      properties:
+        total:
+          type: integer
+          format: int64
+        byUserEntityId:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+    
     NotebookNote:
       discriminator:
         propertyName: type

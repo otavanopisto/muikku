@@ -140,6 +140,7 @@ import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceEntityFileRE
 import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceFeeInfo;
 import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceJournalCommentRESTModel;
 import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceJournalEntryRESTModel;
+import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceJournalUnreadCommentsCountRESTModel;
 import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceMaterialFieldAnswer;
 import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceRESTModelController;
 import fi.otavanopisto.muikku.plugins.workspace.rest.model.WorkspaceRestModels;
@@ -3544,6 +3545,7 @@ public class WorkspaceRESTService extends PluginRESTService {
       return Response.status(Status.NOT_FOUND).build();
     }
 
+    Map<Long, Long> unreadCommentsByUserEntityId;
     Set<UserEntity> students = new HashSet<>();
 
     if (isStudent) {
@@ -3566,10 +3568,19 @@ public class WorkspaceRESTService extends PluginRESTService {
       }
     }
 
-    // Count unread comments for the workspace
-    Long unreadCount = workspaceJournalController.countUnreadCommentsForUser(workspaceEntity, students, userEntity);
+    unreadCommentsByUserEntityId = workspaceJournalController.countUnreadCommentsForUser(workspaceEntity, students, userEntity);
 
-    return Response.ok(unreadCount).build();
+    long total = unreadCommentsByUserEntityId.values().stream()
+      .mapToLong(Long::longValue)
+      .sum();
+
+    WorkspaceJournalUnreadCommentsCountRESTModel result =
+      new WorkspaceJournalUnreadCommentsCountRESTModel(
+        total,
+        isStudent ? new HashMap<>() : unreadCommentsByUserEntityId
+      );
+
+    return Response.ok(result).build();
   }
 
   @GET

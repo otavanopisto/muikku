@@ -3,6 +3,7 @@ package fi.otavanopisto.muikku.plugins.workspace;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 import javax.inject.Inject;
 
@@ -110,7 +111,7 @@ public class WorkspaceJournalController {
     return workspaceJournalCommentRecipientDAO.countUnreadByJournalEntryAndUserEntity(journalEntry, userEntity);
   }
   
-  public long countUnreadCommentsForUser(WorkspaceEntity workspaceEntity, Collection<UserEntity> students, UserEntity user) {
+  public Map<Long, Long> countUnreadCommentsForUser(WorkspaceEntity workspaceEntity, Collection<UserEntity> students, UserEntity user) {
     return workspaceJournalCommentRecipientDAO.countUnreadByStudentsAndUserEntity(workspaceEntity, students, user);
   }
 }

@@ -2,13 +2,17 @@ package fi.otavanopisto.muikku.plugins.workspace.dao;
 
 import java.util.Collection;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 import javax.persistence.EntityManager;
 import javax.persistence.criteria.CriteriaBuilder;
 import javax.persistence.criteria.CriteriaQuery;
+import javax.persistence.criteria.Expression;
 import javax.persistence.criteria.Join;
+import javax.persistence.criteria.Path;
 import javax.persistence.criteria.Root;
 import javax.persistence.criteria.Subquery;
 
@@ -111,45 +115,52 @@ public class WorkspaceJournalCommentRecipientDAO extends CorePluginsDAO<Workspac
     return entityManager.createQuery(criteria).getSingleResult();
   }
   
-  public long countUnreadByStudentsAndUserEntity(WorkspaceEntity workspaceEntity, Collection<UserEntity> students, UserEntity user) {
+  public Map<Long, Long> countUnreadByStudentsAndUserEntity(WorkspaceEntity workspaceEntity, Collection<UserEntity> students, UserEntity user) {
+
+    Map<Long, Long> result = new HashMap<>();
+
     // No students means there cannot be any unread comments
     if (students == null || students.isEmpty()) {
-      return 0L;
+      return result;
     }
-    
+
     EntityManager entityManager = getEntityManager();
     CriteriaBuilder criteriaBuilder = entityManager.getCriteriaBuilder();
-    
-    CriteriaQuery<Long> criteria = criteriaBuilder.createQuery(Long.class);
-    
+
+    CriteriaQuery<Object[]> criteria = criteriaBuilder.createQuery(Object[].class);
+
     Root<WorkspaceJournalComment> commentRoot = criteria.from(WorkspaceJournalComment.class);
-    
+
     // Join comments with their journal entries
     Join<WorkspaceJournalComment, WorkspaceJournalEntry> journalEntryJoin = commentRoot.join(WorkspaceJournalComment_.journalEntry);
-    
+
     // Find recipients for the current user and comment
     Subquery<Long> recipientSubquery = criteria.subquery(Long.class);
-    
+
     Root<WorkspaceJournalCommentRecipient> recipientRoot = recipientSubquery.from(WorkspaceJournalCommentRecipient.class);
-    
+
     recipientSubquery.select(recipientRoot.get(WorkspaceJournalCommentRecipient_.id));
-    
+
     // Match the recipient to the current comment and only check the current user's read status
     recipientSubquery.where(
       criteriaBuilder.and(
-        criteriaBuilder.equal(recipientRoot.get(WorkspaceJournalCommentRecipient_.comment),commentRoot),
-        criteriaBuilder.equal(recipientRoot.get(WorkspaceJournalCommentRecipient_.userEntityId),user.getId())
+        criteriaBuilder.equal(recipientRoot.get(WorkspaceJournalCommentRecipient_.comment), commentRoot),
+        criteriaBuilder.equal(recipientRoot.get(WorkspaceJournalCommentRecipient_.userEntityId), user.getId())
       )
     );
-    // Count all matching comments
-    criteria.select(criteriaBuilder.count(commentRoot));
+
     List<Long> studentIds = students.stream()
         .map(UserEntity::getId)
         .collect(Collectors.toList());
-    
+
+    Path<Long> userEntityIdPath = journalEntryJoin.get(WorkspaceJournalEntry_.userEntityId);
+    Expression<Long> countExpression = criteriaBuilder.count(commentRoot);
+
+    criteria.multiselect(userEntityIdPath, countExpression);
+
     criteria.where(
       criteriaBuilder.and(
-        journalEntryJoin.get(WorkspaceJournalEntry_.userEntityId).in(studentIds),
+        userEntityIdPath.in(studentIds),
         criteriaBuilder.isFalse(commentRoot.get(WorkspaceJournalComment_.archived)),
         criteriaBuilder.equal(journalEntryJoin.get(WorkspaceJournalEntry_.workspaceEntityId), workspaceEntity.getId()),
         criteriaBuilder.or(
@@ -160,6 +171,17 @@ public class WorkspaceJournalCommentRecipientDAO extends CorePluginsDAO<Workspac
       )
     );
 
-    return entityManager.createQuery(criteria).getSingleResult();
+    criteria.groupBy(userEntityIdPath);
+
+    List<Object[]> results = entityManager.createQuery(criteria).getResultList();
+
+    for (Object[] row : results) {
+      Long userEntityId = (Long) row[0];
+      Long count = (Long) row[1];
+
+      result.put(userEntityId, count);
+    }
+
+    return result;
   }
 }

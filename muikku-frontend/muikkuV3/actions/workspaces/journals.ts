@@ -401,9 +401,10 @@ const deleteWorkspaceJournalInCurrentWorkspace: DeleteWorkspaceJournalInCurrentW
         });
 
         const currentJournalsState = state.journals;
-        const unreadOnEntry =
-          currentJournalsState.journals.find((j) => j.id === data.journal.id)
-            ?.unreadCommentCount || 0;
+        const deletedJournal = currentJournalsState.journals.find(
+          (j) => j.id === data.journal.id
+        );
+        const unreadOnEntry = deletedJournal?.unreadCommentCount ?? 0;
 
         dispatch({
           type: "JOURNALS_DELETE",
@@ -416,6 +417,11 @@ const deleteWorkspaceJournalInCurrentWorkspace: DeleteWorkspaceJournalInCurrentW
               unreadCommentCount: Math.max(
                 0,
                 currentJournalsState.unreadCommentCount - unreadOnEntry
+              ),
+              unreadCommentCountByStudent: subtractUnreadFromStudentMap(
+                currentJournalsState.unreadCommentCountByStudent,
+                deletedJournal?.userEntityId,
+                unreadOnEntry
               ),
               hasMore: currentJournalsState.hasMore,
               userEntityId: currentJournalsState.userEntityId,
@@ -500,6 +506,8 @@ const setCurrentJournal: SetCurrentJournalTriggerType =
                   journals: readState.journals,
                   currentJournal: readState.updatedJournal,
                   unreadCommentCount: readState.unreadCommentCount,
+                  unreadCommentCountByStudent:
+                    readState.unreadCommentCountByStudent,
                   commentsLoaded: [
                     ...currentJournalsStateAfter.commentsLoaded,
                     data.currentJournal.id,
@@ -929,9 +937,11 @@ const loadUnreadJournalCommentsCount: LoadUnreadJournalCommentsCountTriggerType 
 
       try {
         const workspaceApi = MApi.getWorkspaceApi();
-        const count = await workspaceApi.countUnreadJournalCommentsByWorkspace({
-          workspaceId,
-        });
+        const result = await workspaceApi.countUnreadJournalCommentsByWorkspace(
+          {
+            workspaceId,
+          }
+        );
 
         dispatch({
           type: "JOURNALS_UPDATE_UNREAD_COMMENT_COUNT",
@@ -939,7 +949,8 @@ const loadUnreadJournalCommentsCount: LoadUnreadJournalCommentsCountTriggerType 
             original: state.journals,
             updated: {
               ...state.journals,
-              unreadCommentCount: count || 0,
+              unreadCommentCount: result.total ?? 0,
+              unreadCommentCountByStudent: result.byUserEntityId ?? {},
             },
           },
         });
@@ -971,12 +982,17 @@ function applyCommentsReadToJournalsState(
   journalsState: JournalsState,
   journalEntryId: number,
   comments?: WorkspaceJournalComment[]
-): Pick<JournalsState, "journals" | "unreadCommentCount"> & {
+): Pick<
+  JournalsState,
+  "journals" | "unreadCommentCount" | "unreadCommentCountByStudent"
+> & {
   updatedJournal?: WorkspaceJournalWithComments;
 } {
-  const unreadOnEntry =
-    journalsState.journals.find((j) => j.id === journalEntryId)
-      ?.unreadCommentCount || 0;
+  const journalEntry = journalsState.journals.find(
+    (j) => j.id === journalEntryId
+  );
+
+  const unreadOnEntry = journalEntry?.unreadCommentCount ?? 0;
 
   let updatedJournal: WorkspaceJournalWithComments | undefined;
 
@@ -998,6 +1014,35 @@ function applyCommentsReadToJournalsState(
     unreadCommentCount: Math.max(
       0,
       journalsState.unreadCommentCount - unreadOnEntry
+    ),
+    unreadCommentCountByStudent: subtractUnreadFromStudentMap(
+      journalsState.unreadCommentCountByStudent,
+      journalEntry?.userEntityId,
+      unreadOnEntry
+    ),
+  };
+}
+
+/**
+ * Subtracts unread comments from the student map.
+ * @param unreadCommentCountByStudent unreadCommentCountByStudent
+ * @param userEntityId userEntityId
+ * @param unreadOnEntry unreadOnEntry
+ * @returns unreadCommentCountByStudent
+ */
+function subtractUnreadFromStudentMap(
+  unreadCommentCountByStudent: JournalsState["unreadCommentCountByStudent"],
+  userEntityId: number | undefined,
+  unreadOnEntry: number
+): JournalsState["unreadCommentCountByStudent"] {
+  if (userEntityId == null || unreadOnEntry <= 0) {
+    return unreadCommentCountByStudent;
+  }
+  return {
+    ...unreadCommentCountByStudent,
+    [userEntityId]: Math.max(
+      0,
+      (unreadCommentCountByStudent[userEntityId] || 0) - unreadOnEntry
     ),
   };
 }
