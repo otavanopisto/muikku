@@ -100,7 +100,7 @@ class FrontpageNavbar extends React.Component<
           },
         ]}
         defaultOptions={[
-          <LoginButton key="0" />,
+          <LoginButton key="0" redirectUrl={true} />,
           <ForgotPasswordDialog key="1">
             <Link tabIndex={0} className="link link--forgot-password">
               <span>{this.props.t("labels.forgotPasswordLink")}</span>

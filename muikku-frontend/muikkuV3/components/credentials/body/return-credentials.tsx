@@ -185,7 +185,7 @@ class ReturnCredentials extends React.Component<
             {this.props.i18n.t("content.loginFromCredentials")}
           </div>
           <div className="credentials__changed-action">
-            <LoginButton />
+            <LoginButton redirect={false} />
           </div>
         </div>
       );
