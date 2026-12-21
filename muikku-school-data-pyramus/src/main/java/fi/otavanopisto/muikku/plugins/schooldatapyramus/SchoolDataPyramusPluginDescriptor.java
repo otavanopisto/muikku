@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.schooldatapyramus;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.model.base.SchoolDataSource;
 import fi.otavanopisto.muikku.plugin.PluginDescriptor;

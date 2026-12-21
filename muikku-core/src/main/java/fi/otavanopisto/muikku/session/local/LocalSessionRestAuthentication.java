@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.session.local;
 
-import javax.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.RequestScoped;
 
 import org.apache.commons.lang3.StringUtils;
 

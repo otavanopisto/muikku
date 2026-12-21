@@ -3,10 +3,10 @@ package fi.otavanopisto.muikku.plugins.material;
 import java.util.List;
 import java.util.Set;
 
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.event.Event;
-import javax.enterprise.event.Observes;
-import javax.inject.Inject;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.material.events.HtmlMaterialCreateEvent;
 import fi.otavanopisto.muikku.plugins.material.events.HtmlMaterialFieldCreateEvent;

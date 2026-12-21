@@ -3,7 +3,7 @@ package fi.otavanopisto.muikku.plugins.activitylog;
 import java.util.Date;
 import java.util.List;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.activitylog.dao.ActivityLogDAO;
 import fi.otavanopisto.muikku.plugins.activitylog.model.ActivityLog;

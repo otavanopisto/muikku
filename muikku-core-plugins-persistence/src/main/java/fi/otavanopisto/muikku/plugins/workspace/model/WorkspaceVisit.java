@@ -2,8 +2,8 @@ package fi.otavanopisto.muikku.plugins.workspace.model;
 
 import java.util.Date;
 
-import javax.persistence.*;
-import javax.validation.constraints.NotNull;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 @Table(uniqueConstraints = 

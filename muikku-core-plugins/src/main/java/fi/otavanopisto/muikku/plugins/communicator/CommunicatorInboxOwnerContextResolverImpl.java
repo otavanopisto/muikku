@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.communicator;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.model.users.UserEntity;
 import fi.otavanopisto.muikku.plugins.communicator.model.CommunicatorMessageSignature;

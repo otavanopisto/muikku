@@ -2,8 +2,8 @@ package fi.otavanopisto.muikku.plugins.settings;
 
 import java.util.List;
 
-import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.plugins.PluginEntityDAO;
 import fi.otavanopisto.muikku.model.plugins.Plugin;

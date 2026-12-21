@@ -3,7 +3,7 @@ package fi.otavanopisto.muikku.plugins.notes;
 import java.util.Date;
 import java.util.List;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.model.users.UserEntity;
 import fi.otavanopisto.muikku.plugins.notes.dao.NoteDAO;

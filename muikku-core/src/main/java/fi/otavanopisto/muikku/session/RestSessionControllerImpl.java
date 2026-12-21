@@ -5,8 +5,8 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 
-import javax.ejb.Stateful;
-import javax.enterprise.context.RequestScoped;
+import jakarta.ejb.Stateful;
+import jakarta.enterprise.context.RequestScoped;
 
 import fi.otavanopisto.muikku.model.util.ResourceEntity;
 import fi.otavanopisto.muikku.model.workspace.WorkspaceEntity;

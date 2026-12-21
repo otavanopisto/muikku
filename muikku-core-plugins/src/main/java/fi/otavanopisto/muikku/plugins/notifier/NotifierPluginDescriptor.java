@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins.notifier;
 
-import javax.enterprise.event.Observes;
-import javax.inject.Inject;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.notifier.NotifierController;
 import fi.otavanopisto.muikku.plugin.AfterPluginsInitEvent;

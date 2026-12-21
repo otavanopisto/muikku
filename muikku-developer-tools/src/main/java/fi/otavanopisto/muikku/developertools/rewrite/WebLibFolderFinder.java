@@ -7,7 +7,7 @@ import java.net.URL;
 import java.util.Collection;
 import java.util.Set;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
 import org.apache.commons.io.FileUtils;
 import org.ocpsoft.rewrite.annotation.api.ClassVisitor;

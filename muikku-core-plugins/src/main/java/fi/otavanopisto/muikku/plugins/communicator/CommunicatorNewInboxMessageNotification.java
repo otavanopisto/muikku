@@ -2,8 +2,8 @@ package fi.otavanopisto.muikku.plugins.communicator;
 
 import java.util.Locale;
 
-import javax.enterprise.inject.Default;
-import javax.inject.Inject;
+import jakarta.enterprise.inject.Default;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.i18n.LocaleController;
 import fi.otavanopisto.muikku.mail.MailType;

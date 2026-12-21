@@ -3,8 +3,8 @@ package fi.otavanopisto.muikku.plugins.data;
 import java.io.File;
 import java.io.IOException;
 
-import javax.enterprise.event.Observes;
-import javax.inject.Inject;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 import javax.xml.parsers.ParserConfigurationException;
 
 import org.apache.commons.lang3.StringUtils;

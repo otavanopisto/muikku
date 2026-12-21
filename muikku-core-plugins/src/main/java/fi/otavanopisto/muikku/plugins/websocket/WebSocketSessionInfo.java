@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.websocket;
 
-import javax.websocket.Session;
+import jakarta.websocket.Session;
 
 public class WebSocketSessionInfo {
   

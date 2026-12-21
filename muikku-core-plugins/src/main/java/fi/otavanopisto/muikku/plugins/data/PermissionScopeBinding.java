@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.data;
 
-import javax.enterprise.util.AnnotationLiteral;
+import jakarta.enterprise.util.AnnotationLiteral;
 
 public abstract class PermissionScopeBinding extends AnnotationLiteral<DiscoveredPermissionScope> implements DiscoveredPermissionScope {
 

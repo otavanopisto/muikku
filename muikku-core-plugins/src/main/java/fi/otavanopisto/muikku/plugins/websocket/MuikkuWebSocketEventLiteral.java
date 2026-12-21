@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.websocket;
 
-import javax.enterprise.util.AnnotationLiteral;
+import jakarta.enterprise.util.AnnotationLiteral;
 
 public class MuikkuWebSocketEventLiteral extends AnnotationLiteral<MuikkuWebSocketEvent> implements MuikkuWebSocketEvent {
 

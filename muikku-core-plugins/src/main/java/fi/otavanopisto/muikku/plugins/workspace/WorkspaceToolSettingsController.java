@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.workspace;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.model.workspace.WorkspaceEntity;
 import fi.otavanopisto.muikku.plugins.workspace.dao.WorkspaceToolSettingsDAO;

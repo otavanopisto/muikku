@@ -10,7 +10,7 @@ import java.util.Objects;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.event.dao.MuikkuEventParticipantDAO;
 import fi.otavanopisto.muikku.plugins.event.dao.MuikkuEventPropertyDAO;

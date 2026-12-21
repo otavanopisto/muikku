@@ -7,10 +7,10 @@ import java.util.GregorianCalendar;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.enterprise.context.SessionScoped;
-import javax.inject.Inject;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.Entity;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.Entity;
 
 import fi.otavanopisto.muikku.plugins.schooldatapyramus.rest.cache.CachedEntity;
 import fi.otavanopisto.muikku.plugins.schooldatapyramus.rest.cache.UserEntityCache;

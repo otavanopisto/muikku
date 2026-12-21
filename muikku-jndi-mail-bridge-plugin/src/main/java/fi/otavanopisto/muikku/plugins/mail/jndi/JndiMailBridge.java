@@ -2,9 +2,9 @@ package fi.otavanopisto.muikku.plugins.mail.jndi;
 
 import java.util.List;
 
-import javax.enterprise.context.ApplicationScoped;
-import javax.enterprise.event.Event;
-import javax.inject.Inject;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.mail.MailAttachment;
 import fi.otavanopisto.muikku.mail.MailBridge;

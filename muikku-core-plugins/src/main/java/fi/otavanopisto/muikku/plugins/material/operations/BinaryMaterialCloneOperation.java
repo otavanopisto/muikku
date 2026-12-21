@@ -2,7 +2,7 @@ package fi.otavanopisto.muikku.plugins.material.operations;
 
 import java.util.List;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.material.BinaryMaterialController;
 import fi.otavanopisto.muikku.plugins.material.MaterialController;

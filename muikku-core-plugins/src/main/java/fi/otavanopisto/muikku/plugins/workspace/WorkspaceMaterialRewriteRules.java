@@ -3,8 +3,8 @@ package fi.otavanopisto.muikku.plugins.workspace;
 import java.util.HashSet;
 import java.util.Set;
 
-import javax.inject.Inject;
-import javax.servlet.ServletContext;
+import jakarta.inject.Inject;
+import jakarta.servlet.ServletContext;
 
 import org.apache.commons.lang3.StringUtils;
 import org.ocpsoft.rewrite.annotation.RewriteConfiguration;

@@ -3,10 +3,10 @@ package fi.otavanopisto.muikku.plugins.search;
 import java.util.Iterator;
 import java.util.logging.Logger;
 
-import javax.annotation.PreDestroy;
-import javax.enterprise.inject.Any;
-import javax.enterprise.inject.Instance;
-import javax.inject.Inject;
+import jakarta.annotation.PreDestroy;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugin.PluginDescriptor;
 import fi.otavanopisto.muikku.search.SearchIndexUpdater;

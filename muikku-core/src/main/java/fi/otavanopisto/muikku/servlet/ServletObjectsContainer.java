@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.servlet;
 
-import javax.enterprise.context.RequestScoped;
+import jakarta.enterprise.context.RequestScoped;
 
 @RequestScoped
 public class ServletObjectsContainer {

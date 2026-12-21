@@ -2,8 +2,8 @@ package fi.otavanopisto.muikku.plugins.schooldatapyramus.schedulers;
 
 import java.util.logging.Logger;
 
-import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.schooldatapyramus.PyramusUpdater;
 

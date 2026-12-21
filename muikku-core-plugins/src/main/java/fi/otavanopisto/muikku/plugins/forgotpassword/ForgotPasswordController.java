@@ -2,8 +2,8 @@ package fi.otavanopisto.muikku.plugins.forgotpassword;
 
 import java.util.Date;
 
-import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.users.UserPendingPasswordChangeDAO;
 import fi.otavanopisto.muikku.model.users.UserPendingPasswordChange;

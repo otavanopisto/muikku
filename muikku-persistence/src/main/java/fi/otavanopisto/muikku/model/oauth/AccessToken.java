@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.model.oauth;
 
-import javax.persistence.Entity;
+import jakarta.persistence.Entity;
 
 @Entity
 public class AccessToken extends Token {

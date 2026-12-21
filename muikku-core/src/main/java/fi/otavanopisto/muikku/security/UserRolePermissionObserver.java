@@ -2,11 +2,11 @@ package fi.otavanopisto.muikku.security;
 
 import java.util.List;
 
-import javax.enterprise.event.Observes;
-import javax.enterprise.event.TransactionPhase;
-import javax.enterprise.inject.Any;
-import javax.enterprise.inject.Instance;
-import javax.inject.Inject;
+import jakarta.enterprise.event.Observes;
+import jakarta.enterprise.event.TransactionPhase;
+import jakarta.enterprise.inject.Any;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.security.PermissionDAO;
 import fi.otavanopisto.muikku.dao.security.RolePermissionDAO;

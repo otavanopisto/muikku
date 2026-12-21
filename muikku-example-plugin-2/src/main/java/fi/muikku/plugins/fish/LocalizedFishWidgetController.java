@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins.fish;
 
-import javax.ejb.Stateless;
-import javax.enterprise.context.Dependent;
+import jakarta.ejb.Stateless;
+import jakarta.enterprise.context.Dependent;
 
 @Stateless
 @Dependent

@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.auth;
 
-import javax.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequest;
 
 import fi.otavanopisto.muikku.model.security.AuthSource;
 

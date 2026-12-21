@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.servlet;
 
-import javax.enterprise.inject.Produces;
-import javax.inject.Inject;
+import jakarta.enterprise.inject.Produces;
+import jakarta.inject.Inject;
 
 public class ServletObjectsProducer {
 

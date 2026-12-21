@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.auth;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.security.UserIdentificationDAO;
 import fi.otavanopisto.muikku.model.security.AuthSource;

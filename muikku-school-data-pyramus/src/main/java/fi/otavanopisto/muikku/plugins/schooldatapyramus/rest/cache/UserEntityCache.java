@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins.schooldatapyramus.rest.cache;
 
-import javax.enterprise.context.SessionScoped;
-import javax.enterprise.event.Observes;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.enterprise.event.Observes;
 
 import fi.otavanopisto.muikku.events.LoginEvent;
 

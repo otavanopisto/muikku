@@ -2,9 +2,9 @@ package fi.otavanopisto.muikku.users;
 
 import java.util.concurrent.ConcurrentHashMap;
 
-import javax.annotation.PostConstruct;
-import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.users.UserEntityFileDAO;
 import fi.otavanopisto.muikku.model.users.UserEntity;

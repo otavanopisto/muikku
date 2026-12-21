@@ -3,7 +3,7 @@ package fi.otavanopisto.muikku.controller;
 import java.util.ArrayList;
 import java.util.List;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.base.TagDAO;
 import fi.otavanopisto.muikku.model.base.Tag;

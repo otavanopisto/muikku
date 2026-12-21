@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.model.security;
 
-import javax.persistence.Entity;
-import javax.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Entity;
+import jakarta.persistence.PrimaryKeyJoinColumn;
 
 import fi.otavanopisto.muikku.model.users.UserEntity;
 

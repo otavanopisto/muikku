@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.security.impl;
 
-import javax.enterprise.context.RequestScoped;
-import javax.inject.Inject;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.security.PermissionDAO;
 import fi.otavanopisto.muikku.model.security.Permission;

@@ -1,8 +1,8 @@
 package fi.otavanopisto.muikku.plugins.material;
 
-import javax.enterprise.context.Dependent;
-import javax.enterprise.event.Event;
-import javax.inject.Inject;
+import jakarta.enterprise.context.Dependent;
+import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.material.dao.BinaryMaterialDAO;
 import fi.otavanopisto.muikku.plugins.material.events.BinaryMaterialCreateEvent;

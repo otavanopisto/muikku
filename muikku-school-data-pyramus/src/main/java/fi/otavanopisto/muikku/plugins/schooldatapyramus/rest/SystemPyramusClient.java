@@ -1,13 +1,13 @@
 package fi.otavanopisto.muikku.plugins.schooldatapyramus.rest;
 
-import javax.annotation.PostConstruct;
-import javax.ejb.Lock;
-import javax.ejb.LockType;
-import javax.ejb.Singleton;
-import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
-import javax.ws.rs.client.Client;
-import javax.ws.rs.client.Entity;
+import jakarta.annotation.PostConstruct;
+import jakarta.ejb.Lock;
+import jakarta.ejb.LockType;
+import jakarta.ejb.Singleton;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
+import jakarta.ws.rs.client.Client;
+import jakarta.ws.rs.client.Entity;
 
 import fi.otavanopisto.muikku.plugins.schooldatapyramus.rest.cache.CachedEntity;
 import fi.otavanopisto.muikku.plugins.schooldatapyramus.rest.cache.SystemEntityCache;

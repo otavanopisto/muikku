@@ -3,9 +3,9 @@ package fi.otavanopisto.muikku.plugins.fish;
 import java.util.Collections;
 import java.util.List;
 
-import javax.ejb.Stateful;
-import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
+import jakarta.ejb.Stateful;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.fish.dao.FishMessageDAO;
 import fi.otavanopisto.muikku.plugins.fish.model.FishMessage;

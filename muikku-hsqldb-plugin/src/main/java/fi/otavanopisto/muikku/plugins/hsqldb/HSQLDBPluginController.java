@@ -9,8 +9,8 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 
-import javax.ejb.Stateful;
-import javax.enterprise.context.Dependent;
+import jakarta.ejb.Stateful;
+import jakarta.enterprise.context.Dependent;
 
 import org.hsqldb.cmdline.SqlFile;
 import org.hsqldb.cmdline.SqlToolError;

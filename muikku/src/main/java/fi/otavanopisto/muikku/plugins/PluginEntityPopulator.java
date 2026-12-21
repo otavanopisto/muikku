@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins;
 
-import javax.enterprise.event.Observes;
-import javax.inject.Inject;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.plugins.PluginEntityDAO;
 import fi.otavanopisto.muikku.plugin.AfterPluginInitEvent;

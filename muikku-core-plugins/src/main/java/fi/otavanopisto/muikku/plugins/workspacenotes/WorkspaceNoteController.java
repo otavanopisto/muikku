@@ -2,7 +2,7 @@ package fi.otavanopisto.muikku.plugins.workspacenotes;
 
 import java.util.List;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.workspace.model.WorkspaceNote;
 import fi.otavanopisto.muikku.plugins.workspace.model.WorkspaceNoteType;

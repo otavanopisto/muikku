@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.data;
 
-import javax.enterprise.event.Observes;
+import jakarta.enterprise.event.Observes;
 
 import fi.otavanopisto.muikku.plugin.AfterPluginsInitEvent;
 import fi.otavanopisto.muikku.plugin.PluginDescriptor;

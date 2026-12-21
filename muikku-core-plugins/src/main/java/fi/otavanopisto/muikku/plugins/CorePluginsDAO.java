@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins;
 
-import javax.persistence.EntityManager;
-import javax.persistence.PersistenceContext;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
 
 import fi.otavanopisto.muikku.dao.PluginDAO;
 

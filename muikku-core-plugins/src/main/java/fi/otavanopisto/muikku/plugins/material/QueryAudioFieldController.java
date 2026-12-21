@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins.material;
 
-import javax.enterprise.context.Dependent;
-import javax.inject.Inject;
+import jakarta.enterprise.context.Dependent;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.material.dao.QueryAudioFieldDAO;
 import fi.otavanopisto.muikku.plugins.material.model.Material;

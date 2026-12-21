@@ -1,8 +1,8 @@
 package fi.otavanopisto.muikku.plugins.workspace.model;
 
-import javax.persistence.Entity;
-import javax.persistence.Lob;
-import javax.persistence.PrimaryKeyJoinColumn;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Lob;
+import jakarta.persistence.PrimaryKeyJoinColumn;
 
 @Entity
 @PrimaryKeyJoinColumn(name="id")

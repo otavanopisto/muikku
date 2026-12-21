@@ -3,10 +3,10 @@ package fi.otavanopisto.muikku.plugins.event;
 import java.util.List;
 import java.util.logging.Logger;
 
-import javax.ejb.Schedule;
-import javax.ejb.Singleton;
-import javax.ejb.Startup;
-import javax.inject.Inject;
+import jakarta.ejb.Schedule;
+import jakarta.ejb.Singleton;
+import jakarta.ejb.Startup;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.plugins.event.model.MuikkuEvent;
 

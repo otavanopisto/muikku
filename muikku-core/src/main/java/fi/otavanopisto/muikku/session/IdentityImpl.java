@@ -1,8 +1,8 @@
 package fi.otavanopisto.muikku.session;
 
-import javax.ejb.Stateful;
-import javax.enterprise.context.SessionScoped;
-import javax.inject.Inject;
+import jakarta.ejb.Stateful;
+import jakarta.enterprise.context.SessionScoped;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.security.ContextReference;
 import fi.otavanopisto.security.Identity;

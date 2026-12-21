@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins.websocket;
 
-import javax.enterprise.event.Observes;
-import javax.inject.Inject;
+import jakarta.enterprise.event.Observes;
+import jakarta.inject.Inject;
 
 public class WebSocketPingHandler {
   

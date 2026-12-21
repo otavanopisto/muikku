@@ -3,9 +3,9 @@ package fi.otavanopisto.muikku.plugins.material;
 import java.io.IOException;
 import java.util.List;
 
-import javax.enterprise.context.Dependent;
-import javax.enterprise.event.Event;
-import javax.inject.Inject;
+import jakarta.enterprise.context.Dependent;
+import jakarta.enterprise.event.Event;
+import jakarta.inject.Inject;
 
 import org.apache.commons.lang3.StringUtils;
 

@@ -1,7 +1,7 @@
 package fi.otavanopisto.muikku.plugins.fish;
 
-import javax.enterprise.context.RequestScoped;
-import javax.inject.Named;
+import jakarta.enterprise.context.RequestScoped;
+import jakarta.inject.Named;
 
 @Named
 @RequestScoped

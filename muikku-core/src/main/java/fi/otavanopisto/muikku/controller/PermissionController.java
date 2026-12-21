@@ -2,7 +2,7 @@ package fi.otavanopisto.muikku.controller;
 
 import java.util.List;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.security.GroupPermissionDAO;
 import fi.otavanopisto.muikku.dao.security.PermissionDAO;

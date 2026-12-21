@@ -3,7 +3,7 @@ package fi.otavanopisto.muikku.controller;
 import java.util.List;
 import java.util.logging.Logger;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.dao.security.PermissionDAO;
 import fi.otavanopisto.muikku.dao.security.ResourceRightsDAO;

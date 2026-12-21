@@ -1,6 +1,6 @@
 package fi.otavanopisto.muikku.plugins.forum.rest;
 
-import javax.inject.Inject;
+import jakarta.inject.Inject;
 
 import fi.otavanopisto.muikku.model.users.UserEntity;
 import fi.otavanopisto.muikku.plugins.forum.ForumController;

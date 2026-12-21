@@ -5,15 +5,16 @@ import java.lang.reflect.Method;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.enterprise.inject.Default;
-import javax.enterprise.inject.Instance;
-import javax.inject.Inject;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import javax.ws.rs.container.ContainerRequestContext;
-import javax.ws.rs.core.Context;
-import javax.ws.rs.core.Response;
-import javax.ws.rs.ext.Provider;
+import jakarta.enterprise.inject.Default;
+import jakarta.enterprise.inject.Instance;
+import jakarta.inject.Inject;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import jakarta.ws.rs.container.ContainerRequestContext;
+import jakarta.ws.rs.container.ContainerRequestFilter;
+import jakarta.ws.rs.core.Context;
+import jakarta.ws.rs.core.Response;
+import jakarta.ws.rs.ext.Provider;
 
 import org.jboss.resteasy.core.ResourceMethodInvoker;
 
@@ -32,7 +33,7 @@ import fi.otavanopisto.security.rest.RESTPermit;
 import fi.otavanopisto.security.rest.RESTPermit.Handling;
 
 @Provider
-public class RestSessionFilter implements javax.ws.rs.container.ContainerRequestFilter {
+public class RestSessionFilter implements ContainerRequestFilter {
 
   @Inject
   private Logger logger;
@@ -72,10 +73,10 @@ public class RestSessionFilter implements javax.ws.rs.container.ContainerRequest
     ResourceMethodInvoker methodInvoker = (ResourceMethodInvoker) requestContext.getProperty("org.jboss.resteasy.core.ResourceMethodInvoker");
     Method method = methodInvoker.getMethod();
     if (method == null){
-      requestContext.abortWith(Response.status(javax.ws.rs.core.Response.Status.INTERNAL_SERVER_ERROR).build());
+      requestContext.abortWith(Response.status(Response.Status.INTERNAL_SERVER_ERROR).build());
     } else {
       if (!checkPermission(method)) {
-        requestContext.abortWith(Response.status(javax.ws.rs.core.Response.Status.FORBIDDEN).build());
+        requestContext.abortWith(Response.status(Response.Status.FORBIDDEN).build());
       }
     }
   }
