@@ -1,11 +1,11 @@
 package fi.otavanopisto.muikku.errors;
 
-import javax.faces.context.ExceptionHandler;
+import jakarta.faces.context.ExceptionHandler;
 
-public class ExceptionHandlerFactory extends javax.faces.context.ExceptionHandlerFactory {
-	private final javax.faces.context.ExceptionHandlerFactory parent;
+public class ExceptionHandlerFactory extends jakarta.faces.context.ExceptionHandlerFactory {
+	private final jakarta.faces.context.ExceptionHandlerFactory parent;
 
-	public ExceptionHandlerFactory(final javax.faces.context.ExceptionHandlerFactory parent) {
+	public ExceptionHandlerFactory(final jakarta.faces.context.ExceptionHandlerFactory parent) {
 		this.parent = parent;
 	}
 

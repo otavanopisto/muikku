@@ -3,17 +3,17 @@ package fi.otavanopisto.muikku.errors;
 import java.io.FileNotFoundException;
 import java.util.Iterator;
 
-import javax.ejb.EJBException;
-import javax.el.ELException;
-import javax.enterprise.inject.CreationException;
-import javax.faces.FacesException;
-import javax.faces.application.NavigationHandler;
-import javax.faces.context.ExceptionHandlerWrapper;
-import javax.faces.context.ExternalContext;
-import javax.faces.context.FacesContext;
-import javax.faces.event.ExceptionQueuedEvent;
-import javax.faces.event.ExceptionQueuedEventContext;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.ejb.EJBException;
+import jakarta.el.ELException;
+import jakarta.enterprise.inject.CreationException;
+import jakarta.faces.FacesException;
+import jakarta.faces.application.NavigationHandler;
+import jakarta.faces.context.ExceptionHandlerWrapper;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
+import jakarta.faces.event.ExceptionQueuedEvent;
+import jakarta.faces.event.ExceptionQueuedEventContext;
+import jakarta.servlet.http.HttpServletResponse;
 
 import org.ocpsoft.rewrite.exception.RewriteException;
 
@@ -21,14 +21,14 @@ import fi.otavanopisto.security.AuthorizationException;
 
 public class ExceptionHandler extends ExceptionHandlerWrapper {
   
-  private final javax.faces.context.ExceptionHandler wrapped;
+  private final jakarta.faces.context.ExceptionHandler wrapped;
 
-  public ExceptionHandler(final javax.faces.context.ExceptionHandler wrapped) {
+  public ExceptionHandler(final jakarta.faces.context.ExceptionHandler wrapped) {
     this.wrapped = wrapped;
   }
 
   @Override
-  public javax.faces.context.ExceptionHandler getWrapped() {
+  public jakarta.faces.context.ExceptionHandler getWrapped() {
     return this.wrapped;
   }
 

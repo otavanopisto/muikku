@@ -9,11 +9,10 @@ import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import javax.annotation.PostConstruct;
-import javax.enterprise.context.ApplicationScoped;
-import javax.inject.Inject;
+import jakarta.annotation.PostConstruct;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.StringUtils;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -29,20 +28,16 @@ public class CacheConfigs {
 
   @PostConstruct
   public void init() {
-    InputStream settingStream = getClass()
+    try (InputStream settingStream = getClass()
       .getClassLoader()
-      .getResourceAsStream("pyramus-rest-cache-config.json");
+      .getResourceAsStream("pyramus-rest-cache-config.json")) {
     
-    try {
       config = new ObjectMapper().readValue(settingStream, PyramusCacheConfig.class);
     } catch (IOException e) {
       logger.log(Level.SEVERE, "Failed to parse Pyramus cache settings file", e);
     }
-    finally {
-      IOUtils.closeQuietly(settingStream);
-    }
     
-    if (settingStream == null) {    
+    if (config == null) {    
       logger.severe("Could not read Pyramus cache settings file"); 
       config = new PyramusCacheConfig();
       config.setDefaultSettings(new CacheConfig(new ArrayList<String>(), CacheStrategy.NONE, 0l));
@@ -78,7 +73,7 @@ public class CacheConfigs {
     return config.getDefaultSettings();
   }
   
-  private PyramusCacheConfig config;
+  private PyramusCacheConfig config = null;
 
   public static class PyramusCacheConfig {
    
