@@ -11,7 +11,7 @@
   <properties>
     <!-- WildFly -->
 
-    <wildfly.version>26.1.2.Final</wildfly.version>
+    <wildfly.version>42.0.1.Final</wildfly.version>
 
     <!-- Commons -->
 
@@ -25,7 +25,7 @@
 
     <!-- Rewrite -->
 
-    <rewrite.version>3.5.1.Final</rewrite.version>
+    <rewrite.version>10.0.1.Final</rewrite.version>
 
     <!-- Muikku -->
 
@@ -33,7 +33,7 @@
 
     <!-- Webapp-permission -->
 
-    <webapp-permission.version>1.0.3</webapp-permission.version>
+    <webapp-permission.version>1.0.4-SNAPSHOT</webapp-permission.version>
 
     <!-- Mail -->
     <mail-api.version>1.5.4</mail-api.version>
@@ -96,36 +96,10 @@
 
       <dependency>
         <groupId>org.wildfly.bom</groupId>
-        <artifactId>wildfly-jakartaee8</artifactId>
+        <artifactId>wildfly-ee</artifactId>
         <scope>import</scope>
         <type>pom</type>
         <version>${wildfly.version}</version>
-        <exclusions>
-          <exclusion>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-core</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-core</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-misc</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-analyzers-common</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-facet</artifactId>
-          </exclusion>
-          <exclusion>
-            <groupId>org.apache.lucene</groupId>
-            <artifactId>lucene-queries</artifactId>
-          </exclusion>
-        </exclusions>
       </dependency>
 
       <!-- Commons -->

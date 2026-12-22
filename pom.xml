@@ -75,8 +75,9 @@
   <properties>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.build.timestamp.format>yyyyMMdd'T'HHmmss</maven.build.timestamp.format>
-    <maven.compiler.release>17</maven.compiler.release>
-    <hibernate-jpamodelgen.version>5.3.20.Final</hibernate-jpamodelgen.version>
+    <maven.compiler.release>25</maven.compiler.release>
+    <!-- This is present in the Wildfly BOM, how to make it work here ? -->
+    <hibernate-jpamodelgen.version>7.4.13.Final</hibernate-jpamodelgen.version>
     <findbugs.skip>true</findbugs.skip>
     <elasticsearch.version>7.17.5</elasticsearch.version>
   </properties>
@@ -106,7 +107,7 @@
     
     <!-- Suppresses org.hibernate.annotations.CacheConcurrencyStrategy warnings compile time -->
     <dependency>
-      <groupId>org.hibernate</groupId>
+      <groupId>org.hibernate.orm</groupId>
       <artifactId>hibernate-core</artifactId>
       <scope>provided</scope>
     </dependency>
