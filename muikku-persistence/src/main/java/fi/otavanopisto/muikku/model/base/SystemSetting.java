@@ -1,5 +1,7 @@
 package fi.otavanopisto.muikku.model.base;
 
+import org.hibernate.Length;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -42,7 +44,7 @@ public class SystemSetting {
   @NotEmpty
   private String key;
 
-  @Column (nullable = false, name = "settingValue")
+  @Column (nullable = false, name = "settingValue", length = Length.LONG32)
   @NotNull
   @Lob
   private String value;

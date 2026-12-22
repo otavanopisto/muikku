@@ -96,7 +96,6 @@ public class WorkspaceJournalEntry {
   @Column
   private Long userEntityId;
   
-  @Column
   @Lob
   private String html;
   

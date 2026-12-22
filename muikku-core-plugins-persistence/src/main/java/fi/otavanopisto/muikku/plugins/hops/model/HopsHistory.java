@@ -96,7 +96,6 @@ public class HopsHistory {
   private String modifier;
   
   @Lob
-  @Column
   private String details;
 
   @Column(columnDefinition = "mediumtext")

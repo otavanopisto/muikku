@@ -114,7 +114,6 @@ public class LanguageProfileSample {
   private String contentType;
 
   @Lob
-  @Column
   private String value;
 
   @NotNull

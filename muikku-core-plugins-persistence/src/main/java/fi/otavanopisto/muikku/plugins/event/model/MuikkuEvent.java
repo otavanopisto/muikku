@@ -167,7 +167,6 @@ public class MuikkuEvent {
   private EventType type;
 
   @Lob
-  @Column
   private String description;
   
   @NotNull

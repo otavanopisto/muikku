@@ -6,6 +6,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -156,7 +159,7 @@ public class CommunicatorMessage implements ContextReference {
 
   @NotNull
   @NotEmpty
-  @Column (nullable = false)
+  @Basic(optional = false)
   @Lob
   private String content;
 

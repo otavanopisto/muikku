@@ -1,5 +1,6 @@
 package fi.otavanopisto.muikku.plugins.communicator.model;
 
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -60,7 +61,7 @@ public class CommunicatorMessageTemplate implements ContextReference {
   
   @NotNull
   @NotEmpty
-  @Column (nullable = false)
+  @Basic(optional = false)
   @Lob
   private String content;
 }

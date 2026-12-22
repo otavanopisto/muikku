@@ -1,6 +1,5 @@
 package fi.otavanopisto.muikku.model.plugins;
 
-import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -48,7 +47,6 @@ public class PluginSetting {
   @ManyToOne
   private PluginSettingKey key;
   
-  @Column
   @Lob
   private String value;
 }

@@ -7,6 +7,8 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 @Entity
 public class VacationNotifications {
@@ -50,5 +52,6 @@ public class VacationNotifications {
   private Long receiver;
   
   @Column (nullable = false)
+  @Temporal(TemporalType.DATE)
   private Date notificationDate;
 }

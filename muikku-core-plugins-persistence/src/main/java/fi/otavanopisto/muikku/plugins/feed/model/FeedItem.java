@@ -108,7 +108,6 @@ public class FeedItem {
   private String author;
 
   @Lob
-  @Column
   private String description;
 
   @Column

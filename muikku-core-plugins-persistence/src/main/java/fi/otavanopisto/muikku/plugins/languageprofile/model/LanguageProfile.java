@@ -2,6 +2,9 @@ package fi.otavanopisto.muikku.plugins.languageprofile.model;
 
 import java.util.Date;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -60,7 +63,7 @@ public class LanguageProfile {
 
   @Lob
   @NotNull
-  @Column(nullable = false)
+  @Basic(optional = false)
   private String formData;
 
   @NotNull

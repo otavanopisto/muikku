@@ -1,5 +1,8 @@
 package fi.otavanopisto.muikku.plugins.schooldatalocal.model;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -51,7 +54,7 @@ public class LocalUserProperty {
   private LocalUserPropertyKey key;
   
   @NotNull
-  @Column(nullable = false)
+  @Basic(optional = false)
   @Lob
   private String value;
 }

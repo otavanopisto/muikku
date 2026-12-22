@@ -1,5 +1,8 @@
 package fi.otavanopisto.muikku.plugins.hops.model;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -58,7 +61,7 @@ public class Hops {
 
   @Lob
   @NotNull
-  @Column(nullable = false)
+  @Basic(optional = false)
   private String formData;
 
 }

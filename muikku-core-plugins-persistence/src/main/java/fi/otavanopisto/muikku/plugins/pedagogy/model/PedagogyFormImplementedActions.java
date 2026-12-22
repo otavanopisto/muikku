@@ -1,5 +1,8 @@
 package fi.otavanopisto.muikku.plugins.pedagogy.model;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -48,7 +51,7 @@ public class PedagogyFormImplementedActions {
 
   @Lob
   @NotNull
-  @Column(nullable = false)
+  @Basic(optional = false)
   private String formData;
 
 }

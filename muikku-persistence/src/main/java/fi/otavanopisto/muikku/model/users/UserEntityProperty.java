@@ -1,5 +1,8 @@
 package fi.otavanopisto.muikku.model.users;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -61,7 +64,7 @@ public class UserEntityProperty {
   @NotNull
   private String key;
 
-  @Column (nullable = false)
+  @Basic(optional = false)
   @NotEmpty
   @NotNull
   @Lob

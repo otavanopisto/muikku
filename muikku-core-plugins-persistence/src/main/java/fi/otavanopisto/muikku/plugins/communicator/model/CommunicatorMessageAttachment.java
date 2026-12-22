@@ -1,5 +1,8 @@
 package fi.otavanopisto.muikku.plugins.communicator.model;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -56,7 +59,7 @@ public class CommunicatorMessageAttachment {
   private String contentType;
   
   @NotNull
-  @Column (nullable = false)
+  @Basic(optional = false)
   @Lob
   private byte[] content;
 

@@ -1,5 +1,8 @@
 package fi.otavanopisto.muikku.plugins.material.model;
 
+import org.hibernate.Length;
+
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Lob;
@@ -36,7 +39,7 @@ public class BinaryMaterial extends Material {
 	}
 
   @NotNull
-  @Column (nullable = false)
+  @Basic(optional = false)
   @Lob
   private byte[] content;
   

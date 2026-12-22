@@ -3,6 +3,7 @@ package fi.otavanopisto.muikku.plugins.announcer.model;
 import java.util.Date;
 import java.util.List;
 
+import jakarta.persistence.Basic;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -16,9 +17,8 @@ import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Temporal;
 import jakarta.persistence.TemporalType;
-import jakarta.validation.constraints.NotNull;
-
 import jakarta.validation.constraints.NotEmpty;
+import jakarta.validation.constraints.NotNull;
 
 @Entity
 public class Announcement {
@@ -132,7 +132,7 @@ public class Announcement {
 
   @NotNull
   @NotEmpty
-  @Column (nullable = false)
+  @Basic(optional = false)
   @Lob
   private String content;
 
