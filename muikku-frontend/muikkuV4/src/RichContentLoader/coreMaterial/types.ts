@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import type { MaterialPageDraft } from "~/src/atoms/workspaceContentDrafts";
+import type { MaterialPageDraft } from "~/src/atoms/workspaceContentDraft";
 import type { RichContentProcessingContext } from "../core/types";
 import type {
   MaterialAnswerSnapshot,

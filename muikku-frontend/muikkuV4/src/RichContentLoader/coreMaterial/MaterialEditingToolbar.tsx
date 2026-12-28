@@ -32,7 +32,7 @@ import {
   isPageDraftPublishable,
   materialPageDraftAtom,
   type MaterialPageDraft,
-} from "~/src/atoms/workspaceContentDrafts";
+} from "~/src/atoms/workspaceContentDraft";
 import { ConfirmDialog } from "~/src/components/Dialogs/ConfirmDialog/ConfirmDialog";
 import { useMaterialContentContext } from "./MaterialContentProvider";
 import type { MaterialEditingActionContext } from "./types";

@@ -13,7 +13,7 @@ import {
   materialPageDraftsAtom,
   resolvedPageDraft,
   type MaterialPageDraft,
-} from "src/atoms/workspaceContentDrafts";
+} from "~/src/atoms/workspaceContentDraft";
 import {
   queryClient,
   workspaceMaterialContentNodesQueryKey,

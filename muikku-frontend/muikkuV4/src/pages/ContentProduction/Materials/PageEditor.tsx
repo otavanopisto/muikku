@@ -7,7 +7,7 @@ import {
   patchMaterialPageDraftAtom,
   resolvedPageDraft,
   type MaterialPageDraft,
-} from "~/src/atoms/workspaceContentDrafts";
+} from "~/src/atoms/workspaceContentDraft";
 import type { Workspace } from "~/src/RichContentLoader/coreMaterial";
 import { MaterialLoader } from "src/RichContentLoader";
 import type { Editor } from "@tiptap/core";

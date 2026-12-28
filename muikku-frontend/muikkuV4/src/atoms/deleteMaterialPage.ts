@@ -2,7 +2,7 @@ import { atom } from "jotai";
 import { getWorkspaceApi, isMApiError, isResponseError } from "~/api";
 import type { MaterialContentNode } from "~/generated/client";
 import { workspaceIdAtom } from "src/atoms/workspace";
-import { clearMaterialPageDraftAtom } from "src/atoms/workspaceContentDrafts";
+import { clearMaterialPageDraftAtom } from "~/src/atoms/workspaceContentDraft";
 import {
   queryClient,
   workspaceMaterialContentNodesQueryKey,

@@ -20,7 +20,7 @@ import type {
   MaterialAI,
   MaterialContentNode,
 } from "~/generated/client";
-import type { MaterialPageDraft } from "~/src/atoms/workspaceContentDrafts";
+import type { MaterialPageDraft } from "~/src/atoms/workspaceContentDraft";
 import { LicenseSelector } from "./LicenseSelector";
 import {
   MATERIAL_AUTHOR,
