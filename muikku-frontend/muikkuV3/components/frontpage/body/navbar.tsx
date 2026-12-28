@@ -3,8 +3,6 @@ import Link from "../../general/link";
 import LoginButton from "../../base/login-button";
 import ForgotPasswordDialog from "../../base/forgot-password-dialog";
 import * as React from "react";
-import { connect } from "react-redux";
-import { StateType } from "~/reducers";
 import { WithTranslation, withTranslation } from "react-i18next";
 
 /**
@@ -100,7 +98,7 @@ class FrontpageNavbar extends React.Component<
           },
         ]}
         defaultOptions={[
-          <LoginButton key="0" />,
+          <LoginButton key="0" redirectUrl={true} />,
           <ForgotPasswordDialog key="1">
             <Link tabIndex={0} className="link link--forgot-password">
               <span>{this.props.t("labels.forgotPasswordLink")}</span>

@@ -418,6 +418,7 @@ class WorkspaceNavbar extends React.Component<
             : [
                 <LoginButton
                   modifier="login-main-function"
+                  redirectUrl={true}
                   key="login-button"
                 />,
                 <ForgotPasswordDialog key="forgot-password-dialog">

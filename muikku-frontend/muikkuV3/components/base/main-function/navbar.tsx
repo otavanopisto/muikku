@@ -264,7 +264,11 @@ class MainFunctionNavbar extends React.Component<
           this.props.status.loggedIn
             ? null
             : [
-                <LoginButton modifier="login-main-function" key="0" />,
+                <LoginButton
+                  modifier="login-main-function"
+                  key="0"
+                  redirectUrl={true}
+                />,
                 <ForgotPasswordDialog key="1">
                   <Link
                     className="link link--forgot-password link--forgot-password-main-function"
