@@ -15,8 +15,10 @@ import fi.otavanopisto.muikku.controller.SystemSettingsController;
 import fi.otavanopisto.muikku.plugins.evaluation.dao.WorkspaceJournalFeedbackDAO;
 import fi.otavanopisto.muikku.plugins.evaluation.model.WorkspaceJournalFeedback;
 import fi.otavanopisto.muikku.plugins.workspace.dao.WorkspaceJournalCommentDAO;
+import fi.otavanopisto.muikku.plugins.workspace.dao.WorkspaceJournalCommentRecipientDAO;
 import fi.otavanopisto.muikku.plugins.workspace.dao.WorkspaceJournalEntryDAO;
 import fi.otavanopisto.muikku.plugins.workspace.model.WorkspaceJournalComment;
+import fi.otavanopisto.muikku.plugins.workspace.model.WorkspaceJournalCommentRecipient;
 import fi.otavanopisto.muikku.plugins.workspace.model.WorkspaceJournalEntry;
 
 @Stateless
@@ -36,6 +38,9 @@ public class CleanupJournalJob extends CleanupJob {
 
   @Inject
   private WorkspaceJournalCommentDAO workspaceJournalCommentDAO;
+
+  @Inject
+  private WorkspaceJournalCommentRecipientDAO workspaceJournalCommentRecipientDAO;
   
   @Inject
   private WorkspaceJournalFeedbackDAO workspaceJournalFeedbackDAO;
@@ -69,6 +74,10 @@ public class CleanupJournalJob extends CleanupJob {
       // Comments have an optional parent, so remove from latest to oldest to avoid relation crashes 
       comments.sort(Comparator.comparing(WorkspaceJournalComment::getId).reversed());
       for (WorkspaceJournalComment comment : comments) {
+        List<WorkspaceJournalCommentRecipient> recipients = workspaceJournalCommentRecipientDAO.listByComment(comment);
+        for (WorkspaceJournalCommentRecipient recipient : recipients) {
+          workspaceJournalCommentRecipientDAO.delete(recipient);
+        }
         workspaceJournalCommentDAO.delete(comment);
         removedComments++;
       }
@@ -84,13 +93,15 @@ public class CleanupJournalJob extends CleanupJob {
     
     // Statistics logging
 
-    long ms2 = System.currentTimeMillis();
-    logger.info(String.format("Deleted %d entries, %d comments, and %d feedback of student %d in %dms",
-        removedEntries,
-        removedComments,
-        removedFeedback,
-        userEntityId,
-        (ms2 - ms1)));
+    if (removedEntries > 0 || removedComments > 0 || removedFeedback > 0) {
+      long ms2 = System.currentTimeMillis();
+      logger.info(String.format("Deleted %d entries, %d comments, and %d feedback of student %d in %dms",
+          removedEntries,
+          removedComments,
+          removedFeedback,
+          userEntityId,
+          (ms2 - ms1)));
+    }
   }
 
   public void changeUserEntityId(Long userEntityId) {
