@@ -12122,6 +12122,33 @@ paths:
         "500":
           description: Internal server error
 
+  /rest/workspace/workspaces/{workspaceId}/journal/unreadCommentsCount:
+    get:
+      operationId: countUnreadJournalCommentsByWorkspace
+      summary: Count unread journal comments by workspace
+      description: Count unread journal comments
+      tags:
+        - Workspace
+      parameters:
+        - name: workspaceId
+          in: path
+          description: Workspace id
+          required: true
+          schema:
+            type: integer
+            format: int64
+      responses:
+        "200":
+          description: Workspace journal comments results object
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WorkspaceJournalUnreadCommentCount"
+        "400":
+          description: Invalid request was sent to the server
+        "500":
+          description: Internal server error
+
   /rest/workspace/workspaces/{workspaceId}/workspacefile/:
     post:
       operationId: createWorkspaceFile
@@ -20388,6 +20415,7 @@ components:
         - title
         - created
         - commentCount
+        - unreadCommentCount
         - material
         - workspaceMaterialReplyState
         - workspaceMaterialId
@@ -20414,6 +20442,8 @@ components:
           type: string
           format: date-time
         commentCount:
+          type: integer
+        unreadCommentCount:
           type: integer
         material:
           description: Material html content object
@@ -20474,7 +20504,23 @@ components:
           type: boolean
         archivable:
           type: boolean
-
+    
+    WorkspaceJournalUnreadCommentCount:
+      type: object
+      description: Provides the total number of unread journal comments and the number of unread comments per user.
+      required:
+        - total
+        - byUserEntityId
+      properties:
+        total:
+          type: integer
+          format: int64
+        byUserEntityId:
+          type: object
+          additionalProperties:
+            type: integer
+            format: int64
+    
     NotebookNote:
       discriminator:
         propertyName: type

@@ -138,6 +138,9 @@ class NavigationAside extends React.Component<
       journalsState.journals !== null &&
       journalsState.userEntityId === null;
 
+    // Unread count by student
+    const unreadByStudent = journalsState.unreadCommentCountByStudent || {};
+
     const navigationElementList: JSX.Element[] = [];
 
     navigationElementList.push(
@@ -146,6 +149,7 @@ class NavigationAside extends React.Component<
         isActive={allSelected}
         icon="user"
         onClick={this.handleOnStudentClick(null)}
+        badge={journalsState.unreadCommentCount}
       >
         {t("actions.showAll")}
       </NavigationElement>
@@ -161,6 +165,7 @@ class NavigationAside extends React.Component<
               isActive={student.userEntityId === journalsState.userEntityId}
               icon="user"
               onClick={this.handleOnStudentClick(student.userEntityId)}
+              badge={unreadByStudent[student.userEntityId] ?? 0}
             >
               {`${student.firstName} ${student.lastName}`}
             </NavigationElement>

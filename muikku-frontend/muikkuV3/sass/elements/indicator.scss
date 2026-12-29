@@ -38,6 +38,12 @@
     right: 14px;
     top: 50%;
   }
+
+  .menu &.indicator--aside-navigation {
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+  }
 }
 
 .indicator:empty {
@@ -57,3 +63,4 @@
     display: block;
   }
 }
+

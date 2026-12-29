@@ -7,7 +7,7 @@ import {
   MessagesNavigationItem,
 } from "~/reducers/main-function/messages";
 import { displayNotification } from "~/actions/base/notifications";
-import { hexToColorInt, colorIntToHex } from "~/util/modifiers";
+import { colorIntToHex } from "~/util/modifiers";
 import {
   getApiId,
   loadMessagesHelper,

@@ -121,6 +121,13 @@ class WorkspaceJournalsListItem extends React.Component<
       );
     }
 
+    let commentsLink = `${t("labels.comments")} ${this.props.journal.commentCount}`;
+
+    // If there are unread comments, add the unread count to the comments link
+    if (this.props.journal.unreadCommentCount > 0) {
+      commentsLink += ` (${t("labels.unread", { ns: "journal" })} ${this.props.journal.unreadCommentCount})`;
+    }
+
     return (
       <>
         <ApplicationListItem className="journal">
@@ -220,7 +227,7 @@ class WorkspaceJournalsListItem extends React.Component<
                   className="link link--application-list"
                   onClick={this.handleSetJournalItemClick}
                 >
-                  {t("labels.comments")} ({this.props.journal.commentCount})
+                  {commentsLink}
                 </Link>
               </div>
             )}

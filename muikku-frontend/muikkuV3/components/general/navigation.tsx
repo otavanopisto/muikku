@@ -14,6 +14,7 @@ import UpdateDialog, {
 } from "~/components/general/tag-update-dialog";
 import PromptDialog from "~/components/general/prompt-dialog";
 import { useTranslation } from "react-i18next";
+import "~/sass/elements/indicator.scss";
 
 /**
  * Navigation
@@ -84,6 +85,7 @@ interface NavigationElementProps {
   modifiers?: string | Array<string>;
   hash?: number | string;
   id?: string;
+  badge?: number;
   href?: string;
   onClick?: (parameter?: any) => any;
   children: string;
@@ -174,6 +176,11 @@ export class NavigationElement extends React.Component<
             ></span>
           ) : null}
           <span className="menu__item-link-text">{this.props.children}</span>
+          {this.props.badge ? (
+            <span className="indicator indicator--aside-navigation">
+              {this.props.badge}
+            </span>
+          ) : null}
           {this.props.iconAfter ? (
             <span
               title={this.props.iconAfterTitle}

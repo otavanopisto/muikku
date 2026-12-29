@@ -55,6 +55,7 @@ interface WorkspaceNavbarProps extends WithTranslation {
   title?: string;
   workspaceUrl: string;
   unreadAnnouncementCount: number;
+  unreadJournalCommentCount: number;
   currentWorkspace: WorkspaceDataType;
   workspaceEditMode: WorkspaceEditModeStateType;
   workspaceIsBeingEvaluated: boolean;
@@ -209,6 +210,7 @@ class WorkspaceNavbar extends React.Component<
         condition:
           this.props.status.permissions.WORKSPACE_JOURNAL_VISIBLE &&
           this.props.status.loggedIn,
+        badge: this.props.unreadJournalCommentCount,
       },
       {
         modifier: "announcer",
@@ -486,6 +488,7 @@ function mapStateToProps(state: StateType) {
   return {
     status: state.status,
     unreadAnnouncementCount: state.announcements.unreadCount,
+    unreadJournalCommentCount: state.journals.unreadCommentCount,
     currentWorkspace: state.workspaces.currentWorkspace,
     workspaceEditMode: state.workspaces.editMode,
     workspaceIsBeingEvaluated: state.workspaces.workspaceIsBeingEvaluated,
