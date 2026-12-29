@@ -139,10 +139,10 @@ body.draggable-window-dragging {
 @keyframes draggable-window-recording {
   0%,
   100% {
-    opacity: 1;
+    opacity: 100%;
   }
 
   50% {
-    opacity: 0.35;
+    opacity: 35%;
   }
 }
