@@ -3,6 +3,29 @@
 @import "../base/vars";
 @import "../base/breakpoints";
 
+$draggable-window-handle-size: 44px;
+
+body.draggable-window-dragging {
+  overflow: hidden;
+}
+
+.draggable-window__constraints {
+  bottom: 0;
+  left: 0;
+  pointer-events: none;
+  position: fixed;
+  right: 0;
+  top: 0;
+}
+
+.draggable-window__constraints--collapsed-left {
+  left: -100vw;
+}
+
+.draggable-window__constraints--collapsed-right {
+  right: -100vw;
+}
+
 .draggable-window {
   background: $color-default-body;
   border: 1px solid $color-default-separator-border;
@@ -10,16 +33,116 @@
   box-shadow: 0 2px 10px rgba($color-default-contrast, 0.2);
   display: flex;
   flex-flow: column nowrap;
+  left: 10px;
   min-height: 300px;
   overflow: hidden;
+  position: fixed;
+  top: 10px;
+  will-change: transform;
+  z-index: 10000;
+}
+
+.draggable-window--handle-left {
+  flex-flow: row nowrap;
+  min-height: 0;
+}
+
+.draggable-window--collapsed.draggable-window--dock-left.draggable-window--handle-left {
+  flex-flow: row-reverse nowrap;
 }
 
 .draggable-window__header {
+  align-items: center;
   cursor: grab;
+  display: flex;
   min-height: 50px;
+  touch-action: none;
   user-select: none;
+}
+
+.draggable-window--handle-left .draggable-window__header {
+  flex-flow: column nowrap;
+  justify-content: flex-start;
+  min-height: 0;
+  min-width: $draggable-window-handle-size;
+  padding: 8px 0;
+  width: $draggable-window-handle-size;
+}
+
+.draggable-window__header:active {
+  cursor: grabbing;
+}
+
+.draggable-window__grip {
+  background:
+    radial-gradient(circle, $color-default-helper 1.5px, transparent 1.6px) 0 0 /
+    8px 8px;
+  display: block;
+  height: 16px;
+  margin: 8px auto;
+  width: 16px;
+}
+
+.draggable-window--handle-left .draggable-window__grip {
+  margin: 4px auto 8px;
+}
+
+.draggable-window__toggle {
+  margin-left: auto;
+  margin-right: 8px;
+}
+
+.draggable-window--handle-left .draggable-window__toggle {
+  margin: auto 0 8px;
 }
 
 .draggable-window__content {
   background: $color-default;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.draggable-window__content--dragging,
+.draggable-window__content--dragging iframe {
+  pointer-events: none;
+}
+
+.draggable-window--handle-left .draggable-window__content {
+  height: 100%;
+}
+
+.draggable-window__status {
+  align-items: center;
+  color: $color-default-helper;
+  display: flex;
+  font-family: "muikku";
+  font-size: 1rem;
+  height: 24px;
+  justify-content: center;
+  margin: 4px auto;
+  width: 24px;
+}
+
+.draggable-window__status--recording {
+  animation: draggable-window-recording 1.2s ease-in-out infinite;
+  color: $color-recording;
+}
+
+.draggable-window__status--warning {
+  color: $color-warn;
+}
+
+.draggable-window__status--idle {
+  color: $color-success;
+}
+
+@keyframes draggable-window-recording {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.35;
+  }
 }
