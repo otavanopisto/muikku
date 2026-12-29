@@ -8,20 +8,25 @@ import {
   Group,
   ScrollArea,
   Text,
+  Tooltip,
 } from "@mantine/core";
 import { useDisclosure, useMediaQuery } from "@mantine/hooks";
 import {
   IconArrowLeft,
   IconChevronLeft,
   IconChevronRight,
+  IconLayoutNavbar,
+  IconLayoutSidebar,
 } from "@tabler/icons-react";
-import { useMemo } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   WorkspaceContentLayoutProvider,
   type WorkspaceContentLayoutContextValue,
   type WorkspaceContentPanelMode,
 } from "./WorkspaceContentLayoutContext";
 import classes from "./WorkspaceContentLayout.module.css";
+import { workspaceContentDesktopPanelAtom } from "~/src/atoms/layout";
+import { useAtom } from "jotai";
 
 const TOC_WIDTH = 340;
 const ASIDE_WIDTH = 340;
@@ -81,24 +86,45 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
     false,
     MEDIA_QUERY_OPTIONS
   );
-  const isDocked = useMediaQuery(
+  const isDockedBreakpoint = useMediaQuery(
     "(min-width: 75em)",
     true,
     MEDIA_QUERY_OPTIONS
   );
+
+  const [desktopPanel, setDesktopPanel] = useAtom(
+    workspaceContentDesktopPanelAtom
+  );
+
   const panelMode: WorkspaceContentPanelMode = isMobile
     ? "drawer"
-    : isDocked
-      ? "docked"
+    : isDockedBreakpoint
+      ? desktopPanel
       : "overlay";
 
   const [tocOpened, tocHandlers] = useDisclosure(panelMode === "overlay");
+  const { close: closeTocPanel, toggle: toggleTocPanel } = tocHandlers;
   const [asideOpened, asideHandlers] = useDisclosure(false);
-  const [tocCollapsed, tocCollapsedHandlers] = useDisclosure(false);
-  const [asideCollapsed, asideCollapsedHandlers] = useDisclosure(false);
+  const {
+    open: openAsidePanel,
+    close: closeAsidePanel,
+    toggle: toggleAsidePanel,
+  } = asideHandlers;
 
-  const tocVisible = panelMode === "docked" ? !tocCollapsed : tocOpened;
-  const asideVisible = panelMode === "docked" ? !asideCollapsed : asideOpened;
+  /**
+   * Desktop only: swap reserved padding (docked) with overlay chrome.
+   * Panels stay mounted; overlay does not show TOC and aside together.
+   */
+  const toggleDesktopPanel = () => {
+    if (!isDockedBreakpoint || isMobile) return;
+    if (desktopPanel === "docked" && tocOpened && asideOpened) {
+      asideHandlers.close();
+    }
+    setDesktopPanel((mode) => (mode === "docked" ? "overlay" : "docked"));
+  };
+
+  const tocVisible = tocOpened;
+  const asideVisible = asideOpened;
 
   const layout = useMemo<WorkspaceContentLayoutContextValue>(
     () => ({
@@ -106,59 +132,38 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
       tocOpened: tocVisible,
       asideOpened: asideVisible,
       hasAside,
-      openToc: () => {
-        if (panelMode === "docked") {
-          tocCollapsedHandlers.close();
-          return;
-        }
-        asideHandlers.close();
-        tocHandlers.open();
-      },
+
       closeToc: () => {
         if (panelMode === "docked") {
           return;
         }
-        tocHandlers.close();
+        closeTocPanel();
       },
       toggleToc: () => {
-        if (panelMode === "docked") {
-          tocCollapsedHandlers.toggle();
-          return;
+        if (panelMode !== "docked" && !tocOpened) {
+          closeAsidePanel();
         }
-        if (!tocOpened) {
-          asideHandlers.close();
-        }
-        tocHandlers.toggle();
+        toggleTocPanel();
       },
       openAside: () => {
-        if (!hasAside) {
-          return;
+        if (!hasAside) return;
+        if (panelMode !== "docked") {
+          tocHandlers.close();
         }
-        if (panelMode === "docked") {
-          asideCollapsedHandlers.close();
-          return;
-        }
-        tocHandlers.close();
-        asideHandlers.open();
+        openAsidePanel();
       },
       closeAside: () => {
         if (panelMode === "docked") {
           return;
         }
-        asideHandlers.close();
+        closeAsidePanel();
       },
       toggleAside: () => {
-        if (!hasAside) {
-          return;
-        }
-        if (panelMode === "docked") {
-          asideCollapsedHandlers.toggle();
-          return;
-        }
-        if (!asideOpened) {
+        if (!hasAside) return;
+        if (panelMode !== "docked" && !asideOpened) {
           tocHandlers.close();
         }
-        asideHandlers.toggle();
+        toggleAsidePanel();
       },
     }),
     [
@@ -166,12 +171,14 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
       tocVisible,
       asideVisible,
       hasAside,
+      closeTocPanel,
       tocOpened,
-      asideOpened,
+      toggleTocPanel,
+      closeAsidePanel,
+      openAsidePanel,
       tocHandlers,
-      asideHandlers,
-      tocCollapsedHandlers,
-      asideCollapsedHandlers,
+      asideOpened,
+      toggleAsidePanel,
     ]
   );
 
@@ -241,18 +248,13 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
   // Drawers for the overlay layout.
   const drawers = (
     <LayoutDrawers
-      panelMode={panelMode}
       tocOpened={tocOpened}
       asideOpened={asideOpened}
       hasAside={hasAside}
-      tocTitle={tocTitle}
-      asideTitle={asideTitle}
-      tocColumn={tocColumn(panelMode === "drawer")}
+      tocColumn={tocColumn(true)}
       asideColumn={asideColumn}
       onCloseToc={layout.closeToc}
       onCloseAside={layout.closeAside}
-      onToggleToc={layout.toggleToc}
-      onToggleAside={layout.toggleAside}
     />
   );
 
@@ -289,6 +291,33 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
             {headerStart}
           </Group>
 
+          {isDockedBreakpoint ? (
+            <Tooltip
+              label={
+                desktopPanel === "docked"
+                  ? "Käytä peittävää asettelua"
+                  : "Kiinnitä sivupaneelit"
+              }
+            >
+              <ActionIcon
+                variant="subtle"
+                size="lg"
+                aria-label={
+                  desktopPanel === "docked"
+                    ? "Käytä peittävää asettelua"
+                    : "Kiinnitä sivupaneelit"
+                }
+                onClick={toggleDesktopPanel}
+              >
+                {desktopPanel === "docked" ? (
+                  <IconLayoutNavbar size={18} />
+                ) : (
+                  <IconLayoutSidebar size={18} />
+                )}
+              </ActionIcon>
+            </Tooltip>
+          ) : null}
+
           <Group visibleFrom="sm" wrap="nowrap" gap="lg" ml="auto" miw={0}>
             {headerEnd}
           </Group>
@@ -307,8 +336,6 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
         <WorkspaceContentBody
           panelMode={panelMode}
           hasAside={hasAside}
-          tocCollapsed={tocCollapsed}
-          asideCollapsed={asideCollapsed}
           tocVisible={tocVisible}
           asideVisible={asideVisible}
           tocColumn={tocColumn(false)}
@@ -316,7 +343,6 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
           drawers={drawers}
           onToggleToc={layout.toggleToc}
           onToggleAside={layout.toggleAside}
-          onOpenToc={layout.openToc}
           onOpenAside={layout.openAside}
         >
           {children}
@@ -332,8 +358,6 @@ export function WorkspaceContentLayout(props: WorkspaceContentLayoutProps) {
 interface WorkspaceContentBodyProps {
   panelMode: WorkspaceContentPanelMode;
   hasAside: boolean;
-  tocCollapsed: boolean;
-  asideCollapsed: boolean;
   tocVisible: boolean;
   asideVisible: boolean;
   tocColumn: React.ReactNode;
@@ -341,7 +365,6 @@ interface WorkspaceContentBodyProps {
   drawers: React.ReactNode;
   onToggleToc: () => void;
   onToggleAside: () => void;
-  onOpenToc: () => void;
   onOpenAside: () => void;
   children: React.ReactNode;
 }
@@ -355,8 +378,6 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
   const {
     panelMode,
     hasAside,
-    tocCollapsed,
-    asideCollapsed,
     tocVisible,
     asideVisible,
     tocColumn,
@@ -364,88 +385,138 @@ function WorkspaceContentBody(props: WorkspaceContentBodyProps) {
     drawers,
     onToggleToc,
     onToggleAside,
-    onOpenToc,
     onOpenAside,
     children,
   } = props;
 
+  const tocPinned = tocVisible;
+  const tocMini =
+    panelMode !== "drawer" && !(panelMode === "docked" && tocPinned);
+
+  const [tocPeeking, setTocPeeking] = useState(false);
+
+  useEffect(() => {
+    if (tocPinned) setTocPeeking(false);
+  }, [tocPinned]);
   const main = (
     <Box flex={1} miw={0} h="100%" className={classes.mainContent}>
       {children}
     </Box>
   );
-
-  if (panelMode === "docked") {
+  if (panelMode === "drawer") {
     return (
-      <Flex className={classes.body}>
-        <DockedRail side="toc" collapsed={tocCollapsed} onToggle={onToggleToc}>
-          {tocColumn}
-        </DockedRail>
-        {main}
-        {hasAside && (
-          <DockedRail
-            side="aside"
-            collapsed={asideCollapsed}
-            onToggle={onToggleAside}
-          >
-            {asideColumn}
-          </DockedRail>
-        )}
-        {!tocVisible && <ReopenToggle side="toc" onClick={onOpenToc} />}
-        {hasAside && !asideVisible && (
-          <ReopenToggle side="aside" onClick={onOpenAside} />
-        )}
-      </Flex>
-    );
-  }
-
-  if (panelMode === "overlay") {
-    return (
-      <Flex className={classes.body}>
-        {main}
-        {!tocVisible && <ReopenToggle side="toc" onClick={onOpenToc} />}
-        {hasAside && !asideVisible && (
-          <ReopenToggle side="aside" onClick={onOpenAside} />
-        )}
+      <>
+        <Flex className={classes.body}>{main}</Flex>
         {drawers}
-      </Flex>
+      </>
     );
   }
 
   return (
-    <>
-      <Flex className={classes.body}>{main}</Flex>
-      {drawers}
-    </>
+    <Flex
+      className={classes.body}
+      data-mode={panelMode}
+      data-toc={panelMode === "docked" && tocPinned ? true : undefined}
+      data-toc-mini={tocMini || undefined}
+      data-aside={hasAside && asideVisible ? true : undefined}
+    >
+      {main}
+      <SidePanel
+        side="toc"
+        visible={tocPinned}
+        peeking={tocPeeking}
+        peekable={!tocPinned}
+        mode={panelMode}
+        onToggle={onToggleToc}
+        onPeekChange={setTocPeeking}
+      >
+        {tocColumn}
+      </SidePanel>
+      {hasAside ? (
+        <SidePanel
+          side="aside"
+          visible={asideVisible}
+          peeking={false}
+          peekable={false}
+          mode={panelMode}
+          onToggle={onToggleAside}
+        >
+          {asideColumn}
+        </SidePanel>
+      ) : null}
+
+      {hasAside && !asideVisible ? (
+        <ReopenToggle onClick={onOpenAside} />
+      ) : null}
+    </Flex>
   );
 }
 
+const TOC_PEEK_LEAVE_MS = 500;
+
 /**
- * Collapsible in-flow TOC or notes column (desktop).
+ * Absolute TOC/aside panel. Docked reserves main padding; overlay sits on top.
+ * TOC collapse is a mini rail; hover peeks the full panel without changing padding.
  */
-function DockedRail(props: {
+function SidePanel(props: {
   side: "toc" | "aside";
-  collapsed: boolean;
+  visible: boolean;
+  peeking: boolean;
+  peekable: boolean;
+  mode: WorkspaceContentPanelMode;
   onToggle: () => void;
+  onPeekChange?: (peeking: boolean) => void;
   children: React.ReactNode;
 }) {
-  const { side, collapsed, onToggle, children } = props;
+  const {
+    side,
+    visible,
+    peeking,
+    peekable,
+    mode,
+    onToggle,
+    onPeekChange,
+    children,
+  } = props;
   const isToc = side === "toc";
+  const expanded = visible || peeking;
+  const leaveTimer = useRef<number>(0);
 
+  useEffect(() => () => window.clearTimeout(leaveTimer.current), []);
+
+  /**
+   * Peek the full TOC on hover while collapsed to the mini rail.
+   */
+  const handleMouseEnter = () => {
+    if (!peekable || !onPeekChange) return;
+    window.clearTimeout(leaveTimer.current);
+    onPeekChange(true);
+  };
+  /**
+   * Restore the mini rail after the cursor leaves (including the toggle chip).
+   */
+  const handleMouseLeave = () => {
+    if (!peekable || !onPeekChange) return;
+    window.clearTimeout(leaveTimer.current);
+    leaveTimer.current = window.setTimeout(() => {
+      onPeekChange(false);
+    }, TOC_PEEK_LEAVE_MS);
+  };
   return (
     <Box
-      className={classes.railShell}
+      className={classes.panel}
       data-side={side}
-      data-collapsed={collapsed || undefined}
+      data-mode={mode}
+      data-visible={visible || undefined}
+      data-expanded={expanded || undefined}
+      data-peek={peeking || undefined}
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
-      <Box
-        className={classes.rail}
-        data-side={side}
-        data-collapsed={collapsed || undefined}
-      >
-        <Box className={classes.railInner}>{children}</Box>
+      <Box className={classes.panelClip}>
+        <Box className={classes.panelInner}>{children}</Box>
       </Box>
-      {!collapsed && (
+      {isToc || visible ? (
         <ActionIcon
           className={classes.panelToggle}
           data-side={side}
@@ -453,17 +524,25 @@ function DockedRail(props: {
           size="sm"
           radius="xl"
           aria-label={
-            isToc ? "Piilota sisällysluettelo" : "Piilota muistiinpanot"
+            isToc
+              ? expanded
+                ? "Pienennä sisällysluettelo"
+                : "Laajenna sisällysluettelo"
+              : "Piilota muistiinpanot"
           }
           onClick={onToggle}
         >
           {isToc ? (
-            <IconChevronLeft size={14} />
+            expanded ? (
+              <IconChevronLeft size={14} />
+            ) : (
+              <IconChevronRight size={14} />
+            )
           ) : (
             <IconChevronRight size={14} />
           )}
         </ActionIcon>
-      )}
+      ) : null}
     </Box>
   );
 }
@@ -471,21 +550,18 @@ function DockedRail(props: {
 /**
  * Edge chip to show a hidden TOC or notes panel.
  */
-function ReopenToggle(props: { side: "toc" | "aside"; onClick: () => void }) {
-  const { side, onClick } = props;
-  const isToc = side === "toc";
-
+function ReopenToggle(props: { onClick: () => void }) {
+  const { onClick } = props;
   return (
     <ActionIcon
       className={classes.reopenToggle}
-      data-side={side}
       variant="default"
       size="sm"
       radius="xl"
-      aria-label={isToc ? "Näytä sisällysluettelo" : "Näytä muistiinpanot"}
+      aria-label="Näytä muistiinpanot"
       onClick={onClick}
     >
-      {isToc ? <IconChevronRight size={14} /> : <IconChevronLeft size={14} />}
+      <IconChevronLeft size={14} />
     </ActionIcon>
   );
 }
@@ -494,18 +570,13 @@ function ReopenToggle(props: { side: "toc" | "aside"; onClick: () => void }) {
  * Properties of the LayoutDrawers component.
  */
 interface LayoutDrawersProps {
-  panelMode: WorkspaceContentPanelMode;
   tocOpened: boolean;
   asideOpened: boolean;
   hasAside: boolean;
-  tocTitle: string;
-  asideTitle: string;
   tocColumn: React.ReactNode;
   asideColumn: React.ReactNode;
   onCloseToc: () => void;
   onCloseAside: () => void;
-  onToggleToc: () => void;
-  onToggleAside: () => void;
 }
 
 /**
@@ -513,7 +584,6 @@ interface LayoutDrawersProps {
  */
 function LayoutDrawers(props: LayoutDrawersProps) {
   const {
-    panelMode,
     tocOpened,
     asideOpened,
     hasAside,
@@ -521,14 +591,12 @@ function LayoutDrawers(props: LayoutDrawersProps) {
     asideColumn,
     onCloseToc,
     onCloseAside,
-    onToggleToc,
-    onToggleAside,
   } = props;
 
   const drawerProps = {
     withinPortal: false,
     lockScroll: false,
-    trapFocus: panelMode === "drawer",
+    trapFocus: true,
     padding: 0,
     withCloseButton: false,
     transitionProps: { duration: PANEL_TRANSITION_MS },
@@ -553,9 +621,6 @@ function LayoutDrawers(props: LayoutDrawersProps) {
       >
         <Box h="100%" pos="relative">
           {tocColumn}
-          {panelMode === "overlay" && (
-            <OverlayDrawerClose side="toc" onClick={onToggleToc} />
-          )}
         </Box>
       </Drawer>
 
@@ -569,37 +634,9 @@ function LayoutDrawers(props: LayoutDrawersProps) {
         >
           <Box h="100%" pos="relative">
             {asideColumn}
-            {panelMode === "overlay" && (
-              <OverlayDrawerClose side="aside" onClick={onToggleAside} />
-            )}
           </Box>
         </Drawer>
       )}
     </>
-  );
-}
-
-/**
- * Close chip inside an overlay drawer (inset so Drawer overflow can clip).
- */
-function OverlayDrawerClose(props: {
-  side: "toc" | "aside";
-  onClick: () => void;
-}) {
-  const { side, onClick } = props;
-  const isToc = side === "toc";
-
-  return (
-    <ActionIcon
-      className={classes.overlayClose}
-      data-side={side}
-      variant="default"
-      size="sm"
-      radius="xl"
-      aria-label={isToc ? "Piilota sisällysluettelo" : "Piilota muistiinpanot"}
-      onClick={onClick}
-    >
-      {isToc ? <IconChevronLeft size={14} /> : <IconChevronRight size={14} />}
-    </ActionIcon>
   );
 }

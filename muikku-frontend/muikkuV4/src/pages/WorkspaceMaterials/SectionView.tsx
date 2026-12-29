@@ -1,26 +1,17 @@
-import {
-  Avatar,
-  Box,
-  Group,
-  Image,
-  Paper,
-  Stack,
-  Text,
-  Title,
-} from "@mantine/core";
-import { useEffect, useState } from "react";
+import { Avatar, Group, Image, Stack, Text, Title } from "@mantine/core";
+import { useEffect } from "react";
 import type { MaterialContentNode } from "~/generated/client";
 import { MaterialLoader } from "src/RichContentLoader/";
 import type { Workspace } from "src/RichContentLoader/coreMaterial/types";
 import classes from "./SectionView.module.css";
-import { scrollToElementWhenSettled } from "./scrollElement";
+import { scrollToElementWhenSettled } from "~/src/utils/materials/scrollElement";
 import { useAtomValue } from "jotai";
 import {
   workspaceCompositeRepliesAsyncStateAtom,
   workspaceCompositeReplyAtomFamily,
 } from "~/src/atoms/workspaceContent";
 import { userAtom } from "~/src/atoms/auth";
-import { workspaceInfoAtom } from "src/atoms/workspace";
+import { useWorkspaceCover } from "~/src/hooks/useWorkspaceCover";
 
 /**
  * Props for the section column (one folder + its pages).
@@ -48,22 +39,21 @@ export function SectionView(props: SectionViewProps) {
   const repliesReady =
     useAtomValue(workspaceCompositeRepliesAsyncStateAtom) === "ready";
 
+  const workspaceId = workspace?.id ?? null;
+  const pageMaterialId = page?.workspaceMaterialId ?? null;
+  const sectionMaterialId = section?.workspaceMaterialId ?? null;
+
   useEffect(() => {
-    if (!workspace || !repliesReady) return;
+    if (!workspaceId || !repliesReady) return;
     const id =
-      page?.workspaceMaterialId != null
-        ? `p-${page.workspaceMaterialId}`
-        : section?.workspaceMaterialId != null
-          ? `s-${section.workspaceMaterialId}`
+      pageMaterialId != null
+        ? `p-${pageMaterialId}`
+        : sectionMaterialId != null
+          ? `s-${sectionMaterialId}`
           : undefined;
     if (!id) return;
     return scrollToElementWhenSettled(() => document.getElementById(id));
-  }, [
-    page?.workspaceMaterialId,
-    section?.workspaceMaterialId,
-    workspace,
-    repliesReady,
-  ]);
+  }, [pageMaterialId, sectionMaterialId, workspaceId, repliesReady]);
 
   return (
     <Stack gap="lg">
@@ -97,7 +87,6 @@ export function SectionView(props: SectionViewProps) {
             page={item}
             folder={section}
             workspace={workspace}
-            active={item.path === page?.path}
             minHeight={pageMinHeight(item, index)}
           />
         ))
@@ -110,42 +99,29 @@ export function SectionView(props: SectionViewProps) {
  * Compact workspace thumbnail + name at the top of the reading column.
  */
 function WorkspaceIdentity() {
-  const info = useAtomValue(workspaceInfoAtom);
-  const [coverFailed, setCoverFailed] = useState(false);
-
-  useEffect(() => {
-    setCoverFailed(false);
-  }, [info?.id]);
-
-  if (!info?.name) {
+  const cover = useWorkspaceCover();
+  if (!cover) {
     return null;
   }
-
-  const title = info.nameExtension
-    ? `${info.name} (${info.nameExtension})`
-    : info.name;
-  const coverSrc = `/rest/workspace/workspaces/${info.id}/workspacefile/workspace-frontpage-image-cropped`;
-  const initials = info.name.slice(0, 2);
-
   return (
     <Group gap="sm" wrap="nowrap" className={classes.workspace}>
-      {coverFailed ? (
+      {cover.coverFailed ? (
         <Avatar size={36} radius="sm" color="gray">
-          {initials}
+          {cover.initials}
         </Avatar>
       ) : (
         <Image
-          src={coverSrc}
+          src={cover.coverSrc}
           w={36}
           h={36}
           radius="sm"
           fit="cover"
           alt=""
-          onError={() => setCoverFailed(true)}
+          onError={cover.onCoverError}
         />
       )}
       <Title order={3} size="h4" fw={600} lineClamp={2}>
-        {title}
+        {cover.title}
       </Title>
     </Group>
   );
@@ -158,10 +134,9 @@ function SectionPage(props: {
   page: MaterialContentNode;
   folder: MaterialContentNode | null;
   workspace: Workspace;
-  active: boolean;
   minHeight: number;
 }) {
-  const { page, folder, workspace, active, minHeight } = props;
+  const { page, folder, workspace, minHeight } = props;
 
   const user = useAtomValue(userAtom);
   const repliesReady =
@@ -170,35 +145,37 @@ function SectionPage(props: {
     workspaceCompositeReplyAtomFamily(page.workspaceMaterialId ?? -1)
   );
 
+  if (!repliesReady) {
+    return (
+      <div
+        id={
+          page.workspaceMaterialId != null
+            ? `p-${page.workspaceMaterialId}`
+            : undefined
+        }
+        className={classes.page}
+        style={{ minHeight }}
+      />
+    );
+  }
+
   return (
-    <Paper
+    <MaterialLoader
       id={
         page.workspaceMaterialId != null
           ? `p-${page.workspaceMaterialId}`
           : undefined
       }
       className={classes.page}
-      data-flash={active || undefined}
-      p="lg"
-      radius="md"
-      withBorder
-      shadow="xs"
-      mih={minHeight}
-    >
-      <Box mih={minHeight - 48}>
-        {repliesReady ? (
-          <MaterialLoader
-            material={page}
-            workspace={workspace}
-            folder={folder ?? undefined}
-            compositeReplies={reply}
-            config={{
-              enableButtons: true,
-              answerable: user?.loggedIn ?? false,
-            }}
-          />
-        ) : null}
-      </Box>
-    </Paper>
+      style={{ minHeight }}
+      material={page}
+      workspace={workspace}
+      folder={folder ?? undefined}
+      compositeReplies={reply}
+      config={{
+        enableButtons: true,
+        answerable: user?.loggedIn ?? false,
+      }}
+    />
   );
 }

@@ -1,26 +1,30 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useMatch, useNavigate, useOutlet } from "react-router";
 import { Modal } from "@mantine/core";
 import { WorkspaceHome } from "src/pages/WorkspaceHome";
 
 /**
+ * Outlet context for every workspace overlay page.
+ */
+export interface WorkspaceOverlayContextValue {
+  onClose: () => void;
+}
+
+/**
  * True when the current workspace child should render in the overlay modal.
  */
 function useIsWorkspaceOverlayRoute() {
-  const materials = useMatch({
-    path: "/workspace/:workspaceUrlName/workspaceMaterials",
+  const nested = useMatch("/workspace/:workspaceUrlName/:section/*");
+  const exact = useMatch({
+    path: "/workspace/:workspaceUrlName/:section",
     end: true,
   });
-  const materialsNested = useMatch(
-    "/workspace/:workspaceUrlName/workspaceMaterials/*"
+  const section = nested?.params.section ?? exact?.params.section;
+  return (
+    section === "workspaceMaterials" ||
+    section === "workspaceHelp" ||
+    section === "contentProduction"
   );
-  const help = useMatch({
-    path: "/workspace/:workspaceUrlName/workspaceHelp",
-    end: true,
-  });
-  const helpNested = useMatch("/workspace/:workspaceUrlName/workspaceHelp/*");
-
-  return Boolean(materials ?? materialsNested ?? help ?? helpNested);
 }
 
 /**
@@ -40,9 +44,9 @@ export function WorkspaceOverlayLayout() {
   /**
    * Handle close
    */
-  function handleClose() {
+  const handleClose = useCallback(() => {
     setOpened(false);
-  }
+  }, []);
 
   const outlet = useOutlet({ onClose: handleClose });
 
@@ -68,7 +72,7 @@ export function WorkspaceOverlayLayout() {
   /**
    * Handle exit transition end
    */
-  function handleExitTransitionEnd() {
+  const handleExitTransitionEnd = () => {
     overlayOutlet.current = null;
 
     if (isOverlayRoute) {
@@ -77,7 +81,7 @@ export function WorkspaceOverlayLayout() {
     }
 
     setOverlayActive(false);
-  }
+  };
 
   const showBackground = overlayActive || isOverlayRoute || opened;
 

@@ -1,6 +1,6 @@
-import type { MaterialAssigmentType } from "~/generated/client";
 import type { TocItem } from "./tocItems";
 import type { TocReplyChrome } from "~/src/atoms/workspaceContent";
+import { getAssignmentChrome } from "~/src/utils/materials/assignment";
 
 /**
  * Chrome for a TOC item.
@@ -10,27 +10,6 @@ export interface TocItemChrome {
   kindLabel?: string;
   done: boolean;
   meta: string[];
-}
-
-/**
- * Map assignment type to Timeline color and Finnish label.
- * @param assignmentType - Node assignment type
- */
-export function getAssignmentChrome(
-  assignmentType: MaterialAssigmentType | null
-): Pick<TocItemChrome, "color" | "kindLabel"> {
-  switch (assignmentType) {
-    case "EXERCISE":
-      return { color: "pink", kindLabel: "Harjoitustehtävä" };
-    case "EVALUATED":
-      return { color: "violet", kindLabel: "Arvioitava tehtävä" };
-    case "JOURNAL":
-      return { color: "blue", kindLabel: "Oppimispäiväkirja" };
-    case "INTERIM_EVALUATION":
-      return { color: "orange", kindLabel: "Välipalautetehtävä" };
-    default:
-      return { color: "teal" };
-  }
 }
 
 /**

@@ -48,6 +48,9 @@ import {
 } from "../navigation/navigation";
 import { Calendar } from "../pages/Calendar";
 import { WorkspaceOverlayLayout } from "../layouts/WorkspaceOverlayLayout";
+import { ContentProductionLayout } from "src/layouts/ContentProductionLayout/ContentProductionLayout";
+import { ContentProductionMaterials } from "src/pages/ContentProduction/Materials";
+import { ContentProductionPlaceholder } from "src/pages/ContentProduction/Placeholder";
 
 // Router
 export const router = createBrowserRouter([
@@ -330,6 +333,41 @@ export const router = createBrowserRouter([
                 element: <WorkspaceUsers />,
                 //loader: workspaceUsersLoader,
                 middleware: [permissionMiddlewares.workspaceUsersView],
+              },
+              {
+                path: "contentProduction",
+                element: <ContentProductionLayout />,
+                middleware: [permissionMiddlewares.contentProductionView],
+                children: [
+                  {
+                    index: true,
+                    loader: routeLoaders.contentProductionIndexLoader,
+                  },
+                  {
+                    path: "materials/*",
+                    element: <ContentProductionMaterials />,
+                    middleware: [
+                      permissionMiddlewares.contentProductionMaterials,
+                    ],
+                  },
+                  {
+                    path: "exams/*",
+                    element: <ContentProductionPlaceholder />,
+                    middleware: [permissionMiddlewares.contentProductionExams],
+                  },
+                  {
+                    path: "description",
+                    element: <ContentProductionPlaceholder />,
+                    middleware: [
+                      permissionMiddlewares.contentProductionDescription,
+                    ],
+                  },
+                  {
+                    path: "help/*",
+                    element: <ContentProductionPlaceholder />,
+                    middleware: [permissionMiddlewares.contentProductionHelp],
+                  },
+                ],
               },
               {
                 path: "*",
