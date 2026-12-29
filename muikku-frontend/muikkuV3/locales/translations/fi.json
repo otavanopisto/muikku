@@ -3651,6 +3651,8 @@
   },
   "smowl": {
     "actions": {
+      "expandSmowlWindow": "Palauta SMOWL-valvontaikkuna",
+      "collapseSmowlWindow": "Pienennä SMOWL-valvontaikkuna",
       "register": "Rekisteröidy SMOWL-palveluun",
       "showActivityResults": "Näytä proktorointitulokset",
       "showRegistrationReports": "Näytä rekisteröintiraportit"
@@ -3753,6 +3755,9 @@
       "settingsLocked": "Kokeen asetuksiin ei voi enää tehdä muutoksia koska kokeesta on jo tallennettu valvottuja suorituksia."
     },
     "wcag": {
+      "monitoringActive": "SMOWL valvoo koetta",
+      "monitoringWarning": "SMOWL alustus on kesken tai alustuksessa on ongelma",
+      "monitoringIdle": "SMOWL tarkistaa valvonnan asetuksia",
       "monitoringIframe": "SMOWL-valvonta",
       "setAlarmOff": "Aseta {{name}} pois",
       "setAlarmOn": "Aseta {{name}} päälle"

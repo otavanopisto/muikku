@@ -3652,6 +3652,8 @@
   },
   "smowl": {
     "actions": {
+      "expandSmowlWindow": "Restore SMOWL window",
+      "collapseSmowlWindow": "Minimize SMOWL window",
       "register": "Register for SMOWL",
       "showActivityResults": "Show activity results",
       "showRegistrationReports": "Show registration reports"
@@ -3754,6 +3756,9 @@
       "settingsLocked": "Exam settings can no longer be changed because proctored attempts have already been recorded."
     },
     "wcag": {
+      "monitoringActive": "SMOWL is proctoring the exam",
+      "monitoringWarning": "SMOWL initialization is in progress or there is a problem with the initialization",
+      "monitoringIdle": "SMOWL is checking monitoring setup",
       "monitoringIframe": "SMOWL monitoring",
       "setAlarmOff": "Set {{name}} off",
       "setAlarmOn": "Set {{name}} on"

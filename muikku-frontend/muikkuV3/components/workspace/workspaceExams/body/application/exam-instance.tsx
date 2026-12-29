@@ -33,6 +33,7 @@ import {
   useSmowlMonitoringStatus,
 } from "../../hooks/useSmowlMonitoring";
 import DraggableWindow from "~/components/general/draggable-window";
+import Dropdown from "~/components/general/dropdown";
 
 const variants: Variants = {
   entering: {
@@ -319,11 +320,52 @@ const ExamInstance = (props: ExamInstanceProps) => {
     );
   };
 
+  const isSmowlProctoring =
+    isMonitoring && !currentExamExpired && !currentExam?.ended;
+
+  const smowlStatusModifier =
+    monitoringStatus === "NOTOK"
+      ? "warning"
+      : isSmowlProctoring
+        ? "recording"
+        : "idle";
+
+  const smowlStatusLabel =
+    monitoringStatus === "NOTOK"
+      ? t("wcag.monitoringWarning", { ns: "smowl" })
+      : isSmowlProctoring
+        ? t("wcag.monitoringActive", { ns: "smowl" })
+        : t("wcag.monitoringIdle", { ns: "smowl" });
+
   return (
     <>
       {/* SMOWL monitoring iframe - persists throughout exam session */}
       {monitoringLink.link && (
-        <DraggableWindow initialPosition={{ x: 0, y: 0 }}>
+        <DraggableWindow
+          initialPosition={{ x: 0, y: 0 }}
+          handlePosition="left"
+          collapsible
+          collapseDock="left"
+          collapseLabel={t("actions.collapseSmowlWindow", { ns: "smowl" })}
+          expandLabel={t("actions.expandSmowlWindow", { ns: "smowl" })}
+          width={220}
+          height={300}
+          handleContent={
+            <Dropdown
+              openByHover
+              modifier="draggable-window-tooltip"
+              content={<p>{smowlStatusLabel}</p>}
+            >
+              <span
+                className={`draggable-window__status draggable-window__status--${smowlStatusModifier}`}
+                role="status"
+                aria-live="polite"
+              >
+                <span className="icon-record" aria-hidden="true" />
+              </span>
+            </Dropdown>
+          }
+        >
           <iframe
             src={monitoringLink.link}
             title={t("wcag.monitoringIframe", { ns: "smowl" })}
