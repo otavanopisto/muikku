@@ -100,11 +100,13 @@ public class CleanupActivityJob extends CleanupJob {
 
     // Statistics logging
 
-    long ms2 = System.currentTimeMillis();
-    logger.info(String.format("Deleted %d activities of student %d in %dms",
-        deletedActivities,
-        userEntityId,
-        (ms2 - ms1)));
+    if (deletedActivities > 0) {
+      long ms2 = System.currentTimeMillis();
+      logger.info(String.format("Deleted %d activities of student %d in %dms",
+          deletedActivities,
+          userEntityId,
+          (ms2 - ms1)));
+    }
   }
   
   public void changeUserEntityId(Long userEntityId) {

@@ -115,12 +115,14 @@ public class CleanupAnswersJob extends CleanupJob {
 
     // Statistics logging
 
-    long ms2 = System.currentTimeMillis();
-    logger.info(String.format("Deleted %d replies (%d answers) of student %d in %dms",
-        deletedReplies,
-        deletedAnswers,
-        userEntityId,
-        (ms2 - ms1)));
+    if (deletedReplies > 0 || deletedAnswers > 0) {
+      long ms2 = System.currentTimeMillis();
+      logger.info(String.format("Deleted %d replies (%d answers) of student %d in %dms",
+          deletedReplies,
+          deletedAnswers,
+          userEntityId,
+          (ms2 - ms1)));
+    }
   }
   
   public void changeUserEntityId(Long userEntityId) {
