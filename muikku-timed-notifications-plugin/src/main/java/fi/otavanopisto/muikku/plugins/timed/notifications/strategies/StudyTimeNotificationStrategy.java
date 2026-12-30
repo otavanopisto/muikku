@@ -134,25 +134,56 @@ public class StudyTimeNotificationStrategy extends AbstractTimedNotificationStra
         }
 
         boolean isAineopiskelu = false;
+        boolean isAineopiskeluYo = false;
         @SuppressWarnings("unchecked")
         ArrayList<Integer> studyProgrammes = (ArrayList<Integer>) result.get("groups");
         if (studyProgrammes != null) {
           // UserGroupEntity in Muikku -> 10 maps to STUDYPROGRAMME-12 -> Aineopiskelu/peruskoulu
           // UserGroupEntity in Muikku -> 11 maps to STUDYPROGRAMME-13 -> Aineopiskelu/lukio
-          isAineopiskelu = studyProgrammes.contains(10) || studyProgrammes.contains(11); 
+          isAineopiskelu = studyProgrammes.contains(10) || studyProgrammes.contains(11);
+          // UserGroupEntity in Muikku -> 526 maps to STUDYPROGRAMME-39 -> Aineopiskelu/yo-tutkinto
+          isAineopiskeluYo = studyProgrammes.contains(526);
         }
         
         Locale studentLocale = localeController.resolveLocale(LocaleUtils.toLocale(studentEntity.getLocale()));
-        String internetixStudyTimeNotification = localeController.getText(studentLocale, "plugin.timednotifications.notification.studytime.content.internetix",
-            new Object[] {studentName.getDisplayNameWithLine()});
-        String studyTimeNotification = localeController.getText(studentLocale, "plugin.timednotifications.notification.studytime.content",
-            new Object[] {studentName.getDisplayNameWithLine()});
+        String notificationContent = null;
         List<String> guidanceCounselorMails = notificationController.listStudyCounselorsEmails(studentEntity.defaultSchoolDataIdentifier());
-        if (CollectionUtils.isNotEmpty(guidanceCounselorMails)) {
-          studyTimeNotification = localeController.getText(studentLocale, "plugin.timednotifications.notification.studytime.content.guidanceCounselor",
-              new Object[] {studentName.getDisplayNameWithLine(), String.join(", ", guidanceCounselorMails)});
+        if (isAineopiskelu) {
+          notificationContent = localeController.getText(
+              studentLocale,
+              "plugin.timednotifications.notification.studytime.content.internetix",
+              new Object[] {studentName.getDisplayNameWithLine()});
         }
-        String notificationContent = isAineopiskelu ? internetixStudyTimeNotification : studyTimeNotification;
+        else {
+          if (isAineopiskeluYo) {
+            if (CollectionUtils.isNotEmpty(guidanceCounselorMails)) {
+              notificationContent = localeController.getText(
+                  studentLocale,
+                  "plugin.timednotifications.notification.studytime.content.internetix.yo.guidanceCounselor",
+                  new Object[] {studentName.getDisplayNameWithLine(), String.join(", ", guidanceCounselorMails)});
+            }
+            else {
+              notificationContent = localeController.getText(
+                  studentLocale,
+                  "plugin.timednotifications.notification.studytime.content.internetix.yo.noGuidanceCounselor",
+                  new Object[] {studentName.getDisplayNameWithLine()});
+            }
+          }
+          else {
+            if (CollectionUtils.isNotEmpty(guidanceCounselorMails)) {
+              notificationContent = localeController.getText(
+                  studentLocale,
+                  "plugin.timednotifications.notification.studytime.content.guidanceCounselor",
+                  new Object[] {studentName.getDisplayNameWithLine(), String.join(", ", guidanceCounselorMails)});
+            }
+            else {
+              notificationContent = localeController.getText(
+                  studentLocale,
+                  "plugin.timednotifications.notification.studytime.content",
+                  new Object[] {studentName.getDisplayNameWithLine()});
+            }
+          }
+        }
         notificationController.sendNotification(
           localeController.getText(studentLocale, "plugin.timednotifications.notification.studytime.subject"),
           notificationContent,
@@ -179,7 +210,7 @@ public class StudyTimeNotificationStrategy extends AbstractTimedNotificationStra
     Collection<Long> groups = new ArrayList<>();
     String[] groupSplit = groupsString.split(",");
     for (String group : groupSplit) {
-      if (NumberUtils.isNumber(group)) {
+      if (NumberUtils.isCreatable(group)) {
         groups.add(NumberUtils.createLong(group));
       }
     }

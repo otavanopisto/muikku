@@ -32,7 +32,7 @@ public class CleanupRESTService {
   private CleanupAnswersJob answersJob;
 
   @Inject
-  private CleanupAnswersJob activityJob;
+  private CleanupActivityJob activityJob;
   
   @Inject
   private CleanupJournalJob journalJob;

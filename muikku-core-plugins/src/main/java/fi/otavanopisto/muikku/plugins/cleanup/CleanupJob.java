@@ -37,7 +37,7 @@ public abstract class CleanupJob {
   
   protected abstract String getUserEntityIdSystemSettingKey();
   
-  protected abstract void toggleEnabled(boolean enabled);
+  public abstract void toggleEnabled(boolean enabled);
   
   // Only needed because this abstract class logs and we are more
   // interested to see which extending class made the log entry

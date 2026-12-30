@@ -98,7 +98,7 @@ public class PyramusWebhookServlet extends HttpServlet {
 
     schoolDataBridgeSessionController.startSystemSession();
     try {
-      logger.log(Level.INFO, String.format("Received a webhook notification of type %s", payload.getType().toString()));
+      logger.log(Level.FINE, String.format("Received a webhook notification of type %s", payload.getType().toString()));
       
       switch (payload.getType()) {
         case ORGANIZATION_CREATE:
