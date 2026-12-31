@@ -1,12 +1,17 @@
 import * as React from "react";
-import { IconButton } from "~/components/general/button";
+import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import Button, { IconButton } from "~/components/general/button";
+import { PERIOD_VIEW_OPTIONS, PeriodViewId } from "../period-view";
 
 /**
  * PlannerControlsProps
  */
 interface PlannerControlsProps {
   fullScreen: boolean;
+  periodView: PeriodViewId;
   onViewChange: (view: "list" | "table") => void;
+  onPeriodViewChange: (view: PeriodViewId) => void;
   onPeriodChange: (direction: "prev" | "next") => void;
   onFullScreen: () => void;
   onShowPlanStatus?: () => void;
@@ -18,7 +23,33 @@ interface PlannerControlsProps {
  * @returns JSX.Element
  */
 export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
-  const { fullScreen, onPeriodChange, onFullScreen } = props;
+  const {
+    fullScreen,
+    periodView,
+    onPeriodViewChange,
+    onPeriodChange,
+    onFullScreen,
+  } = props;
+  const { t } = useTranslation(["hops_new"]);
+
+  const periodViewLabels: Record<PeriodViewId, string> = {
+    semester: t("labels.studyPlannerPeriodViewSemester", { ns: "hops_new" }),
+    "five-period": t("labels.studyPlannerPeriodViewFive", { ns: "hops_new" }),
+    "six-period": t("labels.studyPlannerPeriodViewSix", { ns: "hops_new" }),
+    custom: t("labels.studyPlannerPeriodViewCustom", { ns: "hops_new" }),
+  };
+
+  /**
+   * Handles period view button click
+   *
+   * @param viewId period view id
+   */
+  const handlePeriodViewClick = useCallback(
+    (viewId: PeriodViewId) => {
+      onPeriodViewChange(viewId);
+    },
+    [onPeriodViewChange]
+  );
 
   return (
     <div className="study-planner__controls">
@@ -27,6 +58,20 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
           icon={fullScreen ? "fullscreen-exit" : "fullscreen"}
           onClick={onFullScreen}
         />
+        <div className="study-planner__period-view-buttons">
+          {PERIOD_VIEW_OPTIONS.map((viewId) => (
+            <Button
+              key={viewId}
+              buttonModifiers={[
+                "study-planner-period-view",
+                periodView === viewId ? "study-planner-period-view-active" : "",
+              ].filter(Boolean)}
+              onClick={() => handlePeriodViewClick(viewId)}
+            >
+              {periodViewLabels[viewId]}
+            </Button>
+          ))}
+        </div>
       </div>
       <div className="study-planner__period-navigation">
         <IconButton icon="arrow-left" onClick={() => onPeriodChange("prev")} />

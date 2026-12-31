@@ -12,6 +12,8 @@ import { useDispatch, useSelector } from "react-redux";
 import { ActivePeriodProvider } from "../../context/active-period-context";
 import PlannerAddNote from "../planner-add-note";
 import { CourseMatrixModuleEnriched } from "~/@types/course-matrix";
+import { isPeriodBucketView, PeriodViewId } from "../../period-view";
+import { getMockPeriodYearGroups } from "../../period-view-mock";
 
 /**
  * DesktopStudyPlannerProps
@@ -62,6 +64,7 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [view, setView] = useState<"list" | "table">("list");
+  const [periodView, setPeriodView] = useState<PeriodViewId>("semester");
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   const memoizedCalculatedPeriods = React.useMemo(
@@ -72,6 +75,14 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
   const memoizedPlannedCourses = React.useMemo(
     () => plannedCourses,
     [plannedCourses]
+  );
+
+  const mockYearGroups = React.useMemo(
+    () =>
+      isPeriodBucketView(periodView)
+        ? getMockPeriodYearGroups(periodView)
+        : undefined,
+    [periodView]
   );
 
   // Get the ref to the timeline component
@@ -125,6 +136,14 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
   }, []);
 
   /**
+   * Handles period view change
+   * @param newPeriodView new period view
+   */
+  const handlePeriodViewChange = useCallback((newPeriodView: PeriodViewId) => {
+    setPeriodView(newPeriodView);
+  }, []);
+
+  /**
    * Handles full screen
    */
   const handleFullScreen = useCallback(() => {
@@ -150,7 +169,9 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
         <StudyPlannerDragLayer />
         <MemoizedPlannerControls
           fullScreen={isFullScreen}
+          periodView={periodView}
           onViewChange={handleViewChange}
+          onPeriodViewChange={handlePeriodViewChange}
           onPeriodChange={handlePeriodChange}
           onFullScreen={handleFullScreen}
         />
@@ -171,6 +192,7 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
           <MemoizedPlannerTimeline
             ref={timelineComponentRef}
             calculatedPeriods={memoizedCalculatedPeriods}
+            yearGroups={mockYearGroups}
           />
         </div>
       </motion.div>

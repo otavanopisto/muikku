@@ -47,7 +47,14 @@
 }
 
 .study-planner__control-buttons {
+  align-items: center;
   display: flex;
+  gap: 0.5rem;
+}
+
+.study-planner__period-view-buttons {
+  display: flex;
+  flex-flow: row wrap;
   gap: 0.5rem;
 }
 
@@ -115,6 +122,41 @@
   display: flex;
   flex-flow: row nowrap;
   gap: 10px;
+  height: 100%;
+}
+
+.study-planner__year-group {
+  box-sizing: border-box;
+  display: flex;
+  flex-flow: column nowrap;
+  flex-shrink: 0;
+  gap: 8px;
+  height: 100%;
+  min-width: 0;
+  width: max-content;
+}
+
+.study-planner__year-group-title {
+  background: $color-study-plan-tool-generic-background;
+  border-radius: 10px;
+  box-sizing: border-box;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow: hidden;
+  padding: 8px 12px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  width: 100%;
+}
+
+.study-planner__year-group-periods {
+  display: flex;
+  flex-basis: 100%;
+  flex-flow: row nowrap;
+  flex-grow: 1;
+  gap: 10px;
+  min-height: 0;
 }
 
 .study-planner__timeline-overlay {
@@ -137,6 +179,51 @@
   max-width: 350px;
   overflow: hidden;
   position: relative;
+}
+
+.study-planner__period--bucket {
+  height: 100%;
+  max-width: 280px;
+  width: 280px;
+
+  .study-planner__period-title {
+    box-sizing: border-box;
+    left: 0;
+    overflow: hidden;
+    padding: 0 2.25rem;
+    right: 0;
+    text-overflow: ellipsis;
+    width: auto;
+  }
+
+  .study-planner__period-title--collapsed {
+    left: auto;
+    overflow: visible;
+    padding: 0;
+    right: auto;
+    width: auto;
+  }
+}
+
+.study-planner__period-bucket-content {
+  display: flex;
+  flex-flow: column nowrap;
+  flex-grow: 1;
+  min-height: 0;
+}
+
+.study-planner__period-bucket-dates {
+  color: $color-default-helper;
+  font-size: 0.75rem;
+  padding: 4px 10px 8px;
+  text-align: center;
+}
+
+.study-planner__period-bucket-body {
+  display: flex;
+  flex-flow: column nowrap;
+  flex-grow: 1;
+  padding: 0 10px 10px;
 }
 
 .study-planner__period--past {

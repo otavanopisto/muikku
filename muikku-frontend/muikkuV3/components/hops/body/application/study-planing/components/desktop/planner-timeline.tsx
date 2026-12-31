@@ -3,6 +3,8 @@ import { useCallback, useImperativeHandle, useState, useEffect } from "react";
 import { PlannedPeriod } from "~/reducers/hops";
 import PlannerPeriod from "../planner-period";
 import { getPeriodTypeByMonthNumber } from "../../helper";
+import { PeriodYearGroup } from "../../period-view";
+import PlannerYearGroup from "./planner-year-group";
 
 // Scroll control constants
 const SCROLL_CONTROLS = {
@@ -23,6 +25,7 @@ const MemoizedPlannerPeriod = React.memo(PlannerPeriod);
  */
 interface PlannerTimelineProps {
   calculatedPeriods: PlannedPeriod[];
+  yearGroups?: PeriodYearGroup[];
 }
 
 /**
@@ -31,7 +34,7 @@ interface PlannerTimelineProps {
  * @returns JSX.Element
  */
 const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
-  const { calculatedPeriods } = props;
+  const { calculatedPeriods, yearGroups } = props;
 
   // Add state for overlay width
   const [overlayWidth, setOverlayWidth] = useState(0);
@@ -65,7 +68,7 @@ const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
     if (timelineContentRef.current) {
       setOverlayWidth(timelineContentRef.current.scrollWidth);
     }
-  }, [calculatedPeriods.length]); // Update when periods change
+  }, [calculatedPeriods.length, yearGroups]); // Update when periods change
 
   /**
    * Handles mouse leave
@@ -303,19 +306,23 @@ const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
         />
       )}
       <div className="study-planner__timeline" ref={timelineRef}>
-        {calculatedPeriods.map((period) => (
-          <MemoizedPlannerPeriod
-            key={`${period.type}-${period.year}`}
-            period={period}
-            ref={(el) => {
-              if (el) {
-                periodRefs.current.set(`${period.type}-${period.year}`, el);
-              } else {
-                periodRefs.current.delete(`${period.type}-${period.year}`);
-              }
-            }}
-          />
-        ))}
+        {yearGroups
+          ? yearGroups.map((yearGroup) => (
+              <PlannerYearGroup key={yearGroup.id} yearGroup={yearGroup} />
+            ))
+          : calculatedPeriods.map((period) => (
+              <MemoizedPlannerPeriod
+                key={`${period.type}-${period.year}`}
+                period={period}
+                ref={(el) => {
+                  if (el) {
+                    periodRefs.current.set(`${period.type}-${period.year}`, el);
+                  } else {
+                    periodRefs.current.delete(`${period.type}-${period.year}`);
+                  }
+                }}
+              />
+            ))}
       </div>
     </div>
   );
