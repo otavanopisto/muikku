@@ -1,13 +1,31 @@
+import { PeriodCourseItem } from "~/reducers/hops";
+
 /**
  * Period view identifiers used by the study planner.
  */
 export type PeriodViewId = "semester" | "five-period" | "six-period" | "custom";
 
 /**
- * How a period is presented in the planner.
- * Semester periods contain months. Jakso periods are buckets.
+ * Period system used by the planner timeline.
+ * Five-period and six-period views both use the periods system.
  */
-export type PeriodLayout = "months" | "period";
+export type PeriodSystem = "semester" | "periods";
+
+/**
+ * How period contents are grouped in the planner.
+ */
+export type PeriodGrouping = "months" | "period";
+
+/**
+ * Grouping options shown in the planner toolbar.
+ */
+export const PERIOD_GROUPING_OPTIONS: PeriodGrouping[] = ["months", "period"];
+
+/**
+ * How a period is presented in the planner.
+ * Kept as an alias while period ranges still use the layout field.
+ */
+export type PeriodLayout = PeriodGrouping;
 
 /**
  * Custom period rule stored as view configuration.
@@ -44,6 +62,16 @@ export interface StudyWindow {
 }
 
 /**
+ * One month slot inside a months-layout period.
+ * Year is stored per month so a period can cross a calendar year.
+ */
+export interface PeriodMonthSlot {
+  monthIndex: number;
+  year: number;
+  title: string;
+}
+
+/**
  * Generated period range. Not persisted with the study plan.
  */
 export interface PeriodRange {
@@ -67,6 +95,28 @@ export interface PeriodYearGroup {
 }
 
 /**
+ * Ready period column data consumed by the planner timeline.
+ */
+export interface PlannerTimelinePeriod {
+  id: string;
+  title: string;
+  startDate: Date;
+  endDate: Date;
+  months: PeriodMonthSlot[];
+  items: PeriodCourseItem[];
+  isPastPeriod: boolean;
+}
+
+/**
+ * Academic year group of ready timeline periods.
+ */
+export interface PlannerTimelineYearGroup {
+  id: string;
+  title: string;
+  periods: PlannerTimelinePeriod[];
+}
+
+/**
  * Built-in period views shown in the planner toolbar.
  */
 export const PERIOD_VIEW_OPTIONS: PeriodViewId[] = [
@@ -83,3 +133,22 @@ export const PERIOD_VIEW_OPTIONS: PeriodViewId[] = [
  */
 export const isPeriodBucketView = (viewId: PeriodViewId): boolean =>
   viewId === "five-period" || viewId === "six-period" || viewId === "custom";
+
+/**
+ * Maps a period view to the timeline period system.
+ *
+ * @param viewId period view id
+ * @returns period system
+ */
+export const getPeriodSystem = (viewId: PeriodViewId): PeriodSystem =>
+  viewId === "semester" ? "semester" : "periods";
+
+/**
+ * Default grouping for a period system.
+ *
+ * @param periodSystem period system
+ * @returns default grouping
+ */
+export const getDefaultPeriodGrouping = (
+  periodSystem: PeriodSystem
+): PeriodGrouping => (periodSystem === "semester" ? "months" : "period");

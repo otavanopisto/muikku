@@ -922,6 +922,8 @@
       "studyPlannerPeriodViewSix": "6 jaksoa",
       "studyPlannerPeriodViewCustom": "Mukautettu",
       "studyPlannerJakso": "{{number}}. jakso",
+      "studyPlannerPeriodGroupingMonths": "Kuukaudet",
+      "studyPlannerPeriodGroupingPeriod": "Jaksoittain",
       "studyPlannerToolTrayTitle_uppersecondary": "Opintojaksot",
       "studyPlannerToolTrayTitle_compulsory": "Kurssit",
       "studyPlannerRemoveFromPlanTitle": "Poista suunnitelmasta?",

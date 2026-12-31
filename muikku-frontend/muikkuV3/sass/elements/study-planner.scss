@@ -185,24 +185,6 @@
   height: 100%;
   max-width: 280px;
   width: 280px;
-
-  .study-planner__period-title {
-    box-sizing: border-box;
-    left: 0;
-    overflow: hidden;
-    padding: 0 2.25rem;
-    right: 0;
-    text-overflow: ellipsis;
-    width: auto;
-  }
-
-  .study-planner__period-title--collapsed {
-    left: auto;
-    overflow: visible;
-    padding: 0;
-    right: auto;
-    width: auto;
-  }
 }
 
 .study-planner__period-bucket-content {
@@ -287,18 +269,29 @@
 
 .study-planner__period-title {
   align-items: center;
+  box-sizing: border-box;
   display: flex;
   font-size: 1rem;
   font-weight: 600;
   justify-content: center;
+  left: 0;
   margin: 0;
+  overflow: hidden;
+  padding: 0 2.25rem;
   position: absolute;
+  right: 0;
+  text-overflow: ellipsis;
   white-space: nowrap;
-  width: 100%;
+  width: auto;
 }
 
 .study-planner__period-title--collapsed {
+  left: auto;
   margin-top: 50px;
+  overflow: visible;
+  padding: 0;
+  right: auto;
+  width: auto;
   writing-mode: vertical-rl;
 }
 

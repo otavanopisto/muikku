@@ -12,8 +12,18 @@ import { useDispatch, useSelector } from "react-redux";
 import { ActivePeriodProvider } from "../../context/active-period-context";
 import PlannerAddNote from "../planner-add-note";
 import { CourseMatrixModuleEnriched } from "~/@types/course-matrix";
-import { isPeriodBucketView, PeriodViewId } from "../../period-view";
-import { getMockPeriodYearGroups } from "../../period-view-mock";
+import { useHopsBasicInfo } from "~/context/hops-basic-info-context";
+import { useTranslation } from "react-i18next";
+import {
+  getDefaultPeriodGrouping,
+  getPeriodSystem,
+  PeriodGrouping,
+  PeriodViewId,
+} from "../../period-view";
+import {
+  buildJaksoTimelineYearGroups,
+  buildSemesterTimelineYearGroups,
+} from "../../period-view-data";
 
 /**
  * DesktopStudyPlannerProps
@@ -61,10 +71,14 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
   );
 
   const dispatch = useDispatch();
+  const { t } = useTranslation(["common", "hops_new"]);
+  const { userStudyActivity } = useHopsBasicInfo();
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [view, setView] = useState<"list" | "table">("list");
   const [periodView, setPeriodView] = useState<PeriodViewId>("semester");
+  const [periodGrouping, setPeriodGrouping] =
+    useState<PeriodGrouping>("months");
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   const memoizedCalculatedPeriods = React.useMemo(
@@ -77,12 +91,25 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
     [plannedCourses]
   );
 
-  const mockYearGroups = React.useMemo(
+  const periodSystem = getPeriodSystem(periodView);
+
+  const timelineYearGroups = React.useMemo(
     () =>
-      isPeriodBucketView(periodView)
-        ? getMockPeriodYearGroups(periodView)
-        : undefined,
-    [periodView]
+      periodSystem === "semester"
+        ? buildSemesterTimelineYearGroups(memoizedCalculatedPeriods, t)
+        : buildJaksoTimelineYearGroups(
+            periodView,
+            memoizedCalculatedPeriods,
+            userStudyActivity?.items ?? [],
+            t
+          ),
+    [
+      memoizedCalculatedPeriods,
+      periodSystem,
+      periodView,
+      t,
+      userStudyActivity?.items,
+    ]
   );
 
   // Get the ref to the timeline component
@@ -141,7 +168,19 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
    */
   const handlePeriodViewChange = useCallback((newPeriodView: PeriodViewId) => {
     setPeriodView(newPeriodView);
+    setPeriodGrouping(getDefaultPeriodGrouping(getPeriodSystem(newPeriodView)));
   }, []);
+
+  /**
+   * Handles period grouping change
+   * @param newPeriodGrouping new period grouping
+   */
+  const handlePeriodGroupingChange = useCallback(
+    (newPeriodGrouping: PeriodGrouping) => {
+      setPeriodGrouping(newPeriodGrouping);
+    },
+    []
+  );
 
   /**
    * Handles full screen
@@ -170,8 +209,10 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
         <MemoizedPlannerControls
           fullScreen={isFullScreen}
           periodView={periodView}
+          periodGrouping={periodGrouping}
           onViewChange={handleViewChange}
           onPeriodViewChange={handlePeriodViewChange}
+          onPeriodGroupingChange={handlePeriodGroupingChange}
           onPeriodChange={handlePeriodChange}
           onFullScreen={handleFullScreen}
         />
@@ -191,8 +232,9 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
 
           <MemoizedPlannerTimeline
             ref={timelineComponentRef}
-            calculatedPeriods={memoizedCalculatedPeriods}
-            yearGroups={mockYearGroups}
+            periodSystem={periodSystem}
+            grouping={periodGrouping}
+            yearGroups={timelineYearGroups}
           />
         </div>
       </motion.div>

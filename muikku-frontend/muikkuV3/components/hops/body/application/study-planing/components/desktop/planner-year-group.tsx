@@ -1,31 +1,63 @@
 import * as React from "react";
-import { PeriodYearGroup } from "../../period-view";
+import { PeriodGrouping, PlannerTimelineYearGroup } from "../../period-view";
+import PlannerPeriodMonths from "../planner-period-months";
 import PlannerPeriodBucket from "./planner-period-bucket";
 
 /**
  * PlannerYearGroupProps
  */
 interface PlannerYearGroupProps {
-  yearGroup: PeriodYearGroup;
+  yearGroup: PlannerTimelineYearGroup;
+  grouping: PeriodGrouping;
+  showTitle?: boolean;
+  onPeriodRef?: (periodId: string, element: HTMLDivElement | null) => void;
 }
 
+const defaultProps: Partial<PlannerYearGroupProps> = {
+  showTitle: true,
+};
+
+const MemoizedPlannerPeriodMonths = React.memo(PlannerPeriodMonths);
+const MemoizedPlannerPeriodBucket = React.memo(PlannerPeriodBucket);
+
 /**
- * Academic year group with a shared title bar and jakso period columns.
+ * Academic year group with period columns.
+ * Grouping decides whether each column shows months or a period bucket.
  *
  * @param props props
  * @returns JSX.Element
  */
 const PlannerYearGroup = (props: PlannerYearGroupProps) => {
-  const { yearGroup } = props;
+  props = { ...defaultProps, ...props };
+  const { yearGroup, grouping, showTitle, onPeriodRef } = props;
+
+  const periods = yearGroup.periods.map((period) =>
+    grouping === "months" ? (
+      <MemoizedPlannerPeriodMonths
+        key={period.id}
+        title={period.title}
+        months={period.months}
+        items={period.items}
+        isPastPeriod={period.isPastPeriod}
+        ref={(element) => onPeriodRef?.(period.id, element)}
+      />
+    ) : (
+      <MemoizedPlannerPeriodBucket
+        key={period.id}
+        period={period}
+        ref={(element) => onPeriodRef?.(period.id, element)}
+      />
+    )
+  );
+
+  if (!showTitle) {
+    return <>{periods}</>;
+  }
 
   return (
     <div className="study-planner__year-group">
       <div className="study-planner__year-group-title">{yearGroup.title}</div>
-      <div className="study-planner__year-group-periods">
-        {yearGroup.periods.map((period) => (
-          <PlannerPeriodBucket key={period.id} period={period} />
-        ))}
-      </div>
+      <div className="study-planner__year-group-periods">{periods}</div>
     </div>
   );
 };

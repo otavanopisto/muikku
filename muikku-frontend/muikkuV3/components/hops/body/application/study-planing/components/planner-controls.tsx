@@ -2,7 +2,12 @@ import * as React from "react";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import Button, { IconButton } from "~/components/general/button";
-import { PERIOD_VIEW_OPTIONS, PeriodViewId } from "../period-view";
+import {
+  PERIOD_GROUPING_OPTIONS,
+  PERIOD_VIEW_OPTIONS,
+  PeriodGrouping,
+  PeriodViewId,
+} from "../period-view";
 
 /**
  * PlannerControlsProps
@@ -10,8 +15,10 @@ import { PERIOD_VIEW_OPTIONS, PeriodViewId } from "../period-view";
 interface PlannerControlsProps {
   fullScreen: boolean;
   periodView: PeriodViewId;
+  periodGrouping: PeriodGrouping;
   onViewChange: (view: "list" | "table") => void;
   onPeriodViewChange: (view: PeriodViewId) => void;
+  onPeriodGroupingChange: (grouping: PeriodGrouping) => void;
   onPeriodChange: (direction: "prev" | "next") => void;
   onFullScreen: () => void;
   onShowPlanStatus?: () => void;
@@ -26,7 +33,9 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
   const {
     fullScreen,
     periodView,
+    periodGrouping,
     onPeriodViewChange,
+    onPeriodGroupingChange,
     onPeriodChange,
     onFullScreen,
   } = props;
@@ -39,6 +48,11 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
     custom: t("labels.studyPlannerPeriodViewCustom", { ns: "hops_new" }),
   };
 
+  const periodGroupingLabels: Record<PeriodGrouping, string> = {
+    months: t("labels.studyPlannerPeriodGroupingMonths", { ns: "hops_new" }),
+    period: t("labels.studyPlannerPeriodGroupingPeriod", { ns: "hops_new" }),
+  };
+
   /**
    * Handles period view button click
    *
@@ -49,6 +63,18 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
       onPeriodViewChange(viewId);
     },
     [onPeriodViewChange]
+  );
+
+  /**
+   * Handles period grouping button click
+   *
+   * @param grouping period grouping
+   */
+  const handlePeriodGroupingClick = useCallback(
+    (grouping: PeriodGrouping) => {
+      onPeriodGroupingChange(grouping);
+    },
+    [onPeriodGroupingChange]
   );
 
   return (
@@ -69,6 +95,22 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
               onClick={() => handlePeriodViewClick(viewId)}
             >
               {periodViewLabels[viewId]}
+            </Button>
+          ))}
+        </div>
+        <div className="study-planner__period-view-buttons">
+          {PERIOD_GROUPING_OPTIONS.map((grouping) => (
+            <Button
+              key={grouping}
+              buttonModifiers={[
+                "study-planner-period-view",
+                periodGrouping === grouping
+                  ? "study-planner-period-view-active"
+                  : "",
+              ].filter(Boolean)}
+              onClick={() => handlePeriodGroupingClick(grouping)}
+            >
+              {periodGroupingLabels[grouping]}
             </Button>
           ))}
         </div>

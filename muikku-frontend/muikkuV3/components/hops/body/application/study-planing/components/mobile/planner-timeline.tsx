@@ -1,8 +1,13 @@
 import * as React from "react";
 import { useImperativeHandle, useCallback, useEffect } from "react";
 import { PlannedPeriod } from "~/reducers/hops";
-import PlannerPeriod from "../planner-period";
-import { getPeriodTypeByMonthNumber } from "../../helper";
+import PlannerPeriodMonths from "../planner-period-months";
+import {
+  getPeriodTypeByMonthNumber,
+  getSemesterPeriodMonths,
+  getSemesterPeriodTitle,
+} from "../../helper";
+import { useTranslation } from "react-i18next";
 
 /**
  * PlannerTimelineProps
@@ -11,7 +16,7 @@ interface PlannerTimelineMobileProps {
   calculatedPeriods: PlannedPeriod[];
 }
 
-const MemoizedPlannerPeriod = React.memo(PlannerPeriod);
+const MemoizedPlannerPeriodMonths = React.memo(PlannerPeriodMonths);
 
 /**
  * PlannerTimeline component
@@ -21,6 +26,7 @@ const MemoizedPlannerPeriod = React.memo(PlannerPeriod);
 const PlannerTimelineMobile = React.forwardRef(
   (props: PlannerTimelineMobileProps, ref) => {
     const { calculatedPeriods } = props;
+    const { t } = useTranslation(["common"]);
 
     const timelineRef = React.useRef<HTMLDivElement>(null);
     const periodRefs = React.useRef(new Map<string, HTMLDivElement>());
@@ -121,9 +127,12 @@ const PlannerTimelineMobile = React.forwardRef(
       >
         <div className="study-planner__timeline">
           {calculatedPeriods.map((period) => (
-            <MemoizedPlannerPeriod
+            <MemoizedPlannerPeriodMonths
               key={`${period.type}-${period.year}`}
-              period={period}
+              title={getSemesterPeriodTitle(period, t)}
+              months={getSemesterPeriodMonths(period, t)}
+              items={period.items}
+              isPastPeriod={period.isPastPeriod}
               renderMobile={true}
               ref={(el) => {
                 if (el) {

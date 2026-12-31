@@ -19,6 +19,7 @@ import {
   TimeContextSelection,
 } from "~/reducers/hops";
 import { CurriculumStrategy } from "~/util/curriculum-config";
+import { PeriodMonthSlot } from "./period-view";
 
 /**
  * Checks if the period calculation is allowed to be based on graduation goal
@@ -74,6 +75,154 @@ const getPeriodMonthNames = (type: "AUTUMN" | "SPRING", t: TFunction) => {
   ];
 
   return type === "AUTUMN" ? AUTUMN_MONTHS : SPRING_MONTHS;
+};
+
+const MONTH_LABEL_KEYS = [
+  "labels.month_january",
+  "labels.month_february",
+  "labels.month_march",
+  "labels.month_april",
+  "labels.month_may",
+  "labels.month_june",
+  "labels.month_july",
+  "labels.month_august",
+  "labels.month_september",
+  "labels.month_october",
+  "labels.month_november",
+  "labels.month_december",
+] as const;
+
+/**
+ * Gets a translated month title by calendar month index.
+ *
+ * @param monthIndex month index from 0 to 11
+ * @param t translation function
+ * @returns month title
+ */
+const getMonthTitle = (monthIndex: number, t: TFunction): string =>
+  t(MONTH_LABEL_KEYS[monthIndex], { ns: "common" });
+
+/**
+ * Builds month slots for the current semester period.
+ *
+ * @param period semester period
+ * @param t translation function
+ * @returns month slots
+ */
+const getSemesterPeriodMonths = (
+  period: PlannedPeriod,
+  t: TFunction
+): PeriodMonthSlot[] => {
+  const monthIndexes =
+    period.type === "AUTUMN" ? [7, 8, 9, 10, 11] : [0, 1, 2, 3, 4, 5, 6];
+
+  return monthIndexes.map((monthIndex) => ({
+    monthIndex,
+    year: period.year,
+    title: getMonthTitle(monthIndex, t),
+  }));
+};
+
+/**
+ * Builds the semester period title.
+ *
+ * @param period semester period
+ * @param t translation function
+ * @returns period title
+ */
+const getSemesterPeriodTitle = (period: PlannedPeriod, t: TFunction): string =>
+  period.type === "AUTUMN"
+    ? t("labels.autumn", { ns: "common", year: period.year })
+    : t("labels.spring", { ns: "common", year: period.year });
+
+/**
+ * Builds month slots that overlap a period date range.
+ * Partial months are included because a period can start or end mid-month.
+ *
+ * @param startDate period start date
+ * @param endDate period end date
+ * @param t translation function
+ * @returns month slots
+ */
+const getPeriodRangeMonths = (
+  startDate: Date,
+  endDate: Date,
+  t: TFunction
+): PeriodMonthSlot[] => {
+  const months: PeriodMonthSlot[] = [];
+  const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+  const lastMonth = new Date(endDate.getFullYear(), endDate.getMonth(), 1);
+
+  while (cursor.getTime() <= lastMonth.getTime()) {
+    months.push({
+      monthIndex: cursor.getMonth(),
+      year: cursor.getFullYear(),
+      title: getMonthTitle(cursor.getMonth(), t),
+    });
+    cursor.setMonth(cursor.getMonth() + 1);
+  }
+
+  return months;
+};
+
+/**
+ * Checks whether a date is inside an inclusive period range.
+ *
+ * @param date item date
+ * @param startDate period start date
+ * @param endDate period end date
+ * @returns true if the date belongs to the period
+ */
+const isDateInPeriodRange = (
+  date: Date,
+  startDate: Date,
+  endDate: Date
+): boolean => {
+  const rangeStart = new Date(startDate);
+  rangeStart.setHours(0, 0, 0, 0);
+  const rangeEnd = new Date(endDate);
+  rangeEnd.setHours(23, 59, 59, 999);
+
+  return date >= rangeStart && date <= rangeEnd;
+};
+
+/**
+ * Date used to place a planner item in a period month.
+ * Graded and supplementation activity dates override a planned course start date.
+ *
+ * @param item period item
+ * @param studyActivities student study activity
+ * @returns item date
+ */
+const getPeriodItemDate = (
+  item: PeriodCourseItem,
+  studyActivities: StudyActivityItem[]
+): Date => {
+  if (isPeriodCourseItemPlannedCourse(item)) {
+    const studyActivity = studyActivities.find(
+      (activity) =>
+        activity.courseNumber === item.courseNumber &&
+        activity.subject === item.subjectCode
+    );
+    const useStudyActivityDate =
+      studyActivity &&
+      (studyActivity.state === "GRADED" ||
+        studyActivity.state === "SUPPLEMENTATIONREQUEST");
+
+    return useStudyActivityDate
+      ? new Date(studyActivity.date)
+      : new Date(item.startDate);
+  }
+
+  if (isPeriodCourseItemActivityCourse(item)) {
+    return new Date(item.studyActivity.date);
+  }
+
+  if (isPeriodCourseItemStudyPlannerNote(item)) {
+    return new Date(item.startDate);
+  }
+
+  return new Date(0);
 };
 
 /**
@@ -691,6 +840,12 @@ export {
   isSelectedItemPlannedCourseNew,
   isNoTimeContextSelection,
   getPeriodMonthNames,
+  getMonthTitle,
+  getSemesterPeriodMonths,
+  getSemesterPeriodTitle,
+  getPeriodRangeMonths,
+  isDateInPeriodRange,
+  getPeriodItemDate,
   getPeriodTypeByMonthNumber,
   isPeriodCalculationAllowedToBeBasedOnGraduationGoal,
   findPlannerItemsOutsidePeriods,
