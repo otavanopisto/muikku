@@ -7,7 +7,7 @@ import {
   PERIOD_VIEW_OPTIONS,
   PeriodGrouping,
   PeriodViewId,
-} from "../period-view";
+} from "../helper/period-view";
 
 /**
  * PlannerControlsProps

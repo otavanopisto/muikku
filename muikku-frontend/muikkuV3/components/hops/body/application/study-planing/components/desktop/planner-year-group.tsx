@@ -1,5 +1,8 @@
 import * as React from "react";
-import { PeriodGrouping, PlannerTimelineYearGroup } from "../../period-view";
+import {
+  PeriodGrouping,
+  PlannerTimelineYearGroup,
+} from "../../helper/period-view";
 import PlannerPeriodMonths from "../planner-period-months";
 import PlannerPeriodBucket from "./planner-period-bucket";
 

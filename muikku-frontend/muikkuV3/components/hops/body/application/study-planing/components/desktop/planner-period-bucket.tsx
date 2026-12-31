@@ -22,7 +22,7 @@ import {
 } from "~/actions/main-function/hops";
 import { useHopsBasicInfo } from "~/context/hops-basic-info-context";
 import { v4 as uuidv4 } from "uuid";
-import { PlannerTimelinePeriod } from "../../period-view";
+import { PlannerTimelinePeriod } from "../../helper/period-view";
 import {
   isPeriodCourseItemActivityCourse,
   isPeriodCourseItemPlannedCourse,

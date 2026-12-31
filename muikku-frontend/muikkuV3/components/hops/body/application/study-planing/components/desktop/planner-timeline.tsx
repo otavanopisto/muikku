@@ -6,7 +6,7 @@ import {
   PeriodGrouping,
   PeriodSystem,
   PlannerTimelineYearGroup,
-} from "../../period-view";
+} from "../../helper/period-view";
 import PlannerYearGroup from "./planner-year-group";
 
 // Scroll control constants

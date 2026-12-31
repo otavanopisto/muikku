@@ -103,18 +103,27 @@ const StudyPlanTool = (props: StudyPlanToolProps) => {
     }
   }, [hopsMode, planNotes, editingPlanNotes]);
 
+  const studentDateInfo = useMemo(
+    () => ({
+      studyStartDate: new Date(studentInfo.studyStartDate),
+      studyTimeEnd: studentInfo.studyTimeEnd
+        ? new Date(studentInfo.studyTimeEnd)
+        : null,
+      graduationGoal: usedGoalInfo.graduationGoal,
+    }),
+    [
+      studentInfo.studyStartDate,
+      studentInfo.studyTimeEnd,
+      usedGoalInfo.graduationGoal,
+    ]
+  );
+
   // Calculate the periods
   const calculatedPeriods = useMemo(
     () =>
       createAndAllocateCoursesToPeriods(
         studentInfoContext.studyProgramName,
-        {
-          studyStartDate: new Date(studentInfo.studyStartDate),
-          studyTimeEnd: studentInfo.studyTimeEnd
-            ? new Date(studentInfo.studyTimeEnd)
-            : null,
-          graduationGoal: usedGoalInfo.graduationGoal,
-        },
+        studentDateInfo,
         userStudyActivity?.items ?? [],
         usedPlannedCourses,
         usedPlanNotes,
@@ -124,9 +133,8 @@ const StudyPlanTool = (props: StudyPlanToolProps) => {
       usedPlannedCourses,
       usedPlanNotes,
       curriculumConfig,
-      studentInfo,
+      studentDateInfo,
       studentInfoContext,
-      usedGoalInfo.graduationGoal,
       userStudyActivity,
     ]
   );
@@ -516,7 +524,10 @@ const StudyPlanTool = (props: StudyPlanToolProps) => {
             ) : (
               <DesktopStudyPlanner
                 plannedCourses={usedPlannedCourses}
+                planNotes={usedPlanNotes}
                 calculatedPeriods={calculatedPeriods}
+                studentDateInfo={studentDateInfo}
+                studyProgramName={studentInfoContext.studyProgramName}
               />
             )
           ) : (

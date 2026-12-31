@@ -5,7 +5,6 @@ import {
 } from "~/generated/client";
 import {
   PlannedCourseWithIdentifier,
-  PlannedPeriod,
   PlannerActivityItem,
 } from "~/reducers/hops";
 import { v4 as uuidv4 } from "uuid";
@@ -83,12 +82,6 @@ export interface CurriculumStrategy {
   getCurriculumMatrix?: () => CourseMatrixEnriched;
 
   /**
-   * Get current period
-   * @returns current period
-   */
-  getCurrentPeriod?: () => PlannedPeriod;
-
-  /**
    * Create planned course
    * @param course course
    * @param startDate start date
@@ -136,14 +129,6 @@ export interface CurriculumStrategy {
    * @returns displayed length
    */
   getCourseDisplayedLength: (courseLength: number) => string;
-
-  /**
-   * Get empty period
-   * @param type period type
-   * @param year period year
-   * @returns empty period
-   */
-  getEmptyPeriod?: (type: "SPRING" | "AUTUMN", year: number) => PlannedPeriod;
 
   /**
    * Find course by identifier
@@ -351,39 +336,6 @@ class UppersecondaryCurriculum implements CurriculumStrategy {
   }
 
   /**
-   * Get empty period
-   * - Spring period: January 1st - July 31st
-   * - Fall period: August 1st - December 31st
-   * @param type period type
-   * @param year period year
-   * @returns empty period
-   */
-  getEmptyPeriod(type: "SPRING" | "AUTUMN", year: number): PlannedPeriod {
-    return {
-      type,
-      year,
-      items: [],
-      isPastPeriod: false,
-    };
-  }
-
-  /**
-   * Get current period
-   * @returns current period
-   */
-  getCurrentPeriod(): PlannedPeriod {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-
-    if (currentMonth >= 0 && currentMonth <= 6) {
-      return this.getEmptyPeriod("SPRING", currentYear);
-    }
-
-    return this.getEmptyPeriod("AUTUMN", currentYear);
-  }
-
-  /**
    * Create planned course
    * @param course course
    * @param startDate start date
@@ -574,39 +526,6 @@ class CompulsoryCurriculum implements CurriculumStrategy {
    */
   convertToHours(courses: number): number {
     return courses * 28; // Example: 28 hours per course
-  }
-
-  /**
-   * Get empty period
-   * - Spring period: January 1st - July 31st
-   * - Fall period: August 1st - December 31st
-   * @param type period type
-   * @param year period year
-   * @returns empty period
-   */
-  getEmptyPeriod(type: "SPRING" | "AUTUMN", year: number): PlannedPeriod {
-    return {
-      type,
-      year,
-      items: [],
-      isPastPeriod: false,
-    };
-  }
-
-  /**
-   * Get current period
-   * @returns current period
-   */
-  getCurrentPeriod(): PlannedPeriod {
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-
-    if (currentMonth >= 0 && currentMonth <= 6) {
-      return this.getEmptyPeriod("SPRING", currentYear);
-    }
-
-    return this.getEmptyPeriod("AUTUMN", currentYear);
   }
 
   /**

@@ -6,7 +6,7 @@ import { StateType } from "~/reducers";
 import { PeriodCourseItem, PlannedCourseWithIdentifier } from "~/reducers/hops";
 import { StudyActivityItem } from "~/generated/client";
 import { useHopsBasicInfo } from "~/context/hops-basic-info-context";
-import { PeriodMonthSlot } from "../period-view";
+import { PeriodMonthSlot } from "../helper/period-view";
 import {
   getPeriodItemDate,
   isPeriodCourseItemActivityCourse,

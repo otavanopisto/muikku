@@ -1,7 +1,12 @@
 import * as React from "react";
 import { useCallback, useRef, useState } from "react";
 import { PlannerControls } from "../planner-controls";
-import { PlannedCourseWithIdentifier, PlannedPeriod } from "~/reducers/hops";
+import {
+  PlannedCourseWithIdentifier,
+  PlannedPeriod,
+  StudentDateInfo,
+  StudyPlannerNoteWithIdentifier,
+} from "~/reducers/hops";
 import { motion, Variants } from "framer-motion";
 import PlannerCourseTray from "../planner-course-tray";
 import { updateSelectedPlanItem } from "~/actions/main-function/hops";
@@ -19,18 +24,18 @@ import {
   getPeriodSystem,
   PeriodGrouping,
   PeriodViewId,
-} from "../../period-view";
-import {
-  buildJaksoTimelineYearGroups,
-  buildSemesterTimelineYearGroups,
-} from "../../period-view-data";
+} from "../../helper/period-view";
+import { buildAllocatedTimelineYearGroups } from "../../helper/allocate-plan";
 
 /**
  * DesktopStudyPlannerProps
  */
 interface DesktopStudyPlannerProps {
   plannedCourses: PlannedCourseWithIdentifier[];
+  planNotes: StudyPlannerNoteWithIdentifier[];
   calculatedPeriods: PlannedPeriod[];
+  studentDateInfo: StudentDateInfo;
+  studyProgramName: string;
 }
 
 const variants: Variants = {
@@ -60,7 +65,13 @@ const MemoizedPlannerTimeline = React.memo(PlannerTimeline);
  * @returns JSX.Element
  */
 const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
-  const { plannedCourses, calculatedPeriods } = props;
+  const {
+    plannedCourses,
+    planNotes,
+    calculatedPeriods,
+    studentDateInfo,
+    studyProgramName,
+  } = props;
 
   const { selectedPlanItemIds } = useSelector(
     (state: StateType) => state.hopsNew.hopsEditing
@@ -72,7 +83,7 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
 
   const dispatch = useDispatch();
   const { t } = useTranslation(["common", "hops_new"]);
-  const { userStudyActivity } = useHopsBasicInfo();
+  const { userStudyActivity, curriculumConfig } = useHopsBasicInfo();
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [view, setView] = useState<"list" | "table">("list");
@@ -95,18 +106,25 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
 
   const timelineYearGroups = React.useMemo(
     () =>
-      periodSystem === "semester"
-        ? buildSemesterTimelineYearGroups(memoizedCalculatedPeriods, t)
-        : buildJaksoTimelineYearGroups(
-            periodView,
-            memoizedCalculatedPeriods,
-            userStudyActivity?.items ?? [],
-            t
-          ),
+      buildAllocatedTimelineYearGroups(
+        {
+          viewId: periodView,
+          studyProgramName,
+          studentDateInfo,
+          studyActivities: userStudyActivity?.items ?? [],
+          plannedCourses: memoizedPlannedCourses,
+          planNotes,
+          curriculumStrategy: curriculumConfig.strategy,
+        },
+        t
+      ),
     [
-      memoizedCalculatedPeriods,
-      periodSystem,
+      curriculumConfig.strategy,
+      memoizedPlannedCourses,
       periodView,
+      planNotes,
+      studentDateInfo,
+      studyProgramName,
       t,
       userStudyActivity?.items,
     ]
