@@ -143,6 +143,8 @@ const PlannerPeriodMonths = React.forwardRef<
               activities={monthActivityCourses}
               notes={monthPlanNotes}
               isPast={isPastPeriod}
+              periodStartDate={periodStartDate}
+              periodEndDate={periodEndDate}
             />
           ) : (
             <PlannerPeriodMonth

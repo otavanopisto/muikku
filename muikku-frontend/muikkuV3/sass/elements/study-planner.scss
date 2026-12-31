@@ -30,6 +30,11 @@
   position: fixed;
   width: 100%;
   z-index: 1000;
+
+  .study-planner__controls {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
 }
 
 .study-planner__controls {
@@ -195,8 +200,12 @@
 }
 
 .study-planner__period-bucket-dates {
+  align-items: center;
   color: $color-default-helper;
+  display: flex;
   font-size: 0.75rem;
+  gap: 0.5rem;
+  justify-content: center;
   padding: 4px 10px 8px;
   text-align: center;
 }

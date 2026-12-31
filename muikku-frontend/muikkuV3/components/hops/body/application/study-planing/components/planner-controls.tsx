@@ -127,6 +127,10 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
  * MobilePlannerControlsProps
  */
 interface MobilePlannerControlsProps {
+  periodView: PeriodViewId;
+  periodGrouping: PeriodGrouping;
+  onPeriodViewChange: (view: PeriodViewId) => void;
+  onPeriodGroupingChange: (grouping: PeriodGrouping) => void;
   onPeriodChange: (direction: "prev" | "next") => void;
   onShowPlanStatus: () => void;
   onClose: () => void;
@@ -140,13 +144,103 @@ interface MobilePlannerControlsProps {
 export const MobilePlannerControls: React.FC<MobilePlannerControlsProps> = (
   props
 ) => {
-  const { onPeriodChange, onClose } = props;
+  const {
+    periodView,
+    periodGrouping,
+    onPeriodViewChange,
+    onPeriodGroupingChange,
+    onPeriodChange,
+    onClose,
+  } = props;
+  const { t } = useTranslation(["hops_new"]);
+
+  const periodViewLabels: Record<PeriodViewId, string> = {
+    semester: t("labels.studyPlannerPeriodViewSemester", { ns: "hops_new" }),
+    "five-period": t("labels.studyPlannerPeriodViewFive", { ns: "hops_new" }),
+    "six-period": t("labels.studyPlannerPeriodViewSix", { ns: "hops_new" }),
+    custom: t("labels.studyPlannerPeriodViewCustom", { ns: "hops_new" }),
+  };
+
+  const periodGroupingLabels: Record<PeriodGrouping, string> = {
+    months: t("labels.studyPlannerPeriodGroupingMonths", { ns: "hops_new" }),
+    period: t("labels.studyPlannerPeriodGroupingPeriod", { ns: "hops_new" }),
+  };
+
+  /**
+   * Handles period view button click
+   *
+   * @param viewId period view id
+   */
+  const handlePeriodViewClick = useCallback(
+    (viewId: PeriodViewId) => {
+      onPeriodViewChange(viewId);
+    },
+    [onPeriodViewChange]
+  );
+
+  /**
+   * Handles period grouping button click
+   *
+   * @param grouping period grouping
+   */
+  const handlePeriodGroupingClick = useCallback(
+    (grouping: PeriodGrouping) => {
+      onPeriodGroupingChange(grouping);
+    },
+    [onPeriodGroupingChange]
+  );
+
+  /**
+   * Handles previous period click
+   */
+  const handlePrevPeriodClick = useCallback(() => {
+    onPeriodChange("prev");
+  }, [onPeriodChange]);
+
+  /**
+   * Handles next period click
+   */
+  const handleNextPeriodClick = useCallback(() => {
+    onPeriodChange("next");
+  }, [onPeriodChange]);
 
   return (
     <div className="study-planner__controls">
+      <div className="study-planner__control-buttons">
+        <div className="study-planner__period-view-buttons">
+          {PERIOD_VIEW_OPTIONS.map((viewId) => (
+            <Button
+              key={viewId}
+              buttonModifiers={[
+                "study-planner-period-view",
+                periodView === viewId ? "study-planner-period-view-active" : "",
+              ].filter(Boolean)}
+              onClick={() => handlePeriodViewClick(viewId)}
+            >
+              {periodViewLabels[viewId]}
+            </Button>
+          ))}
+        </div>
+        <div className="study-planner__period-view-buttons">
+          {PERIOD_GROUPING_OPTIONS.map((grouping) => (
+            <Button
+              key={grouping}
+              buttonModifiers={[
+                "study-planner-period-view",
+                periodGrouping === grouping
+                  ? "study-planner-period-view-active"
+                  : "",
+              ].filter(Boolean)}
+              onClick={() => handlePeriodGroupingClick(grouping)}
+            >
+              {periodGroupingLabels[grouping]}
+            </Button>
+          ))}
+        </div>
+      </div>
       <div className="study-planner__period-navigation">
-        <IconButton icon="arrow-left" onClick={() => onPeriodChange("prev")} />
-        <IconButton icon="arrow-right" onClick={() => onPeriodChange("next")} />
+        <IconButton icon="arrow-left" onClick={handlePrevPeriodClick} />
+        <IconButton icon="arrow-right" onClick={handleNextPeriodClick} />
       </div>
       {onClose && (
         <div className="study-planner__control-buttons">

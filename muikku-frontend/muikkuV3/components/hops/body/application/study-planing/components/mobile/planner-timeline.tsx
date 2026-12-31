@@ -1,32 +1,39 @@
 import * as React from "react";
 import { useImperativeHandle, useCallback, useEffect } from "react";
-import { PlannedPeriod } from "~/reducers/hops";
-import PlannerPeriodMonths from "../planner-period-months";
 import {
-  getPeriodTypeByMonthNumber,
-  getSemesterPeriodMonths,
-  getSemesterPeriodTitle,
-} from "../../helper";
-import { useTranslation } from "react-i18next";
+  findScrollTargetPeriod,
+  flattenTimelinePeriods,
+} from "../../helper/timeline";
+import {
+  getDefaultPeriodGrouping,
+  PeriodGrouping,
+  PeriodSystem,
+  PlannerTimelineYearGroup,
+} from "../../helper/period-view";
+import PlannerYearGroup from "../desktop/planner-year-group";
 
 /**
  * PlannerTimelineProps
  */
 interface PlannerTimelineMobileProps {
-  calculatedPeriods: PlannedPeriod[];
+  periodSystem: PeriodSystem;
+  grouping?: PeriodGrouping;
+  yearGroups: PlannerTimelineYearGroup[];
 }
 
-const MemoizedPlannerPeriodMonths = React.memo(PlannerPeriodMonths);
+const MemoizedPlannerYearGroup = React.memo(PlannerYearGroup);
 
 /**
- * PlannerTimeline component
+ * Mobile planner timeline.
+ *
  * @param props props
  * @returns JSX.Element
  */
 const PlannerTimelineMobile = React.forwardRef(
   (props: PlannerTimelineMobileProps, ref) => {
-    const { calculatedPeriods } = props;
-    const { t } = useTranslation(["common"]);
+    const { periodSystem, grouping, yearGroups } = props;
+    const resolvedGrouping = grouping ?? getDefaultPeriodGrouping(periodSystem);
+    const showYearTitles = periodSystem === "periods";
 
     const timelineRef = React.useRef<HTMLDivElement>(null);
     const periodRefs = React.useRef(new Map<string, HTMLDivElement>());
@@ -40,16 +47,16 @@ const PlannerTimelineMobile = React.forwardRef(
 
       if (!container) return;
 
-      // Use the active refs map
-      const activeRefs = periodRefs.current;
+      const periods = Array.from(periodRefs.current.values()).sort(
+        (left, right) => left.offsetLeft - right.offsetLeft
+      );
       const currentScroll = container.scrollLeft;
       const containerWidth = container.clientWidth;
 
-      // Find the closest period to the current scroll position
       let closestPeriod: HTMLDivElement | null = null;
       let minDistance = Infinity;
 
-      activeRefs.forEach((element) => {
+      periods.forEach((element) => {
         const distance = Math.abs(element.offsetLeft - currentScroll);
         if (distance < minDistance) {
           minDistance = distance;
@@ -58,7 +65,6 @@ const PlannerTimelineMobile = React.forwardRef(
       });
 
       if (closestPeriod) {
-        const periods = Array.from(activeRefs.values());
         const currentIndex = periods.indexOf(closestPeriod);
         const targetIndex =
           direction === "next"
@@ -80,6 +86,23 @@ const PlannerTimelineMobile = React.forwardRef(
     }, []);
 
     /**
+     * Stores a period column ref for timeline scrolling.
+     *
+     * @param periodId period id
+     * @param element period element
+     */
+    const handlePeriodRef = useCallback(
+      (periodId: string, element: HTMLDivElement | null) => {
+        if (element) {
+          periodRefs.current.set(periodId, element);
+        } else {
+          periodRefs.current.delete(periodId);
+        }
+      },
+      []
+    );
+
+    /**
      * Scrolls to the first active period
      */
     const scrollToFirstActivePeriod = useCallback(() => {
@@ -87,14 +110,13 @@ const PlannerTimelineMobile = React.forwardRef(
 
       if (!container) return;
 
-      const activeRefs = periodRefs.current;
-      const date = new Date();
-      const currentYear = date.getFullYear();
-      const currentMonth = date.getMonth();
-      const periodType = getPeriodTypeByMonthNumber(currentMonth);
-      const periodKey = `${periodType}-${currentYear}`;
-
-      const targetPeriodRef = activeRefs.get(periodKey);
+      const targetPeriod = findScrollTargetPeriod(
+        flattenTimelinePeriods(yearGroups),
+        new Date()
+      );
+      const targetPeriodRef = targetPeriod
+        ? periodRefs.current.get(targetPeriod.id)
+        : undefined;
 
       if (targetPeriodRef) {
         container.scrollTo({
@@ -102,7 +124,7 @@ const PlannerTimelineMobile = React.forwardRef(
           behavior: "smooth",
         });
       }
-    }, []);
+    }, [yearGroups]);
 
     useEffect(() => {
       setTimeout(() => {
@@ -110,7 +132,6 @@ const PlannerTimelineMobile = React.forwardRef(
       }, 500);
     }, [scrollToFirstActivePeriod]);
 
-    // Expose the scroll method via ref
     useImperativeHandle(
       ref,
       () => ({
@@ -126,21 +147,14 @@ const PlannerTimelineMobile = React.forwardRef(
         ref={timelineRef}
       >
         <div className="study-planner__timeline">
-          {calculatedPeriods.map((period) => (
-            <MemoizedPlannerPeriodMonths
-              key={`${period.type}-${period.year}`}
-              title={getSemesterPeriodTitle(period, t)}
-              months={getSemesterPeriodMonths(period, t)}
-              items={period.items}
-              isPastPeriod={period.isPastPeriod}
+          {yearGroups.map((yearGroup) => (
+            <MemoizedPlannerYearGroup
+              key={yearGroup.id}
+              yearGroup={yearGroup}
+              grouping={resolvedGrouping}
+              showTitle={showYearTitles}
               renderMobile={true}
-              ref={(el) => {
-                if (el) {
-                  periodRefs.current.set(`${period.type}-${period.year}`, el);
-                } else {
-                  periodRefs.current.delete(`${period.type}-${period.year}`);
-                }
-              }}
+              onPeriodRef={handlePeriodRef}
             />
           ))}
         </div>

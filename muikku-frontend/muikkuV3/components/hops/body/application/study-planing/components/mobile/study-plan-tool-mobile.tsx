@@ -2,7 +2,12 @@ import * as React from "react";
 import { useEffect, useRef } from "react";
 import { useCallback } from "react";
 import { useState } from "react";
-import { PlannedCourseWithIdentifier, PlannedPeriod } from "~/reducers/hops";
+import {
+  PlannedCourseWithIdentifier,
+  PlannedPeriod,
+  StudentDateInfo,
+  StudyPlannerNoteWithIdentifier,
+} from "~/reducers/hops";
 import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
 import Button from "~/components/general/button";
@@ -20,6 +25,13 @@ import {
   HopsBasicInfoProvider,
   useHopsBasicInfo,
 } from "~/context/hops-basic-info-context";
+import {
+  getDefaultPeriodGrouping,
+  getPeriodSystem,
+  PeriodGrouping,
+  PeriodViewId,
+} from "../../helper/period-view";
+import { buildAllocatedTimelineYearGroups } from "../../helper/allocate-plan";
 
 // Memoized components
 const MemoizedMobilePlannerControls = React.memo(MobilePlannerControls);
@@ -30,7 +42,10 @@ const MemoizedPlannerTimelineMobile = React.memo(PlannerTimelineMobile);
  */
 interface MobileStudyPlannerProps {
   plannedCourses: PlannedCourseWithIdentifier[];
+  planNotes: StudyPlannerNoteWithIdentifier[];
   calculatedPeriods: PlannedPeriod[];
+  studentDateInfo: StudentDateInfo;
+  studyProgramName: string;
 }
 
 /**
@@ -39,14 +54,22 @@ interface MobileStudyPlannerProps {
  * @returns JSX.Element
  */
 const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
-  const { calculatedPeriods } = props;
+  const {
+    plannedCourses,
+    planNotes,
+    calculatedPeriods,
+    studentDateInfo,
+    studyProgramName,
+  } = props;
 
   const manager = useDragDropManager();
 
-  const { t } = useTranslation(["hops_new"]);
+  const { t } = useTranslation(["common", "hops_new"]);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [showPlanStatus, setShowPlanStatus] = useState(false);
+  const [periodView, setPeriodView] = useState<PeriodViewId>("semester");
+  const [periodGrouping, setPeriodGrouping] =
+    useState<PeriodGrouping>("months");
 
   const timelineComponentRef = useRef<{
     scrollToAdjacentPeriod: (direction: "next" | "prev") => void;
@@ -56,6 +79,34 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
 
   const { useCase, studentInfo, curriculumConfig, userStudyActivity } =
     useHopsBasicInfo();
+
+  const periodSystem = getPeriodSystem(periodView);
+
+  const timelineYearGroups = React.useMemo(
+    () =>
+      buildAllocatedTimelineYearGroups(
+        {
+          viewId: periodView,
+          studyProgramName,
+          studentDateInfo,
+          studyActivities: userStudyActivity?.items ?? [],
+          plannedCourses,
+          planNotes,
+          curriculumStrategy: curriculumConfig.strategy,
+        },
+        t
+      ),
+    [
+      curriculumConfig.strategy,
+      periodView,
+      planNotes,
+      plannedCourses,
+      studentDateInfo,
+      studyProgramName,
+      t,
+      userStudyActivity?.items,
+    ]
+  );
 
   useEffect(() => {
     if (isOpen) {
@@ -72,9 +123,43 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
   /**
    * Handles opening the planner
    */
-  const handleOpenPlanner = () => {
+  const handleOpenPlanner = useCallback(() => {
     setIsOpen(true);
-  };
+  }, []);
+
+  /**
+   * Handles period view change
+   *
+   * @param newPeriodView new period view
+   */
+  const handlePeriodViewChange = useCallback((newPeriodView: PeriodViewId) => {
+    setPeriodView(newPeriodView);
+    setPeriodGrouping(getDefaultPeriodGrouping(getPeriodSystem(newPeriodView)));
+  }, []);
+
+  /**
+   * Handles period grouping change
+   *
+   * @param newPeriodGrouping new period grouping
+   */
+  const handlePeriodGroupingChange = useCallback(
+    (newPeriodGrouping: PeriodGrouping) => {
+      setPeriodGrouping(newPeriodGrouping);
+    },
+    []
+  );
+
+  /**
+   * Handles closing the planner
+   */
+  const handleClosePlanner = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
+  /**
+   * Handles plan status toggle
+   */
+  const handleShowPlanStatus = useCallback(() => undefined, []);
 
   /**
    * Handles period change
@@ -143,16 +228,22 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
                             <StudyPlannerDragLayer />
 
                             <MemoizedMobilePlannerControls
-                              onPeriodChange={handlePeriodChange}
-                              onClose={() => setIsOpen(false)}
-                              onShowPlanStatus={() =>
-                                setShowPlanStatus(!showPlanStatus)
+                              periodView={periodView}
+                              periodGrouping={periodGrouping}
+                              onPeriodViewChange={handlePeriodViewChange}
+                              onPeriodGroupingChange={
+                                handlePeriodGroupingChange
                               }
+                              onPeriodChange={handlePeriodChange}
+                              onClose={handleClosePlanner}
+                              onShowPlanStatus={handleShowPlanStatus}
                             />
 
                             <div className="study-planner__content">
                               <MemoizedPlannerTimelineMobile
-                                calculatedPeriods={calculatedPeriods}
+                                periodSystem={periodSystem}
+                                grouping={periodGrouping}
+                                yearGroups={timelineYearGroups}
                                 ref={timelineComponentRef}
                               />
                             </div>

@@ -519,7 +519,10 @@ const StudyPlanTool = (props: StudyPlanToolProps) => {
             isMobile ? (
               <MobileStudyPlanner
                 plannedCourses={usedPlannedCourses}
+                planNotes={usedPlanNotes}
                 calculatedPeriods={calculatedPeriods}
+                studentDateInfo={studentDateInfo}
+                studyProgramName={studentInfoContext.studyProgramName}
               />
             ) : (
               <DesktopStudyPlanner

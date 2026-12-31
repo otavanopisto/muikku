@@ -53,6 +53,7 @@ export {
   isPeriodCalculationAllowedToBeBasedOnGraduationGoal,
   resolveStudyWindow,
 } from "./study-window";
+export { findScrollTargetPeriod, flattenTimelinePeriods } from "./timeline";
 export {
   PERIOD_GROUPING_OPTIONS,
   PERIOD_VIEW_OPTIONS,

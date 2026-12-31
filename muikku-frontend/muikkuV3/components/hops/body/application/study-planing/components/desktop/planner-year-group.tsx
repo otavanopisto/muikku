@@ -13,11 +13,13 @@ interface PlannerYearGroupProps {
   yearGroup: PlannerTimelineYearGroup;
   grouping: PeriodGrouping;
   showTitle?: boolean;
+  renderMobile?: boolean;
   onPeriodRef?: (periodId: string, element: HTMLDivElement | null) => void;
 }
 
 const defaultProps: Partial<PlannerYearGroupProps> = {
   showTitle: true,
+  renderMobile: false,
 };
 
 const MemoizedPlannerPeriodMonths = React.memo(PlannerPeriodMonths);
@@ -32,7 +34,7 @@ const MemoizedPlannerPeriodBucket = React.memo(PlannerPeriodBucket);
  */
 const PlannerYearGroup = (props: PlannerYearGroupProps) => {
   props = { ...defaultProps, ...props };
-  const { yearGroup, grouping, showTitle, onPeriodRef } = props;
+  const { yearGroup, grouping, showTitle, renderMobile, onPeriodRef } = props;
 
   const periods = yearGroup.periods.map((period) =>
     grouping === "months" ? (
@@ -44,12 +46,14 @@ const PlannerYearGroup = (props: PlannerYearGroupProps) => {
         isPastPeriod={period.isPastPeriod}
         periodStartDate={period.startDate}
         periodEndDate={period.endDate}
+        renderMobile={renderMobile}
         ref={(element) => onPeriodRef?.(period.id, element)}
       />
     ) : (
       <MemoizedPlannerPeriodBucket
         key={period.id}
         period={period}
+        renderMobile={renderMobile}
         ref={(element) => onPeriodRef?.(period.id, element)}
       />
     )

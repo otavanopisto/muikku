@@ -24,7 +24,9 @@ import {
 } from "~/actions/main-function/hops";
 import { useHopsBasicInfo } from "~/context/hops-basic-info-context";
 import { v4 as uuidv4 } from "uuid";
+import { IconButton } from "~/components/general/button";
 import { PlannerTimelinePeriod } from "../../helper/period-view";
+import PlannerMonthEditDialog from "../mobile/planner-month-edit";
 import {
   hasMovablePeriodCourses,
   isPeriodCourseItemActivityCourse,
@@ -46,7 +48,12 @@ import Droppable from "../react-dnd/droppable";
  */
 interface PlannerPeriodBucketProps {
   period: PlannerTimelinePeriod;
+  renderMobile?: boolean;
 }
+
+const defaultProps: Partial<PlannerPeriodBucketProps> = {
+  renderMobile: false,
+};
 
 const dropZoneVariants: Variants = {
   initial: {
@@ -72,7 +79,8 @@ const PlannerPeriodBucket = React.forwardRef<
   HTMLDivElement,
   PlannerPeriodBucketProps
 >((props, ref) => {
-  const { period } = props;
+  props = { ...defaultProps, ...props };
+  const { period, renderMobile } = props;
   const dispatch = useDispatch();
   const { t } = useTranslation(["hops_new"]);
   const { curriculumConfig, userStudyActivity } = useHopsBasicInfo();
@@ -442,6 +450,91 @@ const PlannerPeriodBucket = React.forwardRef<
     selectedPlanItemIds,
   ]);
 
+  /**
+   * Places the mobile period selection into this period.
+   *
+   * @param selectedPeriodItemIds selected plan item ids
+   */
+  const handlePeriodEditConfirm = useCallback(
+    (selectedPeriodItemIds: string[]) => {
+      const targetDate = getPeriodDropDate();
+      const plannedCoursesForPeriod = selectedPeriodItemIds
+        .map((planItemIdentifier) => {
+          if (planItemIdentifier.startsWith("new-note-card")) {
+            return null;
+          }
+
+          const course = editedPlannedCourses.find(
+            (plannedCourse) => plannedCourse.identifier === planItemIdentifier
+          );
+
+          if (course) {
+            return {
+              ...course,
+              startDate: targetDate,
+            };
+          }
+
+          const courseFromTray =
+            curriculumConfig.strategy.findCourseByIdentifier(
+              planItemIdentifier
+            );
+
+          if (!courseFromTray) {
+            return null;
+          }
+
+          return curriculumConfig.strategy.createPlannedCourse(
+            courseFromTray,
+            targetDate
+          );
+        })
+        .filter((course) => course !== null);
+
+      const updatedPlanNotes = [...editedPlanNotes];
+      let clearSelectedItemsFlag = false;
+
+      if (selectedPeriodItemIds.includes("new-note-card")) {
+        clearSelectedItemsFlag = true;
+        updatedPlanNotes.push({
+          id: null,
+          title: "Muistiinpanon otsikko",
+          identifier: `plan-note-${uuidv4()}`,
+          startDate: targetDate,
+        });
+      }
+
+      const periodCourseIds = new Set(
+        plannedCourses.map((course) => course.identifier)
+      );
+      const updatedFullCourseList = [
+        ...editedPlannedCourses.filter(
+          (course) => !periodCourseIds.has(course.identifier)
+        ),
+        ...plannedCoursesForPeriod,
+      ];
+
+      dispatch(
+        updateEditingStudyPlanBatch({
+          plannedCourses: updatedFullCourseList,
+          planNotes: updatedPlanNotes,
+        })
+      );
+
+      if (clearSelectedItemsFlag) {
+        dispatch(clearSelectedItems());
+      }
+    },
+    [
+      curriculumConfig.strategy,
+      dispatch,
+      editedPlanNotes,
+      editedPlannedCourses,
+      getPeriodDropDate,
+      plannedCourses,
+    ]
+  );
+
   return (
     <PlannerPeriodShell
       ref={ref}
@@ -456,6 +549,20 @@ const PlannerPeriodBucket = React.forwardRef<
     >
       <div className="study-planner__period-bucket-dates">
         {`${localize.date(period.startDate)} - ${localize.date(period.endDate)}`}
+        {renderMobile && !period.isPastPeriod && (
+          <PlannerMonthEditDialog
+            title={period.title}
+            disabled={hopsMode === "READ"}
+            onConfirm={handlePeriodEditConfirm}
+            plannedCourses={editedPlannedCourses}
+            currentSelection={plannedCourses}
+          >
+            <IconButton
+              icon="plus"
+              buttonModifiers={["study-planner-month-selection"]}
+            />
+          </PlannerMonthEditDialog>
+        )}
       </div>
       <Droppable<
         PeriodCourseItem | PlannedCourseNew | StudyPlannerNoteNew,

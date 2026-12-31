@@ -28,6 +28,7 @@ import {
   isDragDropItemPlannedCourse,
   isSelectedItemPlannedCourse,
   isSelectedItemStudyPlannerNote,
+  getMonthDropDate,
   isSelectedItemStudyPlannerNoteNew,
 } from "../../helper";
 import PlannerPlannedList from "../planner-planned-list";
@@ -48,6 +49,8 @@ interface MobilePlannerPeriodMonthProps {
   activities: PlannerActivityItem[];
   notes: StudyPlannerNoteWithIdentifier[];
   isPast: boolean;
+  periodStartDate?: Date;
+  periodEndDate?: Date;
 }
 
 const dropZoneVariants: Variants = {
@@ -71,7 +74,17 @@ const dropZoneVariants: Variants = {
 const MobilePlannerPeriodMonth: React.FC<MobilePlannerPeriodMonthProps> = (
   props
 ) => {
-  const { monthIndex, title, year, courses, activities, isPast, notes } = props;
+  const {
+    monthIndex,
+    title,
+    year,
+    courses,
+    activities,
+    isPast,
+    notes,
+    periodStartDate,
+    periodEndDate,
+  } = props;
 
   const { curriculumConfig, userStudyActivity } = useHopsBasicInfo();
 
@@ -117,8 +130,12 @@ const MobilePlannerPeriodMonth: React.FC<MobilePlannerPeriodMonthProps> = (
       return;
     }
 
-    const targetDate = new Date(year, monthIndex, 1);
-    targetDate.setMinutes(-targetDate.getTimezoneOffset());
+    const targetDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     const plannedCourses = selectedPlanItemIds
       .map((courseIdentifier) => {
@@ -175,7 +192,7 @@ const MobilePlannerPeriodMonth: React.FC<MobilePlannerPeriodMonthProps> = (
     dispatch(
       updateEditingStudyPlanBatch({
         plannedCourses: [...updatedList, ...newCourses],
-        planNotes: [],
+        planNotes: editedPlanNotes,
       })
     );
 
@@ -233,8 +250,12 @@ const MobilePlannerPeriodMonth: React.FC<MobilePlannerPeriodMonthProps> = (
    * @param selectedMonthItemIds selected plan item ids
    */
   const handleMonthEditConfirm = (selectedMonthItemIds: string[]) => {
-    const newDate = new Date(year, monthIndex, 1);
-    newDate.setMinutes(-newDate.getTimezoneOffset());
+    const newDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     const plannedCourses = selectedMonthItemIds
       .map((planItemIdentifier) => {
@@ -315,8 +336,12 @@ const MobilePlannerPeriodMonth: React.FC<MobilePlannerPeriodMonthProps> = (
     let action: StudyPlanChangeAction = "add";
     let updatedNote: StudyPlannerNoteWithIdentifier;
 
-    const newDate = new Date(year, monthIndex, 1);
-    newDate.setMinutes(-newDate.getTimezoneOffset());
+    const newDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     if (isSelectedItemStudyPlannerNote(item)) {
       action = "update";
@@ -352,8 +377,12 @@ const MobilePlannerPeriodMonth: React.FC<MobilePlannerPeriodMonthProps> = (
     let updatedCourse: PlannedCourseWithIdentifier;
     let action: StudyPlanChangeAction = "add";
 
-    const newDate = new Date(year, monthIndex, 1);
-    newDate.setMinutes(-newDate.getTimezoneOffset());
+    const newDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     if (isSelectedItemPlannedCourse(item)) {
       action = "update";
