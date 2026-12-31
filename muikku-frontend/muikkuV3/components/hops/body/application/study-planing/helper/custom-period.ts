@@ -72,6 +72,173 @@ export const parseCustomPeriodDate = (value: string): Date | null => {
 };
 
 /**
+ * Adds calendar days to a date.
+ *
+ * @param date date
+ * @param days day offset
+ * @returns shifted date
+ */
+export const addCustomPeriodDays = (date: Date, days: number): Date => {
+  const nextDate = new Date(date);
+  nextDate.setDate(nextDate.getDate() + days);
+  return nextDate;
+};
+
+/**
+ * Returns the later of two optional dates.
+ *
+ * @param left first date
+ * @param right second date
+ * @returns later date or undefined
+ */
+const getLaterCustomPeriodDate = (
+  left?: Date | null,
+  right?: Date | null
+): Date | undefined => {
+  if (!left) {
+    return right ?? undefined;
+  }
+
+  if (!right) {
+    return left;
+  }
+
+  return left > right ? left : right;
+};
+
+/**
+ * Returns the earlier of two optional dates.
+ *
+ * @param left first date
+ * @param right second date
+ * @returns earlier date or undefined
+ */
+const getEarlierCustomPeriodDate = (
+  left?: Date | null,
+  right?: Date | null
+): Date | undefined => {
+  if (!left) {
+    return right ?? undefined;
+  }
+
+  if (!right) {
+    return left;
+  }
+
+  return left < right ? left : right;
+};
+
+/**
+ * Date picker bounds for one editable custom period.
+ */
+export interface CustomPeriodDateBounds {
+  startMinDate?: Date;
+  startMaxDate?: Date;
+  endMinDate?: Date;
+  endMaxDate?: Date;
+}
+
+/**
+ * Builds date picker bounds that keep a period from overlapping its neighbours.
+ *
+ * @param periods period drafts in date order
+ * @param index period index
+ * @param previousPeriodEnd previous neighbouring period end date
+ * @param nextPeriodStart next neighbouring period start date
+ * @returns date picker bounds
+ */
+export const getCustomPeriodDateBounds = (
+  periods: { start: string; end: string }[],
+  index: number,
+  previousPeriodEnd?: string | null,
+  nextPeriodStart?: string | null
+): CustomPeriodDateBounds => {
+  const currentStart = parseCustomPeriodDate(periods[index]?.start ?? "");
+  const currentEnd = parseCustomPeriodDate(periods[index]?.end ?? "");
+  const previousEnd = parseCustomPeriodDate(
+    index > 0 ? periods[index - 1].end : (previousPeriodEnd ?? "")
+  );
+  const nextStart = parseCustomPeriodDate(
+    index < periods.length - 1
+      ? periods[index + 1].start
+      : (nextPeriodStart ?? "")
+  );
+  const minStartDate = previousEnd
+    ? addCustomPeriodDays(previousEnd, 1)
+    : undefined;
+  const maxEndDate = nextStart ? addCustomPeriodDays(nextStart, -1) : undefined;
+
+  return {
+    startMinDate: minStartDate,
+    startMaxDate: getEarlierCustomPeriodDate(currentEnd, maxEndDate),
+    endMinDate: getLaterCustomPeriodDate(currentStart, minStartDate),
+    endMaxDate: maxEndDate,
+  };
+};
+
+/**
+ * Clamps a date into an optional inclusive range.
+ *
+ * @param date date
+ * @param minDate minimum date
+ * @param maxDate maximum date
+ * @returns clamped date
+ */
+export const clampCustomPeriodDate = (
+  date: Date,
+  minDate?: Date,
+  maxDate?: Date
+): Date => {
+  if (minDate && date < minDate) {
+    return minDate;
+  }
+
+  if (maxDate && date > maxDate) {
+    return maxDate;
+  }
+
+  return date;
+};
+
+/**
+ * Returns neighbouring period dates around one academic year group.
+ *
+ * @param yearGroups academic year groups
+ * @param yearGroupId academic year group id
+ * @returns neighbouring period dates
+ */
+export const getAdjacentYearPeriodBounds = (
+  yearGroups: PeriodYearGroup[],
+  yearGroupId: string
+): {
+  previousPeriodEnd: string | null;
+  nextPeriodStart: string | null;
+} => {
+  const yearGroupIndex = yearGroups.findIndex(
+    (yearGroup) => yearGroup.id === yearGroupId
+  );
+
+  if (yearGroupIndex < 0) {
+    return { previousPeriodEnd: null, nextPeriodStart: null };
+  }
+
+  const previousYearGroup = yearGroups[yearGroupIndex - 1];
+  const nextYearGroup = yearGroups[yearGroupIndex + 1];
+  const previousPeriod =
+    previousYearGroup?.periods[previousYearGroup.periods.length - 1];
+  const nextPeriod = nextYearGroup?.periods[0];
+
+  return {
+    previousPeriodEnd: previousPeriod
+      ? formatCustomPeriodDate(previousPeriod.endDate)
+      : null,
+    nextPeriodStart: nextPeriod
+      ? formatCustomPeriodDate(nextPeriod.startDate)
+      : null,
+  };
+};
+
+/**
  * Checks whether a custom period rule has valid ordered dates.
  *
  * @param rule custom period rule
@@ -348,6 +515,40 @@ export const buildCustomYearGroups = (
   });
 
   return yearGroups.sort((left, right) => left.id.localeCompare(right.id));
+};
+
+/**
+ * Parses draft period dates into custom period rules.
+ *
+ * @param drafts draft period dates
+ * @returns parsed rules or a validation error
+ */
+export const parseCustomPeriodDrafts = (
+  drafts: { start: string; end: string }[]
+):
+  | { rules: CustomPeriodRule[]; error: null }
+  | { rules: null; error: "required" | "order" } => {
+  const rules: CustomPeriodRule[] = [];
+
+  for (let index = 0; index < drafts.length; index += 1) {
+    const startDate = parseCustomPeriodDate(drafts[index].start);
+    const endDate = parseCustomPeriodDate(drafts[index].end);
+
+    if (!startDate || !endDate) {
+      return { rules: null, error: "required" };
+    }
+
+    if (startDate > endDate) {
+      return { rules: null, error: "order" };
+    }
+
+    rules.push({
+      start: drafts[index].start,
+      end: drafts[index].end,
+    });
+  }
+
+  return { rules, error: null };
 };
 
 /**

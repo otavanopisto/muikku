@@ -40,6 +40,7 @@ import {
 } from "../../helper/period-view";
 import { buildAllocatedTimelineYearGroups } from "../../helper/allocate-plan";
 import PlannerPeriodSettingsDialog from "../planner-period-settings-dialog";
+import PlannerYearGroupSettingsDialog from "../planner-year-group-settings-dialog";
 
 // Memoized components
 const MemoizedMobilePlannerControls = React.memo(MobilePlannerControls);
@@ -82,6 +83,9 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
   const [periodGrouping, setPeriodGrouping] =
     useState<PeriodGrouping>("months");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingYearGroupId, setEditingYearGroupId] = useState<string | null>(
+    null
+  );
   const dispatch = useDispatch();
 
   const timelineComponentRef = useRef<{
@@ -212,6 +216,22 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
     setSettingsOpen(false);
   }, []);
 
+  /**
+   * Opens the custom period settings dialog for one academic year
+   *
+   * @param yearGroupId academic year group id
+   */
+  const handleEditYearGroup = useCallback((yearGroupId: string) => {
+    setEditingYearGroupId(yearGroupId);
+  }, []);
+
+  /**
+   * Closes the academic year settings dialog
+   */
+  const handleCloseYearGroupSettings = useCallback(() => {
+    setEditingYearGroupId(null);
+  }, []);
+
   return (
     <>
       {shouldRenderPortal && (
@@ -288,12 +308,24 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
                               studyProgramName={studyProgramName}
                               onClose={handleCloseSettings}
                             />
+                            <PlannerYearGroupSettingsDialog
+                              isOpen={!!editingYearGroupId}
+                              yearGroupId={editingYearGroupId}
+                              studentDateInfo={studentDateInfo}
+                              studyProgramName={studyProgramName}
+                              onClose={handleCloseYearGroupSettings}
+                            />
 
                             <div className="study-planner__content">
                               <MemoizedPlannerTimelineMobile
                                 periodSystem={periodSystem}
                                 grouping={periodGrouping}
                                 yearGroups={timelineYearGroups}
+                                onEditYearGroup={
+                                  periodView === "custom"
+                                    ? handleEditYearGroup
+                                    : undefined
+                                }
                                 ref={timelineComponentRef}
                               />
                             </div>

@@ -1,4 +1,7 @@
 import * as React from "react";
+import { useCallback } from "react";
+import { useTranslation } from "react-i18next";
+import { IconButton } from "~/components/general/button";
 import {
   PeriodGrouping,
   PlannerTimelineYearGroup,
@@ -15,6 +18,7 @@ interface PlannerYearGroupProps {
   showTitle?: boolean;
   renderMobile?: boolean;
   onPeriodRef?: (periodId: string, element: HTMLDivElement | null) => void;
+  onEditYearGroup?: (yearGroupId: string) => void;
 }
 
 const defaultProps: Partial<PlannerYearGroupProps> = {
@@ -34,7 +38,25 @@ const MemoizedPlannerPeriodBucket = React.memo(PlannerPeriodBucket);
  */
 const PlannerYearGroup = (props: PlannerYearGroupProps) => {
   props = { ...defaultProps, ...props };
-  const { yearGroup, grouping, showTitle, renderMobile, onPeriodRef } = props;
+  const {
+    yearGroup,
+    grouping,
+    showTitle,
+    renderMobile,
+    onPeriodRef,
+    onEditYearGroup,
+  } = props;
+  const { t } = useTranslation(["hops_new"]);
+  const canEditYearGroup = yearGroup.periods.some(
+    (period) => !period.isPastPeriod
+  );
+
+  /**
+   * Opens the year settings dialog for this academic year.
+   */
+  const handleEditYearGroupClick = useCallback(() => {
+    onEditYearGroup?.(yearGroup.id);
+  }, [onEditYearGroup, yearGroup.id]);
 
   const periods = yearGroup.periods.map((period) =>
     grouping === "months" ? (
@@ -65,7 +87,16 @@ const PlannerYearGroup = (props: PlannerYearGroupProps) => {
 
   return (
     <div className="study-planner__year-group">
-      <div className="study-planner__year-group-title">{yearGroup.title}</div>
+      <div className="study-planner__year-group-title">
+        <span>{yearGroup.title}</span>
+        {onEditYearGroup && canEditYearGroup && (
+          <IconButton
+            icon="pencil"
+            title={t("actions.editStudyPlannerYearGroup", { ns: "hops_new" })}
+            onClick={handleEditYearGroupClick}
+          />
+        )}
+      </div>
       <div className="study-planner__year-group-periods">{periods}</div>
     </div>
   );

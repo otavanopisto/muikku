@@ -481,13 +481,6 @@ export interface LoadStudyPlanDataTriggerType {
 }
 
 /**
- * LoadPeriodViewPreferenceTriggerType
- */
-export interface LoadPeriodViewPreferenceTriggerType {
-  (): AnyActionType;
-}
-
-/**
  * SavePeriodViewPreferenceTriggerType
  */
 export interface SavePeriodViewPreferenceTriggerType {
@@ -2307,6 +2300,11 @@ const loadStudyPlanData: LoadStudyPlanDataTriggerType =
         payload: "LOADING",
       });
 
+      dispatch({
+        type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+        payload: { status: "LOADING" },
+      });
+
       // If the student identifier has changed, update it
       if (state.hopsNew.currentStudentIdentifier !== studentIdentifier) {
         dispatch({
@@ -2343,6 +2341,29 @@ const loadStudyPlanData: LoadStudyPlanDataTriggerType =
         studentIdentifier,
       });
 
+      const periodViewPreference = await userApi
+        .getUserProperty({
+          key: STUDY_PLANNER_PERIOD_VIEW_PROPERTY_KEY,
+        })
+        .then((property) => {
+          const rawValue =
+            property && typeof property === "object" && "value" in property
+              ? property.value
+              : property;
+
+          return (
+            parsePeriodViewPreference(rawValue) ??
+            DEFAULT_PERIOD_VIEW_PREFERENCE
+          );
+        })
+        .catch((reason) => {
+          if (!isMApiError(reason)) {
+            throw reason;
+          }
+
+          return DEFAULT_PERIOD_VIEW_PREFERENCE;
+        });
+
       // Add identifier to planned courses because
       const plannedCoursesWithIdentifier: PlannedCourseWithIdentifier[] =
         plannedCourses.map((course) => ({
@@ -2375,66 +2396,14 @@ const loadStudyPlanData: LoadStudyPlanDataTriggerType =
       });
 
       dispatch({
+        type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+        payload: { status: "READY", data: periodViewPreference },
+      });
+
+      dispatch({
         type: "HOPS_STUDYPLAN_UPDATE_STATUS",
         payload: "READY",
       });
-
-      dispatch(loadPeriodViewPreference());
-    };
-  };
-
-/**
- * Loads the study planner period view preference from user properties.
- */
-const loadPeriodViewPreference: LoadPeriodViewPreferenceTriggerType =
-  function loadPeriodViewPreference() {
-    return async (
-      dispatch: (arg: AnyActionType) => Dispatch<Action<AnyActionType>>,
-      getState: () => StateType
-    ) => {
-      const state = getState();
-
-      if (state.hopsNew.periodViewPreferenceStatus === "READY") {
-        return;
-      }
-
-      dispatch({
-        type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
-        payload: { status: "LOADING" },
-      });
-
-      try {
-        const property = await userApi.getUserProperty({
-          key: STUDY_PLANNER_PERIOD_VIEW_PROPERTY_KEY,
-        });
-        const rawValue =
-          property && typeof property === "object" && "value" in property
-            ? property.value
-            : property;
-        const preference =
-          parsePeriodViewPreference(rawValue) ?? DEFAULT_PERIOD_VIEW_PREFERENCE;
-
-        if (getState().hopsNew.periodViewPreferenceStatus === "READY") {
-          return;
-        }
-
-        dispatch({
-          type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
-          payload: { status: "READY", data: preference },
-        });
-      } catch (err) {
-        if (!isMApiError(err)) {
-          throw err;
-        }
-
-        dispatch({
-          type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
-          payload: {
-            status: "READY",
-            data: DEFAULT_PERIOD_VIEW_PREFERENCE,
-          },
-        });
-      }
     };
   };
 
@@ -2810,7 +2779,6 @@ export {
   loadMatriculationExamHistory,
   loadMoreHopsFormHistory,
   loadStudyPlanData,
-  loadPeriodViewPreference,
   savePeriodViewPreference,
   resetHopsData,
   saveHops,

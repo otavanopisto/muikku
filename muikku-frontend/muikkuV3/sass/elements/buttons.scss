@@ -2785,6 +2785,18 @@
   text-transform: none;
 }
 
+.button--study-planner-settings-edit {
+  background: $color-default;
+  border: 1px solid $color-study-plan-tool-accent;
+  border-radius: 4px;
+  color: $color-study-plan-tool-accent;
+  flex-shrink: 0;
+  font-size: 0.75rem;
+  padding: 4px 10px;
+  text-decoration: none;
+  text-transform: none;
+}
+
 .button--study-planner-period-view-active {
   background: $color-study-plan-tool-accent;
   color: $color-default;

@@ -33,6 +33,7 @@ interface PlannerTimelineProps {
   periodSystem: PeriodSystem;
   grouping?: PeriodGrouping;
   yearGroups: PlannerTimelineYearGroup[];
+  onEditYearGroup?: (yearGroupId: string) => void;
 }
 
 /**
@@ -41,7 +42,7 @@ interface PlannerTimelineProps {
  * @returns JSX.Element
  */
 const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
-  const { periodSystem, grouping, yearGroups } = props;
+  const { periodSystem, grouping, yearGroups, onEditYearGroup } = props;
   const resolvedGrouping = grouping ?? getDefaultPeriodGrouping(periodSystem);
   const showYearTitles = periodSystem === "periods";
 
@@ -339,6 +340,7 @@ const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
             grouping={resolvedGrouping}
             showTitle={showYearTitles}
             onPeriodRef={handlePeriodRef}
+            onEditYearGroup={onEditYearGroup}
           />
         ))}
       </div>

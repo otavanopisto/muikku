@@ -8,21 +8,20 @@ import { StateType } from "~/reducers";
 import { savePeriodViewPreference } from "~/actions/main-function/hops";
 import { StudentDateInfo } from "~/reducers/hops";
 import {
-  buildPeriodYearGroups,
+  buildCustomYearGroups,
   customPeriodRulesOverlap,
   formatCustomPeriodDate,
+  getAdjacentYearPeriodBounds,
+  isPeriodEndDatePast,
+  parseCustomPeriodDrafts,
   PeriodRange,
   PeriodYearGroup,
-  replaceCustomPeriodRule,
   replaceCustomYearGroupRules,
   resolveCustomPeriodConfig,
   resolveStudyWindow,
 } from "../helper";
-import PlannerPeriodDateDialog from "./planner-period-date-dialog";
 import PlannerPeriodSettingsYearGroup from "./planner-period-settings-year-group";
-import PlannerYearGroupDateDialog, {
-  YearGroupPeriodDraft,
-} from "./planner-year-group-date-dialog";
+import { YearGroupPeriodDraft } from "./planner-year-group-period-fields";
 
 /**
  * PlannerPeriodSettingsDialogProps
@@ -41,16 +40,29 @@ interface PlannerPeriodSettingsDialogProps {
  * @param t translation function
  * @returns period title
  */
-const getSettingsPeriodTitle = (period: PeriodRange, t: TFunction): string => {
-  if (period.isGap) {
-    return t("labels.studyPlannerOtherDates", { ns: "hops_new" });
-  }
-
-  return t("labels.studyPlannerJakso", {
+const getSettingsPeriodTitle = (period: PeriodRange, t: TFunction): string =>
+  t("labels.studyPlannerJakso", {
     ns: "hops_new",
     number: period.labelParams?.number,
   });
-};
+
+/**
+ * Builds editable date drafts from one academic year group.
+ *
+ * @param yearGroup academic year group
+ * @param getPeriodTitle period title getter
+ * @returns year group drafts
+ */
+const createYearGroupDrafts = (
+  yearGroup: PeriodYearGroup,
+  getPeriodTitle: (period: PeriodRange) => string
+): YearGroupPeriodDraft[] =>
+  yearGroup.periods.map((period) => ({
+    title: getPeriodTitle(period),
+    start: formatCustomPeriodDate(period.startDate),
+    end: formatCustomPeriodDate(period.endDate),
+    editable: !isPeriodEndDatePast(period.endDate),
+  }));
 
 /**
  * Settings dialog that lists custom period date ranges.
@@ -67,10 +79,13 @@ const PlannerPeriodSettingsDialog: React.FC<
   const periodViewPreference = useSelector(
     (state: StateType) => state.hopsNew.periodViewPreference
   );
-  const [editingPeriod, setEditingPeriod] = useState<PeriodRange | null>(null);
-  const [editingYearGroup, setEditingYearGroup] =
-    useState<PeriodYearGroup | null>(null);
-  const [errorVisible, setErrorVisible] = useState(false);
+  const [editingYearGroupId, setEditingYearGroupId] = useState<string | null>(
+    null
+  );
+  const [draftPeriods, setDraftPeriods] = useState<YearGroupPeriodDraft[]>([]);
+  const [errorKey, setErrorKey] = useState<
+    "required" | "order" | "overlap" | null
+  >(null);
 
   const studyWindow = useMemo(
     () => resolveStudyWindow(studyProgramName, studentDateInfo),
@@ -82,7 +97,7 @@ const PlannerPeriodSettingsDialog: React.FC<
     [periodViewPreference.customConfig, studyWindow]
   );
   const yearGroups = useMemo(
-    () => buildPeriodYearGroups("custom", studyWindow, customConfig),
+    () => buildCustomYearGroups(studyWindow, customConfig),
     [customConfig, studyWindow]
   );
 
@@ -109,7 +124,7 @@ const PlannerPeriodSettingsDialog: React.FC<
         nextConfig.periods.some((period) => period.start > period.end) ||
         customPeriodRulesOverlap(nextConfig.periods)
       ) {
-        setErrorVisible(true);
+        setErrorKey("overlap");
         return false;
       }
 
@@ -119,124 +134,125 @@ const PlannerPeriodSettingsDialog: React.FC<
           customConfig: nextConfig,
         })
       );
-      setErrorVisible(false);
+      setErrorKey(null);
       return true;
     },
     [dispatch]
   );
 
   /**
-   * Opens the individual period editor.
-   *
-   * @param period period range
-   */
-  const handleEditPeriod = useCallback((period: PeriodRange) => {
-    setErrorVisible(false);
-    setEditingPeriod(period);
-  }, []);
-
-  /**
-   * Opens the year group editor.
+   * Starts inline editing for one academic year.
    *
    * @param yearGroup academic year group
    */
-  const handleEditYearGroup = useCallback((yearGroup: PeriodYearGroup) => {
-    setErrorVisible(false);
-    setEditingYearGroup(yearGroup);
-  }, []);
-
-  /**
-   * Closes the individual period editor.
-   */
-  const handleClosePeriodDialog = useCallback(() => {
-    setEditingPeriod(null);
-  }, []);
-
-  /**
-   * Closes the year group editor.
-   */
-  const handleCloseYearGroupDialog = useCallback(() => {
-    setEditingYearGroup(null);
-  }, []);
-
-  /**
-   * Saves one edited period date range.
-   *
-   * @param nextRule updated period rule
-   */
-  const handleSavePeriod = useCallback(
-    (nextRule: { start: string; end: string }) => {
-      if (!editingPeriod) {
+  const handleEditYearGroup = useCallback(
+    (yearGroup: PeriodYearGroup) => {
+      if (
+        !yearGroup.periods.some(
+          (period) => !isPeriodEndDatePast(period.endDate)
+        )
+      ) {
         return;
       }
 
-      const saved = saveCustomConfig(
-        replaceCustomPeriodRule(
-          customConfig,
-          {
-            start: formatCustomPeriodDate(editingPeriod.startDate),
-            end: formatCustomPeriodDate(editingPeriod.endDate),
-          },
-          nextRule
-        )
-      );
-
-      if (saved) {
-        setEditingPeriod(null);
-      }
+      setErrorKey(null);
+      setEditingYearGroupId(yearGroup.id);
+      setDraftPeriods(createYearGroupDrafts(yearGroup, getPeriodTitle));
     },
-    [customConfig, editingPeriod, saveCustomConfig]
+    [getPeriodTitle]
   );
 
   /**
-   * Saves all edited period date ranges for one academic year.
+   * Updates one draft period date.
    *
-   * @param nextRules updated year group rules
+   * @param index period index
+   * @param field start or end
+   * @param date selected date
    */
-  const handleSaveYearGroup = useCallback(
-    (nextRules: { start: string; end: string }[]) => {
-      if (!editingYearGroup) {
+  const handleDateChange = useCallback(
+    (index: number, field: "start" | "end", date: Date | null) => {
+      if (!date) {
         return;
       }
 
-      const saved = saveCustomConfig(
-        replaceCustomYearGroupRules(
-          customConfig,
-          editingYearGroup.id,
-          nextRules
+      setDraftPeriods((currentPeriods) =>
+        currentPeriods.map((period, periodIndex) =>
+          periodIndex === index && period.editable
+            ? { ...period, [field]: formatCustomPeriodDate(date) }
+            : period
         )
       );
-
-      if (saved) {
-        setEditingYearGroup(null);
-      }
+      setErrorKey(null);
     },
-    [customConfig, editingYearGroup, saveCustomConfig]
+    []
   );
 
   /**
-   * Handles close click.
+   * Cancels inline year group editing.
+   */
+  const handleCancelYearGroup = useCallback(() => {
+    setEditingYearGroupId(null);
+    setDraftPeriods([]);
+    setErrorKey(null);
+  }, []);
+
+  /**
+   * Saves all edited period date ranges for the year currently being edited.
+   */
+  const handleSaveYearGroup = useCallback(() => {
+    if (!editingYearGroupId) {
+      return;
+    }
+
+    const editingYearGroup = yearGroups.find(
+      (yearGroup) => yearGroup.id === editingYearGroupId
+    );
+
+    if (!editingYearGroup) {
+      return;
+    }
+
+    const parsedDrafts = parseCustomPeriodDrafts(draftPeriods);
+
+    if (parsedDrafts.error) {
+      setErrorKey(parsedDrafts.error);
+      return;
+    }
+
+    const nextRules = editingYearGroup.periods.map((period, index) =>
+      isPeriodEndDatePast(period.endDate)
+        ? {
+            start: formatCustomPeriodDate(period.startDate),
+            end: formatCustomPeriodDate(period.endDate),
+          }
+        : parsedDrafts.rules[index]
+    );
+
+    const saved = saveCustomConfig(
+      replaceCustomYearGroupRules(customConfig, editingYearGroupId, nextRules)
+    );
+
+    if (saved) {
+      setEditingYearGroupId(null);
+      setDraftPeriods([]);
+    }
+  }, [
+    customConfig,
+    draftPeriods,
+    editingYearGroupId,
+    saveCustomConfig,
+    yearGroups,
+  ]);
+
+  /**
+   * Closes the settings dialog and clears inline editing state.
    */
   const handleCloseClick = useCallback(() => {
+    setEditingYearGroupId(null);
+    setDraftPeriods([]);
+    setErrorKey(null);
     onClose();
   }, [onClose]);
-
-  const editingPeriodRule = editingPeriod
-    ? {
-        start: formatCustomPeriodDate(editingPeriod.startDate),
-        end: formatCustomPeriodDate(editingPeriod.endDate),
-      }
-    : null;
-
-  const yearGroupDrafts: YearGroupPeriodDraft[] = editingYearGroup
-    ? editingYearGroup.periods
-        .filter((period) => !period.isGap)
-        .map((period) => ({
-          title: getPeriodTitle(period),
-          start: formatCustomPeriodDate(period.startDate),
-          end: formatCustomPeriodDate(period.endDate),
-        }))
-    : [];
 
   /**
    * Renders dialog content.
@@ -246,28 +262,42 @@ const PlannerPeriodSettingsDialog: React.FC<
   const dialogContent = useCallback(
     () => (
       <div className="study-planner-settings">
-        {yearGroups.map((yearGroup) => (
-          <PlannerPeriodSettingsYearGroup
-            key={yearGroup.id}
-            yearGroup={yearGroup}
-            getPeriodTitle={getPeriodTitle}
-            onEditPeriod={handleEditPeriod}
-            onEditYearGroup={handleEditYearGroup}
-          />
-        ))}
-        {errorVisible && (
-          <p className="study-planner-settings__error">
-            {t("labels.studyPlannerPeriodDateOverlap", { ns: "hops_new" })}
-          </p>
-        )}
+        {yearGroups.map((yearGroup) => {
+          const adjacentBounds = getAdjacentYearPeriodBounds(
+            yearGroups,
+            yearGroup.id
+          );
+
+          return (
+            <PlannerPeriodSettingsYearGroup
+              key={yearGroup.id}
+              yearGroup={yearGroup}
+              isEditing={editingYearGroupId === yearGroup.id}
+              draftPeriods={
+                editingYearGroupId === yearGroup.id ? draftPeriods : []
+              }
+              previousPeriodEnd={adjacentBounds.previousPeriodEnd}
+              nextPeriodStart={adjacentBounds.nextPeriodStart}
+              errorKey={editingYearGroupId === yearGroup.id ? errorKey : null}
+              getPeriodTitle={getPeriodTitle}
+              onEditYearGroup={handleEditYearGroup}
+              onDateChange={handleDateChange}
+              onSaveYearGroup={handleSaveYearGroup}
+              onCancelYearGroup={handleCancelYearGroup}
+            />
+          );
+        })}
       </div>
     ),
     [
-      errorVisible,
+      draftPeriods,
+      editingYearGroupId,
+      errorKey,
       getPeriodTitle,
-      handleEditPeriod,
+      handleCancelYearGroup,
+      handleDateChange,
       handleEditYearGroup,
-      t,
+      handleSaveYearGroup,
       yearGroups,
     ]
   );
@@ -292,41 +322,15 @@ const PlannerPeriodSettingsDialog: React.FC<
   );
 
   return (
-    <>
-      <Dialog
-        modifier="study-planner-period-settings-dialog"
-        title={t("labels.studyPlannerPeriodSettings", { ns: "hops_new" })}
-        onClose={onClose}
-        content={dialogContent}
-        footer={footer}
-        closeOnOverlayClick={false}
-        isOpen={isOpen}
-      />
-      <PlannerPeriodDateDialog
-        isOpen={!!editingPeriod}
-        title={
-          editingPeriod
-            ? getPeriodTitle(editingPeriod)
-            : t("labels.studyPlannerPeriodSettings", { ns: "hops_new" })
-        }
-        period={editingPeriodRule}
-        onSave={handleSavePeriod}
-        onClose={handleClosePeriodDialog}
-        overlapError={errorVisible}
-      />
-      <PlannerYearGroupDateDialog
-        isOpen={!!editingYearGroup}
-        title={
-          editingYearGroup
-            ? editingYearGroup.title
-            : t("labels.studyPlannerPeriodSettings", { ns: "hops_new" })
-        }
-        periods={yearGroupDrafts}
-        onSave={handleSaveYearGroup}
-        onClose={handleCloseYearGroupDialog}
-        overlapError={errorVisible}
-      />
-    </>
+    <Dialog
+      modifier="study-planner-period-settings-dialog"
+      title={t("labels.studyPlannerPeriodSettings", { ns: "hops_new" })}
+      onClose={handleCloseClick}
+      content={dialogContent}
+      footer={footer}
+      closeOnOverlayClick={false}
+      isOpen={isOpen}
+    />
   );
 };
 

@@ -19,6 +19,7 @@ interface PlannerTimelineMobileProps {
   periodSystem: PeriodSystem;
   grouping?: PeriodGrouping;
   yearGroups: PlannerTimelineYearGroup[];
+  onEditYearGroup?: (yearGroupId: string) => void;
 }
 
 const MemoizedPlannerYearGroup = React.memo(PlannerYearGroup);
@@ -31,7 +32,7 @@ const MemoizedPlannerYearGroup = React.memo(PlannerYearGroup);
  */
 const PlannerTimelineMobile = React.forwardRef(
   (props: PlannerTimelineMobileProps, ref) => {
-    const { periodSystem, grouping, yearGroups } = props;
+    const { periodSystem, grouping, yearGroups, onEditYearGroup } = props;
     const resolvedGrouping = grouping ?? getDefaultPeriodGrouping(periodSystem);
     const showYearTitles = periodSystem === "periods";
 
@@ -155,6 +156,7 @@ const PlannerTimelineMobile = React.forwardRef(
               showTitle={showYearTitles}
               renderMobile={true}
               onPeriodRef={handlePeriodRef}
+              onEditYearGroup={onEditYearGroup}
             />
           ))}
         </div>

@@ -30,6 +30,7 @@ import {
 } from "../../helper/period-view";
 import { buildAllocatedTimelineYearGroups } from "../../helper/allocate-plan";
 import PlannerPeriodSettingsDialog from "../planner-period-settings-dialog";
+import PlannerYearGroupSettingsDialog from "../planner-year-group-settings-dialog";
 
 /**
  * DesktopStudyPlannerProps
@@ -99,6 +100,9 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
     useState<PeriodGrouping>("months");
   const [isFullScreen, setIsFullScreen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [editingYearGroupId, setEditingYearGroupId] = useState<string | null>(
+    null
+  );
 
   const memoizedCalculatedPeriods = React.useMemo(
     () => calculatedPeriods,
@@ -254,6 +258,22 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
     setSettingsOpen(false);
   }, []);
 
+  /**
+   * Opens the custom period settings dialog for one academic year
+   *
+   * @param yearGroupId academic year group id
+   */
+  const handleEditYearGroup = useCallback((yearGroupId: string) => {
+    setEditingYearGroupId(yearGroupId);
+  }, []);
+
+  /**
+   * Closes the academic year settings dialog
+   */
+  const handleCloseYearGroupSettings = useCallback(() => {
+    setEditingYearGroupId(null);
+  }, []);
+
   return (
     <ActivePeriodProvider calculatedPeriods={memoizedCalculatedPeriods}>
       <motion.div
@@ -279,6 +299,13 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
           studyProgramName={studyProgramName}
           onClose={handleCloseSettings}
         />
+        <PlannerYearGroupSettingsDialog
+          isOpen={!!editingYearGroupId}
+          yearGroupId={editingYearGroupId}
+          studentDateInfo={studentDateInfo}
+          studyProgramName={studyProgramName}
+          onClose={handleCloseYearGroupSettings}
+        />
         <div className="study-planner__content">
           <div className="study-planner__sidebar">
             <MemoizedPlannerAddNote
@@ -298,6 +325,9 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
             periodSystem={periodSystem}
             grouping={periodGrouping}
             yearGroups={timelineYearGroups}
+            onEditYearGroup={
+              periodView === "custom" ? handleEditYearGroup : undefined
+            }
           />
         </div>
       </motion.div>

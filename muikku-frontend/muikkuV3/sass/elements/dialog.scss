@@ -25,6 +25,22 @@
   }
 }
 
+.dialog__window--study-planner-period-settings-dialog,
+.dialog__window--study-planner-year-settings-dialog {
+  max-height: calc(100% - 20px);
+
+  @include breakpoint($breakpoint-pad) {
+    max-height: calc(100% - 30px);
+    max-width: 640px;
+    width: 640px;
+  }
+}
+
+.dialog__content--study-planner-period-settings-dialog,
+.dialog__content--study-planner-year-settings-dialog {
+  overflow: auto;
+}
+
 .dialog--local {
   position: absolute;
 

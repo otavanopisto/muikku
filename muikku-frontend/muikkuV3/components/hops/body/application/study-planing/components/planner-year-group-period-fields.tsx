@@ -12,14 +12,20 @@ export interface YearGroupPeriodDraft {
   title: string;
   start: string;
   end: string;
+  editable: boolean;
 }
 
 /**
  * PlannerYearGroupPeriodFieldsProps
  */
 interface PlannerYearGroupPeriodFieldsProps {
+  idPrefix: string;
   index: number;
   period: YearGroupPeriodDraft;
+  startMinDate?: Date;
+  startMaxDate?: Date;
+  endMinDate?: Date;
+  endMaxDate?: Date;
   onDateChange: (
     index: number,
     field: "start" | "end",
@@ -36,7 +42,17 @@ interface PlannerYearGroupPeriodFieldsProps {
 const PlannerYearGroupPeriodFields: React.FC<
   PlannerYearGroupPeriodFieldsProps
 > = (props) => {
-  const { index, period, onDateChange } = props;
+  const {
+    idPrefix,
+    index,
+    period,
+    startMinDate,
+    startMaxDate,
+    endMinDate,
+    endMaxDate,
+    onDateChange,
+  } = props;
+  const isDisabled = !period.editable;
   const { t } = useTranslation(["common"]);
 
   /**
@@ -66,38 +82,48 @@ const PlannerYearGroupPeriodFields: React.FC<
   return (
     <div className="study-planner-settings__year-period">
       <div className="study-planner-settings__period-title">{period.title}</div>
-      <div className="hops__form-element-container">
+      <div className="study-planner-settings__date-field">
         <label
-          className="hops__label"
-          htmlFor={`customYearPeriodStartDate-${index}`}
+          className="study-planner-settings__date-label"
+          htmlFor={`customYearPeriodStartDate-${idPrefix}-${index}`}
         >
           {t("labels.beginDate", { ns: "common" })}
         </label>
         <DatePicker
-          id={`customYearPeriodStartDate-${index}`}
-          className="hops__input"
+          id={`customYearPeriodStartDate-${idPrefix}-${index}`}
+          className="study-planner-settings__date-input"
           wrapperClassName="react-datepicker-override"
           selected={parseCustomPeriodDate(period.start)}
           onChange={handleStartDateChange}
           dateFormat="dd.MM.yyyy"
           locale={outputCorrectDatePickerLocale(localize.language)}
+          portalId="study-planner-settings-datepicker-portal"
+          popperClassName="study-planner-settings__datepicker-popper"
+          disabled={isDisabled}
+          minDate={startMinDate}
+          maxDate={startMaxDate}
         />
       </div>
-      <div className="hops__form-element-container">
+      <div className="study-planner-settings__date-field">
         <label
-          className="hops__label"
-          htmlFor={`customYearPeriodEndDate-${index}`}
+          className="study-planner-settings__date-label"
+          htmlFor={`customYearPeriodEndDate-${idPrefix}-${index}`}
         >
           {t("labels.endDate", { ns: "common" })}
         </label>
         <DatePicker
-          id={`customYearPeriodEndDate-${index}`}
-          className="hops__input"
+          id={`customYearPeriodEndDate-${idPrefix}-${index}`}
+          className="study-planner-settings__date-input"
           wrapperClassName="react-datepicker-override"
           selected={parseCustomPeriodDate(period.end)}
           onChange={handleEndDateChange}
           dateFormat="dd.MM.yyyy"
           locale={outputCorrectDatePickerLocale(localize.language)}
+          portalId="study-planner-settings-datepicker-portal"
+          popperClassName="study-planner-settings__datepicker-popper"
+          disabled={isDisabled}
+          minDate={endMinDate}
+          maxDate={endMaxDate}
         />
       </div>
     </div>
