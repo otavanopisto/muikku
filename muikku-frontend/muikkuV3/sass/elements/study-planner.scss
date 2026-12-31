@@ -68,6 +68,57 @@
   gap: 0.5rem;
 }
 
+.study-planner-settings {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 1rem;
+}
+
+.study-planner-settings__year-group {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 0.5rem;
+}
+
+.study-planner-settings__year-header {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.study-planner-settings__year-title {
+  margin: 0;
+}
+
+.study-planner-settings__period-row {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+
+.study-planner-settings__period-info {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 0.15rem;
+}
+
+.study-planner-settings__period-title {
+  font-weight: 600;
+}
+
+.study-planner-settings__year-period {
+  display: flex;
+  flex-flow: column nowrap;
+  gap: 0.5rem;
+}
+
+.study-planner-settings__error {
+  color: $color-fatal;
+  margin: 0;
+}
+
 .study-planner__control-button {
   background: none;
   border: none;

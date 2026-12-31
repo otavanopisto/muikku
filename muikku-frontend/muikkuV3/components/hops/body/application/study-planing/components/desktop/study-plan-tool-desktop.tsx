@@ -1,5 +1,5 @@
 import * as React from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { PlannerControls } from "../planner-controls";
 import {
   PlannedCourseWithIdentifier,
@@ -9,7 +9,10 @@ import {
 } from "~/reducers/hops";
 import { motion, Variants } from "framer-motion";
 import PlannerCourseTray from "../planner-course-tray";
-import { updateSelectedPlanItem } from "~/actions/main-function/hops";
+import {
+  savePeriodViewPreference,
+  updateSelectedPlanItem,
+} from "~/actions/main-function/hops";
 import StudyPlannerDragLayer from "../react-dnd/planner-drag-layer";
 import PlannerTimeline from "./planner-timeline";
 import { StateType } from "~/reducers";
@@ -26,6 +29,7 @@ import {
   PeriodViewId,
 } from "../../helper/period-view";
 import { buildAllocatedTimelineYearGroups } from "../../helper/allocate-plan";
+import PlannerPeriodSettingsDialog from "../planner-period-settings-dialog";
 
 /**
  * DesktopStudyPlannerProps
@@ -76,6 +80,9 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
   const { selectedPlanItemIds } = useSelector(
     (state: StateType) => state.hopsNew.hopsEditing
   );
+  const periodViewPreference = useSelector(
+    (state: StateType) => state.hopsNew.periodViewPreference
+  );
 
   const disabled = useSelector(
     (state: StateType) => state.hopsNew.hopsMode === "READ"
@@ -87,10 +94,11 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [view, setView] = useState<"list" | "table">("list");
-  const [periodView, setPeriodView] = useState<PeriodViewId>("semester");
+  const periodView = periodViewPreference.activeView;
   const [periodGrouping, setPeriodGrouping] =
     useState<PeriodGrouping>("months");
   const [isFullScreen, setIsFullScreen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
 
   const memoizedCalculatedPeriods = React.useMemo(
     () => calculatedPeriods,
@@ -104,6 +112,10 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
 
   const periodSystem = getPeriodSystem(periodView);
 
+  useEffect(() => {
+    setPeriodGrouping(getDefaultPeriodGrouping(periodSystem));
+  }, [periodSystem]);
+
   const timelineYearGroups = React.useMemo(
     () =>
       buildAllocatedTimelineYearGroups(
@@ -115,6 +127,7 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
           plannedCourses: memoizedPlannedCourses,
           planNotes,
           curriculumStrategy: curriculumConfig.strategy,
+          customConfig: periodViewPreference.customConfig,
         },
         t
       ),
@@ -122,6 +135,7 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
       curriculumConfig.strategy,
       memoizedPlannedCourses,
       periodView,
+      periodViewPreference.customConfig,
       planNotes,
       studentDateInfo,
       studyProgramName,
@@ -184,10 +198,20 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
    * Handles period view change
    * @param newPeriodView new period view
    */
-  const handlePeriodViewChange = useCallback((newPeriodView: PeriodViewId) => {
-    setPeriodView(newPeriodView);
-    setPeriodGrouping(getDefaultPeriodGrouping(getPeriodSystem(newPeriodView)));
-  }, []);
+  const handlePeriodViewChange = useCallback(
+    (newPeriodView: PeriodViewId) => {
+      dispatch(
+        savePeriodViewPreference({
+          activeView: newPeriodView,
+          customConfig: periodViewPreference.customConfig,
+        })
+      );
+      setPeriodGrouping(
+        getDefaultPeriodGrouping(getPeriodSystem(newPeriodView))
+      );
+    },
+    [dispatch, periodViewPreference.customConfig]
+  );
 
   /**
    * Handles period grouping change
@@ -216,6 +240,20 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
     timelineComponentRef.current?.scrollToAdjacentPeriod(direction);
   }, []);
 
+  /**
+   * Opens the custom period settings dialog
+   */
+  const handleOpenSettings = useCallback(() => {
+    setSettingsOpen(true);
+  }, []);
+
+  /**
+   * Closes the custom period settings dialog
+   */
+  const handleCloseSettings = useCallback(() => {
+    setSettingsOpen(false);
+  }, []);
+
   return (
     <ActivePeriodProvider calculatedPeriods={memoizedCalculatedPeriods}>
       <motion.div
@@ -233,6 +271,13 @@ const DesktopStudyPlanner = (props: DesktopStudyPlannerProps) => {
           onPeriodGroupingChange={handlePeriodGroupingChange}
           onPeriodChange={handlePeriodChange}
           onFullScreen={handleFullScreen}
+          onOpenSettings={handleOpenSettings}
+        />
+        <PlannerPeriodSettingsDialog
+          isOpen={settingsOpen}
+          studentDateInfo={studentDateInfo}
+          studyProgramName={studyProgramName}
+          onClose={handleCloseSettings}
         />
         <div className="study-planner__content">
           <div className="study-planner__sidebar">

@@ -1,4 +1,5 @@
 import {
+  CustomPeriodViewConfig,
   PeriodRange,
   PeriodViewId,
   PeriodYearGroup,
@@ -9,6 +10,7 @@ import {
   JaksoPresetPeriod,
   SIX_PERIOD_PRESET,
 } from "./period-presets";
+import { buildCustomYearGroups } from "./custom-period";
 
 /**
  * Checks whether a period end date is already in the past.
@@ -443,24 +445,33 @@ const buildJaksoYearGroups = (
  *
  * @param viewId period view id
  * @param studyWindow study window
+ * @param customConfig custom period configuration
  * @returns period year groups
  */
 export const buildPeriodYearGroups = (
   viewId: PeriodViewId,
-  studyWindow: StudyWindow
+  studyWindow: StudyWindow,
+  customConfig?: CustomPeriodViewConfig
 ): PeriodYearGroup[] => {
   if (viewId === "semester") {
     return buildSemesterYearGroups(studyWindow);
   }
 
-  const jaksoViewId = viewId === "custom" ? "five-period" : viewId;
+  if (viewId === "custom") {
+    return fillUncoveredPeriodRanges(
+      buildCustomYearGroups(studyWindow, customConfig),
+      studyWindow,
+      "custom"
+    );
+  }
+
   const preset =
     viewId === "six-period" ? SIX_PERIOD_PRESET : FIVE_PERIOD_PRESET;
 
   return fillUncoveredPeriodRanges(
-    buildJaksoYearGroups(jaksoViewId, studyWindow, preset),
+    buildJaksoYearGroups(viewId, studyWindow, preset),
     studyWindow,
-    jaksoViewId
+    viewId
   );
 };
 

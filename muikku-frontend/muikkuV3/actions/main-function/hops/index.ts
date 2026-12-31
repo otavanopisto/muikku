@@ -28,6 +28,12 @@ import {
   StudyPlannerNoteWithIdentifier,
 } from "~/reducers/hops";
 import {
+  DEFAULT_PERIOD_VIEW_PREFERENCE,
+  parsePeriodViewPreference,
+  STUDY_PLANNER_PERIOD_VIEW_PROPERTY_KEY,
+} from "~/components/hops/body/application/study-planing/helper/custom-period";
+import { PeriodViewPreference } from "~/components/hops/body/application/study-planing/helper/period-view";
+import {
   ReducerStatusType,
   ReducerInitializeStatusType,
 } from "~/reducers/types";
@@ -52,6 +58,7 @@ import { CourseMatrixModuleEnriched } from "~/@types/course-matrix";
 const hopsApi = MApi.getHopsApi();
 const recordsApi = MApi.getRecordsApi();
 const matriculationApi = MApi.getMatriculationApi();
+const userApi = MApi.getUserApi();
 
 // HOPS STATUS
 export type HOPS_UPDATE_INITIALIZE_STATUS = SpecificActionType<
@@ -102,6 +109,11 @@ export type HOPS_STUDYPLAN_UPDATE_PLAN_NOTES = SpecificActionType<
 export type HOPS_STUDYPLAN_UPDATE_GOALS = SpecificActionType<
   "HOPS_STUDYPLAN_UPDATE_GOALS",
   HopsGoals
+>;
+
+export type HOPS_PERIOD_VIEW_PREFERENCE_UPDATE = SpecificActionType<
+  "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+  { status: ReducerStatusType; data?: PeriodViewPreference }
 >;
 
 // HOPS CAREER PLAN ACTIONS TYPES
@@ -466,6 +478,20 @@ export interface LoadStudyPlanDataTriggerType {
     onSuccess?: () => void;
     onFail?: () => void;
   }): AnyActionType;
+}
+
+/**
+ * LoadPeriodViewPreferenceTriggerType
+ */
+export interface LoadPeriodViewPreferenceTriggerType {
+  (): AnyActionType;
+}
+
+/**
+ * SavePeriodViewPreferenceTriggerType
+ */
+export interface SavePeriodViewPreferenceTriggerType {
+  (preference: PeriodViewPreference): AnyActionType;
 }
 
 /**
@@ -2352,6 +2378,102 @@ const loadStudyPlanData: LoadStudyPlanDataTriggerType =
         type: "HOPS_STUDYPLAN_UPDATE_STATUS",
         payload: "READY",
       });
+
+      dispatch(loadPeriodViewPreference());
+    };
+  };
+
+/**
+ * Loads the study planner period view preference from user properties.
+ */
+const loadPeriodViewPreference: LoadPeriodViewPreferenceTriggerType =
+  function loadPeriodViewPreference() {
+    return async (
+      dispatch: (arg: AnyActionType) => Dispatch<Action<AnyActionType>>,
+      getState: () => StateType
+    ) => {
+      const state = getState();
+
+      if (state.hopsNew.periodViewPreferenceStatus === "READY") {
+        return;
+      }
+
+      dispatch({
+        type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+        payload: { status: "LOADING" },
+      });
+
+      try {
+        const property = await userApi.getUserProperty({
+          key: STUDY_PLANNER_PERIOD_VIEW_PROPERTY_KEY,
+        });
+        const rawValue =
+          property && typeof property === "object" && "value" in property
+            ? property.value
+            : property;
+        const preference =
+          parsePeriodViewPreference(rawValue) ?? DEFAULT_PERIOD_VIEW_PREFERENCE;
+
+        if (getState().hopsNew.periodViewPreferenceStatus === "READY") {
+          return;
+        }
+
+        dispatch({
+          type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+          payload: { status: "READY", data: preference },
+        });
+      } catch (err) {
+        if (!isMApiError(err)) {
+          throw err;
+        }
+
+        dispatch({
+          type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+          payload: {
+            status: "READY",
+            data: DEFAULT_PERIOD_VIEW_PREFERENCE,
+          },
+        });
+      }
+    };
+  };
+
+/**
+ * Saves the study planner period view preference to user properties.
+ *
+ * @param preference period view preference
+ */
+const savePeriodViewPreference: SavePeriodViewPreferenceTriggerType =
+  function savePeriodViewPreference(preference) {
+    return async (
+      dispatch: (arg: AnyActionType) => Dispatch<Action<AnyActionType>>
+    ) => {
+      dispatch({
+        type: "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE",
+        payload: { status: "READY", data: preference },
+      });
+
+      try {
+        await userApi.setUserProperty({
+          setUserPropertyRequest: {
+            key: STUDY_PLANNER_PERIOD_VIEW_PROPERTY_KEY,
+            value: JSON.stringify(preference),
+          },
+        });
+      } catch (err) {
+        if (!isMApiError(err)) {
+          throw err;
+        }
+
+        dispatch(
+          actions.displayNotification(
+            i18n.t("notifications.updateError_periodViewPreference", {
+              ns: "hops_new",
+            }),
+            "error"
+          )
+        );
+      }
     };
   };
 
@@ -2688,6 +2810,8 @@ export {
   loadMatriculationExamHistory,
   loadMoreHopsFormHistory,
   loadStudyPlanData,
+  loadPeriodViewPreference,
+  savePeriodViewPreference,
   resetHopsData,
   saveHops,
   saveHopsForm,

@@ -659,6 +659,7 @@
       "showSummary": "Näytä yhteenveto",
       "showOldSummary": "Näytä vanha yhteenveto",
       "showChangeLog": "Näytä ilmoittautumisen muutoshistoria",
+      "editStudyPlannerYearGroup": "Muokkaa vuotta",
       "signUp": " Ilmoittaudu YO-kirjoituksiin ({{dueDate}} asti)",
       "supplementRegistration": "Täydennä ilmoittautumista"
     },
@@ -925,6 +926,10 @@
       "studyPlannerOtherDates": "Muu ajankohta",
       "studyPlannerPeriodGroupingMonths": "Kuukaudet",
       "studyPlannerPeriodGroupingPeriod": "Jaksoittain",
+      "studyPlannerPeriodSettings": "Jaksoasetukset",
+      "studyPlannerPeriodDateRequired": "Alku- ja loppupäivämäärä ovat pakollisia.",
+      "studyPlannerPeriodDateOrder": "Alkupäivämäärän tulee olla ennen loppupäivämäärää tai sama päivä.",
+      "studyPlannerPeriodDateOverlap": "Jaksojen päivämäärävälit eivät saa mennä päällekkäin.",
       "studyPlannerToolTrayTitle_uppersecondary": "Opintojaksot",
       "studyPlannerToolTrayTitle_compulsory": "Kurssit",
       "studyPlannerRemoveFromPlanTitle": "Poista suunnitelmasta?",
@@ -1137,7 +1142,8 @@
       "updateError_saveHops": "HOPS:n tallentaminen epäonnistui. Päivitä sivu ja yritä uudelleen.",
       "updateError_hopsEntry": "HOPS:n historiamerkintää ei voitu päivittää. Päivitä sivu ja yritä uudelleen.",
       "loadError": "$t(common:notifications.loadError)",
-      "loadError_hopsHistory": "HOPS:n historiaa ei voitu ladata. Päivitä sivu ja yritä uudelleen."
+      "loadError_hopsHistory": "HOPS:n historiaa ei voitu ladata. Päivitä sivu ja yritä uudelleen.",
+      "updateError_periodViewPreference": "Suunnittelutyökalun jaksoasetuksia ei voitu tallentaa. Yritä uudelleen."
     },
     "studyPlanCardActivity": {
       "graded": "{{date}} (arvioitu)",

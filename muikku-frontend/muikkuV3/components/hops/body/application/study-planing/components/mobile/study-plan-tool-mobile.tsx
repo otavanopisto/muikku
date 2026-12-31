@@ -12,7 +12,14 @@ import { motion } from "framer-motion";
 import { AnimatePresence } from "framer-motion";
 import Button from "~/components/general/button";
 import Portal from "~/components/general/portal";
-import { Provider, ReactReduxContext } from "react-redux";
+import {
+  Provider,
+  ReactReduxContext,
+  useDispatch,
+  useSelector,
+} from "react-redux";
+import { StateType } from "~/reducers";
+import { savePeriodViewPreference } from "~/actions/main-function/hops";
 import { useDragDropManager } from "react-dnd";
 import { DndProvider } from "react-dnd";
 import "~/sass/elements/study-planner.scss";
@@ -32,6 +39,7 @@ import {
   PeriodViewId,
 } from "../../helper/period-view";
 import { buildAllocatedTimelineYearGroups } from "../../helper/allocate-plan";
+import PlannerPeriodSettingsDialog from "../planner-period-settings-dialog";
 
 // Memoized components
 const MemoizedMobilePlannerControls = React.memo(MobilePlannerControls);
@@ -67,9 +75,14 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
   const { t } = useTranslation(["common", "hops_new"]);
 
   const [isOpen, setIsOpen] = useState(false);
-  const [periodView, setPeriodView] = useState<PeriodViewId>("semester");
+  const periodViewPreference = useSelector(
+    (state: StateType) => state.hopsNew.periodViewPreference
+  );
+  const periodView = periodViewPreference.activeView;
   const [periodGrouping, setPeriodGrouping] =
     useState<PeriodGrouping>("months");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const dispatch = useDispatch();
 
   const timelineComponentRef = useRef<{
     scrollToAdjacentPeriod: (direction: "next" | "prev") => void;
@@ -82,6 +95,10 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
 
   const periodSystem = getPeriodSystem(periodView);
 
+  useEffect(() => {
+    setPeriodGrouping(getDefaultPeriodGrouping(periodSystem));
+  }, [periodSystem]);
+
   const timelineYearGroups = React.useMemo(
     () =>
       buildAllocatedTimelineYearGroups(
@@ -93,12 +110,14 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
           plannedCourses,
           planNotes,
           curriculumStrategy: curriculumConfig.strategy,
+          customConfig: periodViewPreference.customConfig,
         },
         t
       ),
     [
       curriculumConfig.strategy,
       periodView,
+      periodViewPreference.customConfig,
       planNotes,
       plannedCourses,
       studentDateInfo,
@@ -132,10 +151,20 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
    *
    * @param newPeriodView new period view
    */
-  const handlePeriodViewChange = useCallback((newPeriodView: PeriodViewId) => {
-    setPeriodView(newPeriodView);
-    setPeriodGrouping(getDefaultPeriodGrouping(getPeriodSystem(newPeriodView)));
-  }, []);
+  const handlePeriodViewChange = useCallback(
+    (newPeriodView: PeriodViewId) => {
+      dispatch(
+        savePeriodViewPreference({
+          activeView: newPeriodView,
+          customConfig: periodViewPreference.customConfig,
+        })
+      );
+      setPeriodGrouping(
+        getDefaultPeriodGrouping(getPeriodSystem(newPeriodView))
+      );
+    },
+    [dispatch, periodViewPreference.customConfig]
+  );
 
   /**
    * Handles period grouping change
@@ -167,6 +196,20 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
    */
   const handlePeriodChange = useCallback((direction: "next" | "prev") => {
     timelineComponentRef.current?.scrollToAdjacentPeriod(direction);
+  }, []);
+
+  /**
+   * Opens the custom period settings dialog
+   */
+  const handleOpenSettings = useCallback(() => {
+    setSettingsOpen(true);
+  }, []);
+
+  /**
+   * Closes the custom period settings dialog
+   */
+  const handleCloseSettings = useCallback(() => {
+    setSettingsOpen(false);
   }, []);
 
   return (
@@ -236,7 +279,14 @@ const MobileStudyPlanner = (props: MobileStudyPlannerProps) => {
                               }
                               onPeriodChange={handlePeriodChange}
                               onClose={handleClosePlanner}
+                              onOpenSettings={handleOpenSettings}
                               onShowPlanStatus={handleShowPlanStatus}
+                            />
+                            <PlannerPeriodSettingsDialog
+                              isOpen={settingsOpen}
+                              studentDateInfo={studentDateInfo}
+                              studyProgramName={studyProgramName}
+                              onClose={handleCloseSettings}
                             />
 
                             <div className="study-planner__content">

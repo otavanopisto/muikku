@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
 import ApplicationSubPanel from "~/components/general/application-sub-panel";
 import { StateType } from "~/reducers";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   createAndAllocateCoursesToPeriods,
   findPlannerItemsOutsidePeriods,
@@ -18,6 +18,7 @@ import DatePicker from "react-datepicker";
 import { PlannerInfo } from "./components/planner-info";
 import PlannerTimelineProgress from "./components/planner-timeline-progress";
 import {
+  loadPeriodViewPreference,
   updateEditingGoals,
   updateEditingStudyPlanBatch,
 } from "~/actions/main-function/hops";
@@ -41,9 +42,12 @@ interface StudyPlanToolProps {}
  * @param props props
  */
 const StudyPlanTool = (props: StudyPlanToolProps) => {
-  const { hopsMode, studentInfo, hopsStudyPlanStatus } = useSelector(
-    (state: StateType) => state.hopsNew
-  );
+  const {
+    hopsMode,
+    studentInfo,
+    hopsStudyPlanStatus,
+    periodViewPreferenceStatus,
+  } = useSelector((state: StateType) => state.hopsNew);
 
   const {
     curriculumConfig,
@@ -62,6 +66,15 @@ const StudyPlanTool = (props: StudyPlanToolProps) => {
   });
 
   const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (
+      hopsStudyPlanStatus === "READY" &&
+      periodViewPreferenceStatus === "IDLE"
+    ) {
+      dispatch(loadPeriodViewPreference());
+    }
+  }, [dispatch, hopsStudyPlanStatus, periodViewPreferenceStatus]);
 
   const { plannedCourses, planNotes, goals } = useSelector(
     (state: StateType) => state.hopsNew.hopsStudyPlanState

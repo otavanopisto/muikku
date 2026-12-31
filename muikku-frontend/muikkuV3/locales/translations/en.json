@@ -659,6 +659,7 @@
       "showSummary": "Show summary",
       "showOldSummary": "Show old summary",
       "showChangeLog": "Show registration change history",
+      "editStudyPlannerYearGroup": "Edit year",
       "signUp": "Register for the matriculation exams (until {{dueDate}})",
       "supplementRegistration": "Supplement registration"
     },
@@ -925,6 +926,10 @@
       "studyPlannerOtherDates": "Other dates",
       "studyPlannerPeriodGroupingMonths": "Months",
       "studyPlannerPeriodGroupingPeriod": "By period",
+      "studyPlannerPeriodSettings": "Period settings",
+      "studyPlannerPeriodDateRequired": "Start date and end date are required.",
+      "studyPlannerPeriodDateOrder": "The start date must be on or before the end date.",
+      "studyPlannerPeriodDateOverlap": "Period date ranges cannot overlap.",
       "studyPlannerToolTrayTitle_uppersecondary": "Courses",
       "studyPlannerToolTrayTitle_compulsory": "Courses",
       "studyPlannerRemoveFromPlanTitle": "Delete from plan?",
@@ -1137,7 +1142,8 @@
       "updateError_saveHops": "HOPS could not be saved. Please refresh the page and try again.",
       "updateError_hopsEntry": "HOPS entry could not be updated. Please refresh the page and try again.",
       "loadError": "$t(common:notifications.loadError)",
-      "loadError_hopsHistory": "HOPS history could not be loaded. Please refresh the page and try again."
+      "loadError_hopsHistory": "HOPS history could not be loaded. Please refresh the page and try again.",
+      "updateError_periodViewPreference": "Study planner period settings could not be saved. Please try again."
     },
     "studyPlanCardActivity": {
       "graded": "{{date}} (graded)",

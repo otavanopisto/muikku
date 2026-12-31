@@ -21,6 +21,7 @@ interface PlannerControlsProps {
   onPeriodGroupingChange: (grouping: PeriodGrouping) => void;
   onPeriodChange: (direction: "prev" | "next") => void;
   onFullScreen: () => void;
+  onOpenSettings: () => void;
   onShowPlanStatus?: () => void;
 }
 
@@ -38,6 +39,7 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
     onPeriodGroupingChange,
     onPeriodChange,
     onFullScreen,
+    onOpenSettings,
   } = props;
   const { t } = useTranslation(["hops_new"]);
 
@@ -77,12 +79,24 @@ export const PlannerControls: React.FC<PlannerControlsProps> = (props) => {
     [onPeriodGroupingChange]
   );
 
+  /**
+   * Handles settings button click
+   */
+  const handleOpenSettingsClick = useCallback(() => {
+    onOpenSettings();
+  }, [onOpenSettings]);
+
   return (
     <div className="study-planner__controls">
       <div className="study-planner__control-buttons">
         <IconButton
           icon={fullScreen ? "fullscreen-exit" : "fullscreen"}
           onClick={onFullScreen}
+        />
+        <IconButton
+          icon="pencil"
+          title={t("labels.studyPlannerPeriodSettings", { ns: "hops_new" })}
+          onClick={handleOpenSettingsClick}
         />
         <div className="study-planner__period-view-buttons">
           {PERIOD_VIEW_OPTIONS.map((viewId) => (
@@ -132,6 +146,7 @@ interface MobilePlannerControlsProps {
   onPeriodViewChange: (view: PeriodViewId) => void;
   onPeriodGroupingChange: (grouping: PeriodGrouping) => void;
   onPeriodChange: (direction: "prev" | "next") => void;
+  onOpenSettings: () => void;
   onShowPlanStatus: () => void;
   onClose: () => void;
 }
@@ -150,6 +165,7 @@ export const MobilePlannerControls: React.FC<MobilePlannerControlsProps> = (
     onPeriodViewChange,
     onPeriodGroupingChange,
     onPeriodChange,
+    onOpenSettings,
     onClose,
   } = props;
   const { t } = useTranslation(["hops_new"]);
@@ -204,6 +220,13 @@ export const MobilePlannerControls: React.FC<MobilePlannerControlsProps> = (
     onPeriodChange("next");
   }, [onPeriodChange]);
 
+  /**
+   * Handles settings button click
+   */
+  const handleOpenSettingsClick = useCallback(() => {
+    onOpenSettings();
+  }, [onOpenSettings]);
+
   return (
     <div className="study-planner__controls">
       <div className="study-planner__control-buttons">
@@ -237,6 +260,11 @@ export const MobilePlannerControls: React.FC<MobilePlannerControlsProps> = (
             </Button>
           ))}
         </div>
+        <IconButton
+          icon="pencil"
+          title={t("labels.studyPlannerPeriodSettings", { ns: "hops_new" })}
+          onClick={handleOpenSettingsClick}
+        />
       </div>
       <div className="study-planner__period-navigation">
         <IconButton icon="arrow-left" onClick={handlePrevPeriodClick} />

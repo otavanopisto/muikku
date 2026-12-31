@@ -15,6 +15,7 @@ import {
 } from "./period-item-date";
 import { getPeriodRangeMonths } from "./period-months";
 import {
+  CustomPeriodViewConfig,
   PeriodRange,
   PeriodViewId,
   PeriodYearGroup,
@@ -58,6 +59,7 @@ export interface AllocatePlanInput {
   plannedCourses: PlannedCourseWithIdentifier[];
   planNotes: StudyPlannerNoteWithIdentifier[];
   curriculumStrategy: CurriculumStrategy;
+  customConfig?: CustomPeriodViewConfig;
 }
 
 /**
@@ -194,7 +196,7 @@ export const allocatePlanToPeriodYearGroups = (
     input.studentDateInfo
   );
   const yearGroups = createAllocatedYearGroups(
-    buildPeriodYearGroups(input.viewId, studyWindow)
+    buildPeriodYearGroups(input.viewId, studyWindow, input.customConfig)
   );
   const plannedCourseKeys = new Set(
     input.plannedCourses.map(

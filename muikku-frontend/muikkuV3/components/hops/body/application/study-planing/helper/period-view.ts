@@ -29,10 +29,9 @@ export type PeriodLayout = PeriodGrouping;
 
 /**
  * Custom period rule stored as view configuration.
- * Dates can be academic-year relative (`MM-DD`) or absolute (`YYYY-MM-DD`).
+ * Dates are concrete `YYYY-MM-DD` ranges.
  */
 export interface CustomPeriodRule {
-  label: string;
   start: string;
   end: string;
 }
@@ -41,7 +40,6 @@ export interface CustomPeriodRule {
  * Custom period view configuration.
  */
 export interface CustomPeriodViewConfig {
-  layout: PeriodLayout;
   periods: CustomPeriodRule[];
 }
 
@@ -124,6 +122,7 @@ export const PERIOD_VIEW_OPTIONS: PeriodViewId[] = [
   "semester",
   "five-period",
   "six-period",
+  "custom",
 ];
 
 /**

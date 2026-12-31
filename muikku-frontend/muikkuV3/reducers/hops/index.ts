@@ -23,6 +23,7 @@ import {
   ReducerStatusType,
   ReducerInitializeStatusType,
 } from "~/reducers/types";
+import { PeriodViewPreference } from "~/components/hops/body/application/study-planing/helper/period-view";
 
 /**
  * MatriculationSubjectWithEligibilityStatus
@@ -231,6 +232,8 @@ export interface HopsState {
   // HOPS STUDY PLAN
   hopsStudyPlanStatus: ReducerStatusType;
   hopsStudyPlanState: HopsStudyPlanState;
+  periodViewPreferenceStatus: ReducerStatusType;
+  periodViewPreference: PeriodViewPreference;
 
   // HOPS EXAMINATION
   hopsMatriculationStatus: ReducerStatusType;
@@ -269,6 +272,10 @@ const initialHopsState: HopsState = {
       graduationGoal: null,
       studyHours: 0,
     },
+  },
+  periodViewPreferenceStatus: "IDLE",
+  periodViewPreference: {
+    activeView: "semester",
   },
   hopsMatriculationStatus: "IDLE",
   hopsMatriculation: {
@@ -526,6 +533,10 @@ export const hopsNew: Reducer<HopsState> = (
             studyHours: 0,
           },
         },
+        periodViewPreferenceStatus: "IDLE",
+        periodViewPreference: {
+          activeView: "semester",
+        },
         hopsMatriculation: {
           exams: [],
           pastExams: [],
@@ -752,6 +763,13 @@ export const hopsNew: Reducer<HopsState> = (
           ...state.hopsEditing,
           goals: action.payload,
         },
+      };
+
+    case "HOPS_PERIOD_VIEW_PREFERENCE_UPDATE":
+      return {
+        ...state,
+        periodViewPreferenceStatus: action.payload.status,
+        periodViewPreference: action.payload.data ?? state.periodViewPreference,
       };
 
     default:
