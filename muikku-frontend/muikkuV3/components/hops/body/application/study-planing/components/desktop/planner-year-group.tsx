@@ -42,6 +42,8 @@ const PlannerYearGroup = (props: PlannerYearGroupProps) => {
         months={period.months}
         items={period.items}
         isPastPeriod={period.isPastPeriod}
+        periodStartDate={period.startDate}
+        periodEndDate={period.endDate}
         ref={(element) => onPeriodRef?.(period.id, element)}
       />
     ) : (

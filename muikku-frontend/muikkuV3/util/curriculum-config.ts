@@ -243,7 +243,7 @@ class UppersecondaryCurriculum implements CurriculumStrategy {
 
     return {
       displayValue: `${credits} ${
-        courses.length === 1
+        credits === 1
           ? t("labels.credit", {
               ns: "common",
             }).toLowerCase()

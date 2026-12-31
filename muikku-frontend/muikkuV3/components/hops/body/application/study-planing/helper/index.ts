@@ -21,13 +21,18 @@ export {
   isSelectedItemStudyPlannerNote,
   isSelectedItemStudyPlannerNoteNew,
 } from "./item-guards";
+export { hasMovablePeriodCourses } from "./period-interaction";
 export {
   getPeriodItemDate,
   isPeriodCourseItemActivityCourse,
   isPeriodCourseItemPlannedCourse,
   isPeriodCourseItemStudyPlannerNote,
 } from "./period-item-date";
-export { getMonthTitle, getPeriodRangeMonths } from "./period-months";
+export {
+  getMonthDropDate,
+  getMonthTitle,
+  getPeriodRangeMonths,
+} from "./period-months";
 export { FIVE_PERIOD_PRESET, SIX_PERIOD_PRESET } from "./period-presets";
 export type { JaksoPresetPeriod } from "./period-presets";
 export {

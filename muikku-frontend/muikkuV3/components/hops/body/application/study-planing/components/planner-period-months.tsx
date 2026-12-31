@@ -3,12 +3,12 @@ import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useSelector } from "react-redux";
 import { StateType } from "~/reducers";
-import { PeriodCourseItem, PlannedCourseWithIdentifier } from "~/reducers/hops";
-import { StudyActivityItem } from "~/generated/client";
+import { PeriodCourseItem } from "~/reducers/hops";
 import { useHopsBasicInfo } from "~/context/hops-basic-info-context";
 import { PeriodMonthSlot } from "../helper/period-view";
 import {
   getPeriodItemDate,
+  hasMovablePeriodCourses,
   isPeriodCourseItemActivityCourse,
   isPeriodCourseItemPlannedCourse,
   isPeriodCourseItemStudyPlannerNote,
@@ -16,6 +16,7 @@ import {
 import PlannerPeriodMonth from "./desktop/planner-period-month";
 import MobilePlannerPeriodMonth from "./mobile/planner-period-month";
 import PlannerPeriodShell from "./planner-period-shell";
+import PlannerPeriodTitle from "./planner-period-title";
 
 /**
  * PlannerPeriodMonthsProps
@@ -25,39 +26,14 @@ export interface PlannerPeriodMonthsProps {
   months: PeriodMonthSlot[];
   items: PeriodCourseItem[];
   isPastPeriod: boolean;
+  periodStartDate?: Date;
+  periodEndDate?: Date;
   renderMobile?: boolean;
 }
 
 const defaultProps: Partial<PlannerPeriodMonthsProps> = {
   renderMobile: false,
 };
-
-/**
- * Checks if planned courses can still be moved.
- *
- * @param plannedCourses planned courses
- * @param studyActivity study activity
- * @returns true if any course can be moved
- */
-const hasPlannedCoursesOrOngoingActivities = (
-  plannedCourses: PlannedCourseWithIdentifier[],
-  studyActivity: StudyActivityItem[]
-) =>
-  plannedCourses.some((course) => {
-    const activity = studyActivity.find(
-      (studyActivityItem) =>
-        studyActivityItem.courseNumber === course.courseNumber &&
-        studyActivityItem.subject === course.subjectCode
-    );
-
-    return (
-      activity === undefined ||
-      activity.state === "ONGOING" ||
-      activity.state === "INTERIM_EVALUATION_REQUEST" ||
-      activity.state === "INTERIM_EVALUATION" ||
-      activity.state === "PENDING"
-    );
-  });
 
 /**
  * Period column whose body is a list of months.
@@ -71,7 +47,15 @@ const PlannerPeriodMonths = React.forwardRef<
 >((props, ref) => {
   props = { ...defaultProps, ...props };
 
-  const { title, months, items, isPastPeriod, renderMobile } = props;
+  const {
+    title,
+    months,
+    items,
+    isPastPeriod,
+    periodStartDate,
+    periodEndDate,
+    renderMobile,
+  } = props;
   const { t } = useTranslation(["hops_new"]);
   const { curriculumConfig, userStudyActivity } = useHopsBasicInfo();
   const hopsMode = useSelector((state: StateType) => state.hopsNew.hopsMode);
@@ -90,11 +74,7 @@ const PlannerPeriodMonths = React.forwardRef<
   );
 
   const hasMovablePlannedCourses = useMemo(
-    () =>
-      hasPlannedCoursesOrOngoingActivities(
-        plannedCourses,
-        userStudyActivity.items
-      ),
+    () => hasMovablePeriodCourses(plannedCourses, userStudyActivity.items),
     [plannedCourses, userStudyActivity]
   );
 
@@ -123,17 +103,11 @@ const PlannerPeriodMonths = React.forwardRef<
   );
 
   const periodTitle = (
-    <>
-      {title}{" "}
-      {isPastPeriod && (
-        <span className="study-planner__period-past-label">
-          {t("labels.pastPeriodLabel", {
-            ns: "hops_new",
-          })}
-        </span>
-      )}
-      {` - ${workload.displayValue}`}
-    </>
+    <PlannerPeriodTitle
+      title={title}
+      isPastPeriod={isPastPeriod}
+      workloadLabel={workload.displayValue}
+    />
   );
 
   return (
@@ -180,6 +154,8 @@ const PlannerPeriodMonths = React.forwardRef<
               activities={monthActivityCourses}
               notes={monthPlanNotes}
               isPast={isPastPeriod}
+              periodStartDate={periodStartDate}
+              periodEndDate={periodEndDate}
               disabled={
                 (isPastPeriod && !hasMovablePlannedCourses) ||
                 hopsMode === "READ"

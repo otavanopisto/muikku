@@ -20,6 +20,7 @@ import {
   PeriodYearGroup,
   PlannerTimelinePeriod,
   PlannerTimelineYearGroup,
+  StudyWindow,
 } from "./period-view";
 import {
   buildPeriodYearGroups,
@@ -252,8 +253,26 @@ export const allocatePlanToPeriodYearGroups = (
     }
   });
 
-  return trimLeadingEmptyPeriods(yearGroups);
+  return trimLeadingEmptyPeriods(removeEmptyGapPeriods(yearGroups));
 };
+
+/**
+ * Removes gap periods that have no allocated items.
+ *
+ * @param yearGroups allocated year groups
+ * @returns year groups without empty gaps
+ */
+const removeEmptyGapPeriods = (
+  yearGroups: AllocatedPeriodYearGroup[]
+): AllocatedPeriodYearGroup[] =>
+  yearGroups
+    .map((yearGroup) => ({
+      ...yearGroup,
+      periods: yearGroup.periods.filter(
+        (period) => !period.isGap || period.items.length > 0
+      ),
+    }))
+    .filter((yearGroup) => yearGroup.periods.length > 0);
 
 /**
  * Builds a translated period title from a generated range.
@@ -267,6 +286,12 @@ const getPeriodRangeTitle = (period: PeriodRange, t: TFunction): string => {
     return t("labels.studyPlannerJakso", {
       ns: "hops_new",
       number: period.labelParams?.number,
+    });
+  }
+
+  if (period.labelKey === "labels.studyPlannerOtherDates") {
+    return t("labels.studyPlannerOtherDates", {
+      ns: "hops_new",
     });
   }
 
@@ -362,21 +387,20 @@ export const toPlannedPeriods = (
 };
 
 /**
- * Checks whether a date belongs to any generated period.
+ * Checks whether a date is inside the inclusive study window.
  *
- * @param yearGroups period year groups
  * @param date item date
- * @returns true if a period contains the date
+ * @param studyWindow study window
+ * @returns true if the date belongs to the window
  */
-const dateMatchesPeriod = (
-  yearGroups: PeriodYearGroup[],
-  date: Date
-): boolean =>
-  yearGroups.some((yearGroup) =>
-    yearGroup.periods.some((period) =>
-      isDateInPeriodRange(date, period.startDate, period.endDate)
-    )
-  );
+const isDateInStudyWindow = (date: Date, studyWindow: StudyWindow): boolean => {
+  const windowStart = new Date(studyWindow.start);
+  windowStart.setHours(0, 0, 0, 0);
+  const windowEnd = new Date(studyWindow.end);
+  windowEnd.setHours(23, 59, 59, 999);
+
+  return date >= windowStart && date <= windowEnd;
+};
 
 /**
  * Finds planner items outside periods
@@ -397,22 +421,22 @@ export const findPlannerItemsOutsidePeriods = (
 ) => {
   void curriculumStrategy;
 
-  const yearGroups = buildPeriodYearGroups(
-    "semester",
-    resolveStudyWindow(studyProgramName, studentDateInfo)
-  );
+  const studyWindow = resolveStudyWindow(studyProgramName, studentDateInfo);
 
   return {
     courses: plannedCourses.filter(
       (course) =>
-        !dateMatchesPeriod(
-          yearGroups,
-          getPeriodItemDate(course, studyActivities)
+        !isDateInStudyWindow(
+          getPeriodItemDate(course, studyActivities),
+          studyWindow
         )
     ),
     notes: planNotes.filter(
       (note) =>
-        !dateMatchesPeriod(yearGroups, getPeriodItemDate(note, studyActivities))
+        !isDateInStudyWindow(
+          getPeriodItemDate(note, studyActivities),
+          studyWindow
+        )
     ),
   };
 };

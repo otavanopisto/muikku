@@ -83,6 +83,7 @@ export interface PeriodRange {
   endDate: Date;
   layout: PeriodLayout;
   months?: number[];
+  isGap?: boolean;
 }
 
 /**

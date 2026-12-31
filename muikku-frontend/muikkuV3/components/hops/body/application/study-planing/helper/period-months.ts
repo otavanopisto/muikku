@@ -55,3 +55,42 @@ export const getPeriodRangeMonths = (
 
   return months;
 };
+
+/**
+ * Builds a drop date for a month slot.
+ * The date stays inside the optional period range so a mid-month period
+ * still receives items dropped onto a partial month.
+ *
+ * @param year calendar year
+ * @param monthIndex month index from 0 to 11
+ * @param periodStartDate optional period start
+ * @param periodEndDate optional period end
+ * @returns drop date
+ */
+export const getMonthDropDate = (
+  year: number,
+  monthIndex: number,
+  periodStartDate?: Date,
+  periodEndDate?: Date
+): Date => {
+  const dropDate = new Date(year, monthIndex, 1);
+
+  if (periodStartDate) {
+    const rangeStart = new Date(periodStartDate);
+    rangeStart.setHours(0, 0, 0, 0);
+    if (dropDate < rangeStart) {
+      dropDate.setTime(rangeStart.getTime());
+    }
+  }
+
+  if (periodEndDate) {
+    const rangeEnd = new Date(periodEndDate);
+    rangeEnd.setHours(0, 0, 0, 0);
+    if (dropDate > rangeEnd) {
+      dropDate.setTime(rangeEnd.getTime());
+    }
+  }
+
+  dropDate.setMinutes(-dropDate.getTimezoneOffset());
+  return dropDate;
+};

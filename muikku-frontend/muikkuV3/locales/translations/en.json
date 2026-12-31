@@ -922,6 +922,7 @@
       "studyPlannerPeriodViewSix": "6 periods",
       "studyPlannerPeriodViewCustom": "Custom",
       "studyPlannerJakso": "Period {{number}}",
+      "studyPlannerOtherDates": "Other dates",
       "studyPlannerPeriodGroupingMonths": "Months",
       "studyPlannerPeriodGroupingPeriod": "By period",
       "studyPlannerToolTrayTitle_uppersecondary": "Courses",

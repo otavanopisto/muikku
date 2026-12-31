@@ -1,6 +1,8 @@
 import * as React from "react";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useDispatch, useSelector } from "react-redux";
+import { motion, Variants } from "framer-motion";
 import { localize } from "~/locales/i18n";
 import { StateType } from "~/reducers";
 import {
@@ -24,6 +26,7 @@ import { useHopsBasicInfo } from "~/context/hops-basic-info-context";
 import { v4 as uuidv4 } from "uuid";
 import { PlannerTimelinePeriod } from "../../helper/period-view";
 import {
+  hasMovablePeriodCourses,
   isPeriodCourseItemActivityCourse,
   isPeriodCourseItemPlannedCourse,
   isPeriodCourseItemStudyPlannerNote,
@@ -32,6 +35,7 @@ import {
   isSelectedItemStudyPlannerNoteNew,
 } from "../../helper";
 import PlannerPeriodShell from "../planner-period-shell";
+import PlannerPeriodTitle from "../planner-period-title";
 import PlannerPlannedList from "../planner-planned-list";
 import PlannerActivityList from "../planner-activity-list";
 import PlannerNotesList from "../planner-notes-list";
@@ -43,6 +47,20 @@ import Droppable from "../react-dnd/droppable";
 interface PlannerPeriodBucketProps {
   period: PlannerTimelinePeriod;
 }
+
+const dropZoneVariants: Variants = {
+  initial: {
+    opacity: 0.7,
+  },
+  dropIsActive: {
+    opacity: [0.7, 1, 0.7],
+    transition: {
+      duration: 2.0,
+      repeat: Infinity,
+      ease: "easeInOut",
+    },
+  },
+};
 
 /**
  * Period column whose body is the period itself.
@@ -56,7 +74,9 @@ const PlannerPeriodBucket = React.forwardRef<
 >((props, ref) => {
   const { period } = props;
   const dispatch = useDispatch();
+  const { t } = useTranslation(["hops_new"]);
   const { curriculumConfig, userStudyActivity } = useHopsBasicInfo();
+  const [showDropIndicator, setShowDropIndicator] = useState(false);
   const hopsMode = useSelector((state: StateType) => state.hopsNew.hopsMode);
   const {
     plannedCourses: originalPlannedCourses,
@@ -81,7 +101,27 @@ const PlannerPeriodBucket = React.forwardRef<
     [period.items]
   );
 
-  const disabled = hopsMode === "READ" || period.isPastPeriod;
+  const hasMovablePlannedCourses = useMemo(
+    () => hasMovablePeriodCourses(plannedCourses, userStudyActivity.items),
+    [plannedCourses, userStudyActivity.items]
+  );
+  const disabled =
+    hopsMode === "READ" || (period.isPastPeriod && !hasMovablePlannedCourses);
+  const workload = curriculumConfig.strategy.calculatePeriodWorkload(
+    plannedCourses,
+    activityCourses,
+    t
+  );
+  const periodTitle = (
+    <PlannerPeriodTitle
+      title={period.title}
+      isPastPeriod={period.isPastPeriod}
+      workloadLabel={workload.displayValue}
+    />
+  );
+  const pulseDropzone =
+    !period.isPastPeriod &&
+    (selectedPlanItemIds.length > 0 || showDropIndicator);
 
   /**
    * Date used when an item is placed into this period.
@@ -171,6 +211,8 @@ const PlannerPeriodBucket = React.forwardRef<
    */
   const handleDrop = useCallback(
     (item: SelectedItem, type: DroppableCardType) => {
+      void type;
+
       if (
         isSelectedItemStudyPlannerNoteNew(item) ||
         isSelectedItemStudyPlannerNote(item)
@@ -181,6 +223,47 @@ const PlannerPeriodBucket = React.forwardRef<
       }
     },
     [updateOrAddCourse, updateOrAddNote]
+  );
+
+  /**
+   * Finds whether the dragged item is already in this period.
+   *
+   * @param item dragged item
+   * @returns true if the item is already in the period
+   */
+  const isAlreadyInPeriod = useCallback(
+    (item: SelectedItem) => {
+      if (
+        isSelectedItemPlannedCourse(item) ||
+        isSelectedItemStudyPlannerNote(item)
+      ) {
+        return period.items.some(
+          (periodItem) =>
+            "identifier" in periodItem &&
+            periodItem.identifier === item.identifier
+        );
+      }
+
+      return false;
+    },
+    [period.items]
+  );
+
+  /**
+   * Shows a drop indicator when a new item is hovered over the period.
+   *
+   * @param isOver is over
+   * @param item dragged item
+   */
+  const handleDropHover = useCallback(
+    (isOver: boolean, item: SelectedItem | null) => {
+      if (isOver && item && !isAlreadyInPeriod(item)) {
+        setShowDropIndicator(true);
+      } else {
+        setShowDropIndicator(false);
+      }
+    },
+    [isAlreadyInPeriod]
   );
 
   /**
@@ -362,10 +445,12 @@ const PlannerPeriodBucket = React.forwardRef<
   return (
     <PlannerPeriodShell
       ref={ref}
-      title={period.title}
+      title={periodTitle}
       expandedWidth="280px"
       className={`study-planner__period--bucket${
-        period.isPastPeriod ? " study-planner__period--past" : ""
+        period.isPastPeriod && !hasMovablePlannedCourses
+          ? " study-planner__period--past"
+          : ""
       }`}
       bodyClassName="study-planner__period-bucket-content"
     >
@@ -387,6 +472,7 @@ const PlannerPeriodBucket = React.forwardRef<
             : []
         }
         onDrop={handleDrop}
+        onHover={handleDropHover}
         className="study-planner__period-bucket-body"
       >
         {planNotes.length > 0 && (
@@ -417,8 +503,12 @@ const PlannerPeriodBucket = React.forwardRef<
             curriculumConfig={curriculumConfig}
           />
         )}
-        <div
-          className="study-planner__month-dropzone"
+        <motion.div
+          variants={dropZoneVariants}
+          animate={pulseDropzone ? "dropIsActive" : "initial"}
+          className={`study-planner__month-dropzone ${
+            pulseDropzone ? "study-planner__month-dropzone--active" : ""
+          }`}
           onClick={handleMoveHereClick}
         />
       </Droppable>

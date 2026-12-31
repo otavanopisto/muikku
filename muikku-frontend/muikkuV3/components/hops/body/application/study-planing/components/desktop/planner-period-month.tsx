@@ -12,6 +12,7 @@ import {
 import Droppable from "../react-dnd/droppable";
 import { AnimatePresence, motion, Variants } from "framer-motion";
 import {
+  getMonthDropDate,
   isDragDropItemStudyPlannerNote,
   isDragDropItemPlannedCourse,
   isSelectedItemPlannedCourse,
@@ -47,6 +48,8 @@ interface PlannerPeriodMonthProps {
   notes: StudyPlannerNoteWithIdentifier[];
   disabled: boolean;
   isPast: boolean;
+  periodStartDate?: Date;
+  periodEndDate?: Date;
 }
 
 const dropZoneVariants: Variants = {
@@ -77,6 +80,8 @@ const PlannerPeriodMonth: React.FC<PlannerPeriodMonthProps> = (props) => {
     notes,
     disabled,
     isPast,
+    periodStartDate,
+    periodEndDate,
   } = props;
 
   const { curriculumConfig, userStudyActivity } = useHopsBasicInfo();
@@ -126,8 +131,12 @@ const PlannerPeriodMonth: React.FC<PlannerPeriodMonthProps> = (props) => {
       return;
     }
 
-    const targetDate = new Date(year, monthIndex, 1);
-    targetDate.setMinutes(-targetDate.getTimezoneOffset());
+    const targetDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     const selectedCourseIds: string[] = [];
     const selectedNoteIds: string[] = [];
@@ -255,8 +264,12 @@ const PlannerPeriodMonth: React.FC<PlannerPeriodMonthProps> = (props) => {
     let action: StudyPlanChangeAction = "add";
     let updatedNote: StudyPlannerNoteWithIdentifier;
 
-    const newDate = new Date(year, monthIndex, 1);
-    newDate.setMinutes(-newDate.getTimezoneOffset());
+    const newDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     if (isSelectedItemStudyPlannerNote(item)) {
       action = "update";
@@ -291,8 +304,12 @@ const PlannerPeriodMonth: React.FC<PlannerPeriodMonthProps> = (props) => {
     let updatedCourse: PlannedCourseWithIdentifier;
     let action: StudyPlanChangeAction = "add";
 
-    const newDate = new Date(year, monthIndex, 1);
-    newDate.setMinutes(-newDate.getTimezoneOffset());
+    const newDate = getMonthDropDate(
+      year,
+      monthIndex,
+      periodStartDate,
+      periodEndDate
+    );
 
     if (isSelectedItemPlannedCourse(item)) {
       action = "update";

@@ -1,10 +1,11 @@
 import * as React from "react";
 import { useCallback, useImperativeHandle, useState, useEffect } from "react";
-import { getPeriodTypeByMonthNumber } from "../../helper";
+import { isDateInPeriodRange } from "../../helper/period-ranges";
 import {
   getDefaultPeriodGrouping,
   PeriodGrouping,
   PeriodSystem,
+  PlannerTimelinePeriod,
   PlannerTimelineYearGroup,
 } from "../../helper/period-view";
 import PlannerYearGroup from "./planner-year-group";
@@ -22,6 +23,44 @@ const SCROLL_CONTROLS = {
 };
 
 const MemoizedPlannerYearGroup = React.memo(PlannerYearGroup);
+
+/**
+ * Flattens timeline periods in visual order.
+ *
+ * @param yearGroups timeline year groups
+ * @returns periods
+ */
+const flattenTimelinePeriods = (
+  yearGroups: PlannerTimelineYearGroup[]
+): PlannerTimelinePeriod[] =>
+  yearGroups.reduce<PlannerTimelinePeriod[]>(
+    (periods, yearGroup) => periods.concat(yearGroup.periods),
+    []
+  );
+
+/**
+ * Finds the period that should be scrolled into view.
+ *
+ * @param periods timeline periods
+ * @param date current date
+ * @returns target period
+ */
+const findScrollTargetPeriod = (
+  periods: PlannerTimelinePeriod[],
+  date: Date
+): PlannerTimelinePeriod | undefined => {
+  const currentPeriod = periods.find((period) =>
+    isDateInPeriodRange(date, period.startDate, period.endDate)
+  );
+
+  if (currentPeriod) {
+    return currentPeriod;
+  }
+
+  const upcomingPeriod = periods.find((period) => period.startDate > date);
+
+  return upcomingPeriod ?? periods[periods.length - 1];
+};
 
 /**
  * StudyPlanTimelineProps
@@ -209,14 +248,16 @@ const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
     const container = timelineContentRef.current;
     if (!container) return;
 
-    const activeRefs = periodRefs.current;
+    const periods = Array.from(periodRefs.current.values()).sort(
+      (left, right) => left.offsetLeft - right.offsetLeft
+    );
     const currentScroll = container.scrollLeft;
 
     // Find the period closest to the left edge of the viewport
     let closestPeriod: HTMLDivElement | null = null;
     let minDistance = Infinity;
 
-    activeRefs.forEach((element) => {
+    periods.forEach((element) => {
       const distance = Math.abs(element.offsetLeft - currentScroll);
       if (distance < minDistance) {
         minDistance = distance;
@@ -225,7 +266,6 @@ const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
     });
 
     if (closestPeriod) {
-      const periods = Array.from(activeRefs.values());
       const currentIndex = periods.indexOf(closestPeriod);
       const targetIndex =
         direction === "next"
@@ -269,17 +309,13 @@ const PlannerTimeline = React.forwardRef((props: PlannerTimelineProps, ref) => {
 
     if (!container) return;
 
-    const date = new Date();
-    const currentPeriod = yearGroups
-      .reduce<
-        PlannerTimelineYearGroup["periods"]
-      >((periods, yearGroup) => periods.concat(yearGroup.periods), [])
-      .find((period) => date >= period.startDate && date <= period.endDate);
-
-    const fallbackPeriodKey = `${getPeriodTypeByMonthNumber(date.getMonth())}-${date.getFullYear()}`;
-    const targetPeriodRef = periodRefs.current.get(
-      currentPeriod?.id ?? fallbackPeriodKey
+    const targetPeriod = findScrollTargetPeriod(
+      flattenTimelinePeriods(yearGroups),
+      new Date()
     );
+    const targetPeriodRef = targetPeriod
+      ? periodRefs.current.get(targetPeriod.id)
+      : undefined;
 
     if (targetPeriodRef) {
       container.scrollTo({
